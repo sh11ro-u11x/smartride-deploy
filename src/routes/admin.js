@@ -7,6 +7,7 @@ const { HttpError, asyncH, str, validEmail, validPhone, addMins, idFrom, overtim
 const { upload, saveImage, removeFile } = require('../files');
 const shape = require('../shape');
 const mail = require('../mail');
+const { retentionIfDue } = require('../retention');
 
 /* ───────── helpers ───────── */
 // A scooter is Rented while it has an active rental, Maintenance while an issue is Ongoing, otherwise Available.
@@ -21,6 +22,7 @@ const body = (req) => req.body || {};
 /* ───────── load everything for the screens ───────── */
 router.get('/admin/bootstrap', staff, asyncH(async (req, res) => {
   const isOwner = req.user.role === 'owner';
+  await retentionIfDue();   // expire old pending bookings, erase old contact details (see src/retention.js)
   const [packages, renters, scooters, rentals, maint, resRows, pays, hist] = await Promise.all([
     q('SELECT * FROM packages WHERE active=1 ORDER BY id'),
     q("SELECT id,first_name,last_name,phone,email FROM users WHERE role='customer' ORDER BY first_name,last_name"),

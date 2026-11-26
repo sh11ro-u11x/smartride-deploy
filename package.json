@@ -2,14 +2,16 @@
   "name": "smartride",
   "version": "1.0.0",
   "private": true,
-  "description": "SmartRide / Let's Ride — scooter rental reservation & management system",
+  "description": "SmartRide / Let's Ride \u2014 scooter rental reservation & management system",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
     "db:init": "node scripts/init-db.js",
     "create-user": "node scripts/create-user.js",
     "db:init:cloud": "node scripts/init-db.js --env .env.cloud",
-    "create-user:cloud": "node scripts/create-user.js --env .env.cloud"
+    "create-user:cloud": "node scripts/create-user.js --env .env.cloud",
+    "reset-data": "node scripts/reset-data.js",
+    "reset-data:cloud": "node scripts/reset-data.js --env .env.cloud"
   },
   "dependencies": {
     "@anthropic-ai/sdk": ">=0.30.0",

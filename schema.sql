@@ -113,7 +113,7 @@ CREATE TABLE IF NOT EXISTS reservations (
   total INT UNSIGNED NOT NULL,
   fee INT UNSIGNED NOT NULL,
   balance INT UNSIGNED NOT NULL,
-  status ENUM('pending','confirmed','rejected','started') NOT NULL DEFAULT 'pending',
+  status ENUM('pending','confirmed','rejected','started','expired') NOT NULL DEFAULT 'pending',   -- expired = never answered before its date
   receipt_file VARCHAR(80) NULL,
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   KEY idx_res_status (status),

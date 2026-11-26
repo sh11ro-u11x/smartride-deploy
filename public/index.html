@@ -553,7 +553,8 @@ table.dt{width:100%;border-collapse:collapse;font-size:12.5px;min-width:680px}
     <h4>What we collect</h4><p>Your name, email address and mobile number (to create your account and contact you about bookings); your GCash payment receipt (to verify your reservation fee); and, <b>only if you claim a Senior Citizen, PWD or Student discount</b>, a photo of your valid ID.</p>
     <h4>Why we collect it</h4><p>Only to process your reservation, verify your payment, check your eligibility for a discount, and send you booking emails. We do not sell, share or use your data for advertising, and your ID is <b>never</b> used for anything other than checking your discount.</p>
     <h4>Who can see it</h4><p>Only authorized Let's Ride staff and the owner, after signing in. Uploaded files have no public link. Data is encrypted while it is sent (HTTPS) and while it is stored.</p>
-    <h4>How long we keep it</h4><p><b>Valid ID photos are permanently deleted as soon as our staff confirm or reject your reservation.</b> We only keep a note that your ID was checked, by whom and when. GCash receipts and booking details are kept as payment records for legitimate business and legal purposes. Your account details are kept while your account is active.</p>
+    <h4>How long we keep it</h4><p><b>Valid ID photos are permanently deleted as soon as our staff confirm or reject your reservation.</b> We only keep a note that your ID was checked, by whom and when. If a reservation is never answered before its date, it expires the next day and its ID photos are deleted too.</p>
+    <ul style="margin:6px 0 0 18px;padding:0;line-height:1.6"><li><b>Phone numbers and emails on reservations</b> are erased automatically 1 year after the reservation date.</li><li><b>GCash receipts, payments and rental records</b> are kept for 5 years as required by the Tax Code (Sec. 235, as amended by RA 11976), then deleted automatically.</li><li><b>Your account details</b> are kept while your account is active. You can ask us to delete your account at any time.</li></ul>
     <h4>Your rights</h4><p>Under the Data Privacy Act you have the right to be informed, to access, correct or have your personal data deleted, to object, and to file a complaint with the National Privacy Commission (privacy.gov.ph).</p>
     <h4>Contact us</h4><p id="pn-contact">For questions or requests about your personal data, contact Let's Ride at our counter in Fairview Terraces.</p>
   </div>
@@ -962,14 +963,14 @@ const resBy=ref=>RESERVATIONS.find(r=>r.ref===ref);
 function setResTab(k){resCur=k;renderReservations()}
 function renderReservations(){
   const n=s=>RESERVATIONS.filter(r=>r.status===s).length;
-  $('res-tabs').innerHTML=tabsHtml([['pending','Pending ('+n('pending')+')'],['confirmed','Confirmed ('+n('confirmed')+')'],['all','All ('+RESERVATIONS.length+')']],resCur,'setResTab');
+  $('res-tabs').innerHTML=tabsHtml([['pending','Pending ('+n('pending')+')'],['confirmed','Confirmed ('+n('confirmed')+')'],['rejected','Rejected ('+n('rejected')+')'],['expired','Expired ('+n('expired')+')'],['all','All ('+RESERVATIONS.length+')']],resCur,'setResTab');
   const list=RESERVATIONS.filter(r=>resCur==='all'||r.status===resCur);
   $('res-list').innerHTML=list.length?list.map(resCard).join(''):`<div class="card empty">No ${resCur==='all'?'':resCur+' '}reservations.</div>`;
 }
 function resCard(r){
   const pn=r.pkgName||(pkgBy(r.pkgKey)||{}).name||r.pkgKey;
   const discs=r.riders.filter(x=>x.disc);
-  const st={pending:['sp-w','Pending'],confirmed:['sp-a','Confirmed'],rejected:['sp-l','Rejected'],started:['sp-d','Rental Started']}[r.status];
+  const st={pending:['sp-w','Pending'],confirmed:['sp-a','Confirmed'],rejected:['sp-l','Rejected'],started:['sp-d','Rental Started'],expired:['sp-m','Expired']}[r.status]||['sp-m',r.status];
   let act='';
   if(r.status==='pending')act+=`<button class="btn-xs ic-gn" onclick="confirmRes('${r.ref}')">Confirm</button><button class="btn-xs ic-dl" onclick="rejectRes('${r.ref}')">Reject</button>`;
   if(r.status==='confirmed')act+=`<button class="btn-xs ic-or" onclick="startFromRes('${r.ref}')">▶ Start Rental</button>`;

@@ -24,6 +24,12 @@ app.use(express.static(path.join(__dirname, 'public'), { maxAge: '1h' }));   // 
 app.use('/api', (req, res, next) => { res.set('Cache-Control', 'no-store'); next(); });
 app.use('/api', attach);
 
+// Daily data-retention job. Vercel Cron calls this with "Authorization: Bearer <CRON_SECRET>".
+app.get('/api/cron/retention', async (req, res, next) => {
+  const secret = process.env.CRON_SECRET;
+  if (!secret || req.headers.authorization !== `Bearer ${secret}`) return res.status(401).json({ error: 'Unauthorized' });
+  try { res.json({ ok: true, ...(await require('./src/retention').runRetention()) }); } catch (e) { next(e); }
+});
 app.use('/api/auth', require('./src/routes/auth'));
 app.use('/api/ai', require('./src/routes/ai'));
 app.use('/api', require('./src/routes/booking'));
