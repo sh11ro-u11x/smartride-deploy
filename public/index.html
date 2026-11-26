@@ -999,7 +999,7 @@ function renderRentalsPage(){
   ['active','addrenter','addrental','completed'].forEach(k=>$('rt-'+k).classList.toggle('hidden',k!==rtCur));
   if(rtCur==='active')$('act-rows').innerHTML=activeRows(true);
   if(rtCur==='addrental')renderAddRental();
-  if(rtCur==='completed')$('done-rows').innerHTML=RENTALS.filter(r=>r.status==='completed').slice().reverse().map(r=>`<tr><td>${r.id}</td><td>${esc(r.renter)}</td><td><b>${r.unit}</b></td><td>${esc(r.pkgName)}</td><td>${r.startLabel}</td><td>${r.endedLabel||'—'}</td><td><b>${peso(r.amount)}</b></td><td><span class="sp sp-d">Completed</span></td></tr>`).join('')||'<tr><td colspan="8" class="empty">No completed rentals yet.</td></tr>';
+  if(rtCur==='completed')$('done-rows').innerHTML=RENTALS.filter(r=>r.status==='completed').slice().reverse().map(r=>`<tr><td>${r.id}</td><td>${esc(r.renter)}</td><td><b>${r.unit}</b></td><td>${esc(r.pkgName)}</td><td>${r.startLabel}</td><td>${r.endedLabel||'—'}</td><td><b>${peso(r.amount+(r.overtime||0))}</b>${r.overtime?`<div style="font-size:10px;color:var(--rd)">incl. ${peso(r.overtime)} overtime</div>`:''}</td><td><span class="sp sp-d">Completed</span></td></tr>`).join('')||'<tr><td colspan="8" class="empty">No completed rentals yet.</td></tr>';
 }
 /* add renter */
 function clearRenter(){['nr-first','nr-last','nr-phone','nr-email','nr-pass','nr-notes'].forEach(i=>{$(i).value='';setErr(i,false)})}
@@ -1094,10 +1094,16 @@ function refreshAd(){
 }
 /* end rental / timer */
 let endRid=null,tmRid=null;
+/* Overtime policy: <15 min grace · 15–44 min +30-min rate · 45–60 min +1-hr rate · each extra full hour +1-hr rate (same as the server) */
+function otRate(mins,dflt){const p=PACKAGES.find(x=>x.mins===mins);return p?p.reg:dflt}
+function otFee(late){const m=Math.max(0,Math.floor(late)),h=Math.floor(m/60),rem=m%60,r30=otRate(30,125),r60=otRate(60,200);return h*r60+(rem>=45?r60:rem>=15?r30:0)}
 function askEnd(rid){
   const r=rentalBy(rid);endRid=rid;const t=timerInfo(r);
   $('end-sub').textContent=`End the rental for ${r.unit}?`;
-  $('end-sum').innerHTML=[['Scooter',r.unit+' · '+scooter(r.unit).color],['Renter',r.renter],['Package',r.pkgName],['Time In',r.startLabel],['Timer',r.endsAt==null?'Open (no timer)':(t.done?'Overtime '+t.text:'Remaining '+t.text)]].map(([a,b])=>`<div class="sumrow" style="padding:5px 0;border:none"><span>${a}</span><span>${esc(b)}</span></div>`).join('');
+  const late=r.endsAt==null?0:Math.max(0,Math.floor((Date.now()-r.endsAt)/60000)),fee=otFee(late);
+  $('end-sum').innerHTML=[['Scooter',r.unit+' · '+scooter(r.unit).color],['Renter',r.renter],['Package',r.pkgName],['Time In',r.startLabel],['Timer',r.endsAt==null?'Open (no timer)':(t.done?'Overtime '+t.text:'Remaining '+t.text)]].map(([a,b])=>`<div class="sumrow" style="padding:5px 0;border:none"><span>${a}</span><span>${esc(b)}</span></div>`).join('')
+    +(fee>0?`<div class="sumrow" style="padding:8px 0 4px;border:none;border-top:1px dashed #e5e7eb;margin-top:4px"><span style="color:var(--rd);font-weight:700">Overtime Fee (${late} min late)</span><span style="color:var(--rd);font:800 16px var(--font)">${peso(fee)}</span></div><div class="radios" style="margin-top:6px"><label><input type="radio" name="end-m" value="cash" checked> Cash</label><label><input type="radio" name="end-m" value="gcash"> GCash</label></div>`
+      :(r.endsAt!=null&&late>0?`<div class="hint" style="margin-top:6px">${late} min late — within the 15-minute grace period, no overtime fee.</div>`:''));
   openM('endModal');
 }
 function openTimer(rid){tmRid=rid;const r=rentalBy(rid);$('tm-sub').textContent=r.unit+' · '+r.renter;const p=pkgBy(r.pkgKey);tmPreset(p&&p.mins?p.mins:0,true);openM('timerModal')}
@@ -1173,7 +1179,7 @@ function setPayRange(k){
 function renderPayments(){
   $('pay-tabs').innerHTML=tabsHtml([['all','All'],['GCash','GCash'],['Cash','Cash']],payCur,'setPayTab');
   const rows=payFilterRows();
-  $('pay-rows').innerHTML=rows.map(p=>`<tr><td style="font-weight:600">${p.ref}</td><td>${esc(p.customer)}</td><td style="color:var(--gr);white-space:nowrap">${fmtDate(p.date)} · ${p.time}</td><td style="color:var(--gr)">${esc(p.pkg)}</td><td><span class="sp ${p.method==='GCash'?'sp-o':'sp-d'}">${p.method}</span></td><td><b>${peso(p.amount)}</b></td><td><span class="sp ${p.type==='Discounted'?'sp-w':p.type==='Reservation Fee'?'sp-o':'sp-d'}">${p.type}</span></td><td><div class="acts"><button class="btn-xs ic-ed" onclick="viewPay('${p.ref}')">View</button>${p.receipt?`<button class="btn-xs ic-gn" onclick="payReceipt('${p.ref}')">Receipt</button>`:''}</div></td></tr>`).join('')||'<tr><td colspan="8" class="empty">No payments found for this filter.</td></tr>';
+  $('pay-rows').innerHTML=rows.map(p=>`<tr><td style="font-weight:600">${p.ref}</td><td>${esc(p.customer)}</td><td style="color:var(--gr);white-space:nowrap">${fmtDate(p.date)} · ${p.time}</td><td style="color:var(--gr)">${esc(p.pkg)}</td><td><span class="sp ${p.method==='GCash'?'sp-o':'sp-d'}">${p.method}</span></td><td><b>${peso(p.amount)}</b></td><td><span class="sp ${p.type==='Discounted'?'sp-w':p.type==='Reservation Fee'?'sp-o':p.type==='Overtime'?'sp-l':'sp-d'}">${p.type}</span></td><td><div class="acts"><button class="btn-xs ic-ed" onclick="viewPay('${p.ref}')">View</button>${p.receipt?`<button class="btn-xs ic-gn" onclick="payReceipt('${p.ref}')">Receipt</button>`:''}</div></td></tr>`).join('')||'<tr><td colspan="8" class="empty">No payments found for this filter.</td></tr>';
   $('pay-sum').innerHTML=`<b>${rows.length}</b> transaction${rows.length===1?'':'s'} · Total <b>${peso(rows.reduce((x,p)=>x+p.amount,0))}</b>`;
 }
 function viewPay(ref){const p=PAYMENTS.find(x=>x.ref===ref);$('inf-title').textContent='Payment Details';$('inf-sub').textContent=p.ref;$('inf-body').innerHTML=[['Customer',p.customer],['Package',p.pkg],['Amount',peso(p.amount)],['Method',p.method],['Time',p.time],['Type',p.type]].map(([a,b])=>`<div class="sumrow"><span>${a}</span><span>${esc(b)}</span></div>`).join('');openM('infoModal')}
@@ -1335,8 +1341,9 @@ async function startRental(){
 }
 async function confirmEnd(){
   const id=endRid;if(!id)return;closeM('endModal');endRid=null;
-  const r=rentalBy(id);
-  if(await act(()=>api('/api/rentals/'+id+'/end',{method:'POST'})))toast(`✓ ${r?r.unit:'Scooter'} rental ended — LCD timer stopped`);
+  const r=rentalBy(id),mEl=document.querySelector('input[name="end-m"]:checked'),method=mEl?mEl.value:'cash';
+  const out=await act(()=>api('/api/rentals/'+id+'/end',{method:'POST',body:{method}}));
+  if(out)toast(out.overtime>0?`✓ ${r?r.unit:'Scooter'} rental ended — overtime fee ${peso(out.overtime)} recorded (${method==='gcash'?'GCash':'Cash'})`:`✓ ${r?r.unit:'Scooter'} rental ended — LCD timer stopped`);
 }
 async function applyTimer(){
   const r=rentalBy(tmRid);if(!r)return;const h=parseInt($('tm-h').value)||0,m=parseInt($('tm-m').value)||0,secs=h*3600+m*60;

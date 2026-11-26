@@ -34,4 +34,11 @@ const codeM = (id) => 'MNT-' + pad(id, 3);
 const idFrom = (code) => { const n = parseInt(String(code).split('-').pop(), 10); return Number.isFinite(n) ? n : 0; };
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const peso = (n) => '₱' + Number(n || 0).toLocaleString('en-PH');
-module.exports = { HttpError, asyncH, pad, str, validEmail, validPhone, validDate, todayStr, yearNow, fmt12, addMins, DISC, codeR, codeP, codeM, idFrom, esc, peso };
+/* Overtime policy: under 15 min late = grace (free). 15–44 min = +30-min rate. 45–60 min = +1-hr rate.
+   Past an hour, every full hour adds the 1-hr rate and the leftover minutes follow the same rule. */
+const overtimeFee = (lateMin, r30, r60) => {
+  const m = Math.max(0, Math.floor(lateMin));
+  const h = Math.floor(m / 60), rem = m % 60;
+  return h * r60 + (rem >= 45 ? r60 : rem >= 15 ? r30 : 0);
+};
+module.exports = { overtimeFee, HttpError, asyncH, pad, str, validEmail, validPhone, validDate, todayStr, yearNow, fmt12, addMins, DISC, codeR, codeP, codeM, idFrom, esc, peso };

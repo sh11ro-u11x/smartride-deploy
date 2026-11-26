@@ -21,6 +21,12 @@ const mysql = require('mysql2/promise');
   await addColumn('reservation_riders', 'id_consent_at', 'DATETIME NULL');
   await addColumn('reservation_riders', 'id_checked_by', 'VARCHAR(120) NULL');
   await addColumn('reservation_riders', 'id_deleted_at', 'DATETIME NULL');
+  await addColumn('rentals', 'overtime_fee', 'INT UNSIGNED NOT NULL DEFAULT 0');
+  const [ty] = await conn.query("SELECT column_type AS t FROM information_schema.columns WHERE table_schema=? AND table_name='payments' AND column_name='type'", [name]);
+  if (ty.length && !/Overtime/.test(ty[0].t)) {
+    await conn.query("ALTER TABLE payments MODIFY COLUMN type ENUM('Regular','Discounted','Reservation Fee','Overtime') NOT NULL");
+    console.log('  + added payment type Overtime');
+  }
   console.log('✓ Database is ready.');
   console.log('Next: create your owner account →  npm run create-user -- --role owner --email you@example.com --password "…" --first Juan --last Owner --phone 09171234567');
   await conn.end();

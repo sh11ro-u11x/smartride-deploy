@@ -3,7 +3,7 @@ const router = require('express').Router();
 const bcrypt = require('bcryptjs');
 const { q, tx } = require('../db');
 const { staff, owner } = require('../auth');
-const { HttpError, asyncH, str, validEmail, validPhone, addMins, idFrom } = require('../util');
+const { HttpError, asyncH, str, validEmail, validPhone, addMins, idFrom, overtimeFee } = require('../util');
 const { upload, saveImage, removeFile } = require('../files');
 const shape = require('../shape');
 const mail = require('../mail');
@@ -169,16 +169,34 @@ router.post('/rentals/start', staff, upload.single('proof'), asyncH(async (req, 
 }));
 
 router.post('/rentals/:code/end', staff, asyncH(async (req, res) => {
+  let out = { ok: true, overtime: 0, late: 0 };
   await tx(async (c) => {
     const [rows] = await c.query('SELECT * FROM rentals WHERE id=? FOR UPDATE', [idFrom(req.params.code)]);
     const r = rows[0];
     if (!r) throw new HttpError(404, 'Rental not found.');
     if (r.status !== 'active') throw new HttpError(409, 'This rental has already ended.');
-    await c.query("UPDATE rentals SET status='completed', ended_at=NOW() WHERE id=?", [r.id]);
+    // Overtime: minutes past the timer's end, measured on the database clock
+    let fee = 0, late = 0;
+    if (r.ends_at) {
+      const [[t]] = await c.query('SELECT GREATEST(0, TIMESTAMPDIFF(SECOND, ends_at, NOW())) AS s FROM rentals WHERE id=?', [r.id]);
+      late = Math.floor(Number(t.s) / 60);
+      const rate = async (mins, dflt) => {
+        const [p] = await c.query('SELECT regular_rate FROM packages WHERE minutes=? AND active=1 ORDER BY id LIMIT 1', [mins]);
+        return p.length ? p[0].regular_rate : dflt;
+      };
+      fee = overtimeFee(late, await rate(30, 125), await rate(60, 200));
+    }
+    await c.query("UPDATE rentals SET status='completed', ended_at=NOW(), overtime_fee=? WHERE id=?", [fee, r.id]);
+    if (fee > 0) {
+      const method = body(req).method === 'gcash' ? 'GCash' : 'Cash';
+      await c.query("INSERT INTO payments (rental_id,reservation_id,customer_name,package_name,method,amount,type) VALUES (?,?,?,?,?,?,'Overtime')",
+        [r.id, r.reservation_id, r.renter_name, `${r.package_name} — Overtime (${late} min)`, method, fee]);
+    }
+    out = { ok: true, overtime: fee, late };
     await c.query('UPDATE scooters SET trips=trips+1, hours=hours+TIMESTAMPDIFF(SECOND,(SELECT started_at FROM rentals WHERE id=?),NOW())/3600 WHERE id=?', [r.id, r.scooter_id]);
     await syncScooter(c, r.scooter_id);
   });
-  res.json({ ok: true });
+  res.json(out);
 }));
 
 router.post('/rentals/:code/timer', staff, asyncH(async (req, res) => {

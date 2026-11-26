@@ -152,6 +152,7 @@ CREATE TABLE IF NOT EXISTS rentals (
   ends_at DATETIME NULL,                            -- NULL = open / unlimited ride (no countdown)
   ended_at DATETIME NULL,
   amount INT UNSIGNED NOT NULL,
+  overtime_fee INT UNSIGNED NOT NULL DEFAULT 0,     -- charged when the rental ended late
   method ENUM('cash','gcash') NOT NULL,
   status ENUM('active','completed') NOT NULL DEFAULT 'active',
   KEY idx_rent_status (status),
@@ -168,7 +169,7 @@ CREATE TABLE IF NOT EXISTS payments (
   package_name VARCHAR(80) NOT NULL,
   method ENUM('Cash','GCash') NOT NULL,
   amount INT UNSIGNED NOT NULL,
-  type ENUM('Regular','Discounted','Reservation Fee') NOT NULL,
+  type ENUM('Regular','Discounted','Reservation Fee','Overtime') NOT NULL,
   proof_file VARCHAR(80) NULL,
   paid_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   KEY idx_pay_date (paid_at)

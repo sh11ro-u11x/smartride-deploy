@@ -8,7 +8,7 @@ const rental = (r) => ({
   id: codeR(r.id), unit: r.unit, renter: r.renter_name, pkgKey: String(r.package_id), pkgName: r.package_name,
   startLabel: fmt12(r.tin), timeOut: r.tout ? fmt12(r.tout) : 'Open', amount: r.amount, method: r.method, source: r.source,
   resRef: r.res_ref || '', startedAt: Number(r.started_ms), endsAt: r.ends_ms == null ? null : Number(r.ends_ms),
-  status: r.status, endedLabel: r.tend ? fmt12(r.tend) : undefined,
+  overtime: Number(r.overtime_fee || 0), status: r.status, endedLabel: r.tend ? fmt12(r.tend) : undefined,
 });
 const payment = (p) => ({
   ref: codeP(p.id), customer: p.customer_name, date: p.d, time: p.t, pkg: p.package_name, method: p.method,

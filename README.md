@@ -363,7 +363,7 @@ Some updates add new columns to the tables. After pasting the new files into you
 npm run db:init
 npm run db:init:cloud
 ```
-The first updates your laptop database (start MySQL in XAMPP first), the second updates TiDB. It is safe to run again: existing data stays and you'll see lines like `+ added reservation_riders.id_deleted_at`. Then commit and push as above.
+The first updates your laptop database (start MySQL in XAMPP first), the second updates TiDB. It is safe to run again: existing data stays and you'll see lines like `+ added rentals.overtime_fee`. Then commit and push as above.
 
 ### Good to know
 - **Free plan rules:** Vercel's free Hobby plan is for **personal, non-commercial** use, which fits a school project and its defense. If the client later runs their real business on it, they should move to Vercel **Pro** or a VPS (Part D).
@@ -482,6 +482,15 @@ cd /var/www/smartride && git pull && npm ci --omit=dev && pm2 restart smartride
 **Changing the GCash QR or logos later:** replace the files in `public/img/` with new ones using the **same file names** (`gcash-qr.png` = the full GCash screenshot that gets saved, `gcash-qr-code.png` = the QR shown on the Summary step, `letsride-logo.png`, `scooter-logo.png`, `favicon.png`).
 
 ---
+
+## Overtime fees
+When staff end a rental after its timer ran out, the system adds the overtime fee automatically. It goes into **Payments** (type *Overtime*) and into the revenue, the dashboard, AI Analytics and the Excel export.
+- Less than 15 min late: grace period, no fee
+- 15–44 min late: + 30-min rate (the Fast Half Ride regular rate, ₱125)
+- 45–60 min late: + 1-hour rate (the Power Hour Ride regular rate, ₱200)
+- More than 1 hour: each full hour adds the 1-hour rate, and the extra minutes follow the same rule (for example, 1 hr 20 min late = ₱200 + ₱125)
+
+The End Rental window shows the fee before ending and lets staff pick Cash or GCash. The rates follow the package prices, so if the owner changes the 30-min or 1-hour package price, the overtime rate changes too. Rentals with no timer (Endless Ride) never get an overtime fee.
 
 ## Data privacy (RA 10173 — Data Privacy Act of 2012)
 - **Privacy Notice:** linked in the page footer and on the register form. It says what is collected, why, who can see it, how long it is kept, and the customer's rights, with the business contact email.
