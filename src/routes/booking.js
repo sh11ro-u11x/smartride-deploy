@@ -10,7 +10,8 @@ const mail = require('../mail');
 router.get('/public', asyncH(async (req, res) => {
   const packages = await q('SELECT * FROM packages WHERE active=1 ORDER BY id');
   const [{ n }] = await q("SELECT COUNT(*) AS n FROM scooters WHERE status='available' AND deleted_at IS NULL");
-  res.json({ packages: packages.map(shape.pkg), available: Number(n) });
+  const contact = process.env.CONTACT_EMAIL || process.env.NOTIFY_EMAIL || process.env.SMTP_USER || '';
+  res.json({ packages: packages.map(shape.pkg), available: Number(n), contactEmail: contact });
 }));
 
 // Customer: get a reference number to put in the GCash note before paying
@@ -55,6 +56,7 @@ router.post('/reservations', customer, upload.any(), asyncH(async (req, res) => 
       if (!validPhone(phone)) throw new HttpError(400, `Rider ${i + 1}: phone number must be exactly 11 digits.`);
       if (!validEmail(email)) throw new HttpError(400, `Rider ${i + 1}: please enter a valid email address.`);
       if (disc && !files['id_' + i]) throw new HttpError(400, `Rider ${i + 1}: a valid ID is required for the ${disc} discount.`);
+      if (disc && r.consent !== true) throw new HttpError(400, `Rider ${i + 1}: please agree to the Privacy Notice to upload a valid ID.`);
       return { name, phone, email, disc };
     });
 
@@ -74,7 +76,7 @@ router.post('/reservations', customer, upload.any(), asyncH(async (req, res) => 
          VALUES (?,?,?,?,?,?,?,?,?,?, 'pending', ?)`,
         [ref, req.user.id, p.id, p.name, date, time + ':00', pax, total, fee, balance, receiptFile]);
       for (const r of clean) {
-        await c.query('INSERT INTO reservation_riders (reservation_id,name,phone,email,discount_type,id_file) VALUES (?,?,?,?,?,?)',
+        await c.query(`INSERT INTO reservation_riders (reservation_id,name,phone,email,discount_type,id_file,id_consent_at) VALUES (?,?,?,?,?,?,${r.disc ? 'NOW()' : 'NULL'})`,
           [ins.insertId, r.name, r.phone, r.email, r.disc || null, r.idFile || null]);
       }
       return ins.insertId;

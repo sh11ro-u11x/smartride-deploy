@@ -131,6 +131,9 @@ CREATE TABLE IF NOT EXISTS reservation_riders (
   discount_type ENUM('senior','pwd','student') NULL,
   id_file VARCHAR(80) NULL,
   id_verified TINYINT(1) NOT NULL DEFAULT 0,
+  id_consent_at DATETIME NULL,          -- when the rider agreed to the privacy notice for their ID
+  id_checked_by VARCHAR(120) NULL,      -- staff/owner who confirmed or rejected the booking
+  id_deleted_at DATETIME NULL,          -- when the ID photo was permanently deleted (RA 10173: not kept longer than necessary)
   CONSTRAINT fk_rr_res FOREIGN KEY (reservation_id) REFERENCES reservations(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 /*T![auto_id_cache] AUTO_ID_CACHE=1 */;
 

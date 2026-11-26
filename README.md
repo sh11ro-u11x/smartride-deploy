@@ -341,6 +341,7 @@ To add groupmates, open the repository on github.com → **Settings → Collabor
    | `JWT_SECRET` | A **new** long random value (generate it the same way as in A3) |
    | `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM`, `NOTIFY_EMAIL` | From Part B (Gmail app password) |
    | `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL` | From Part C |
+   | `CONTACT_EMAIL` *(optional)* | The business email shown in the Privacy Notice. If left out, `NOTIFY_EMAIL` is used |
 
    Don't add `TZ` or `PORT`; the app handles both on Vercel.
 5. Click **Deploy** and wait about a minute.
@@ -355,6 +356,14 @@ Open your `vercel.app` address on your phone and do the A6 test flow: register (
 
 ### Updating the online site later
 Change files in your `smartride-deploy` folder → GitHub Desktop → **Commit to main** → **Push origin**. Vercel redeploys automatically in about a minute.
+
+### Updating after a change to the database (like the privacy update)
+Some updates add new columns to the tables. After pasting the new files into your folder, open Command Prompt in the folder and run both:
+```
+npm run db:init
+npm run db:init:cloud
+```
+The first updates your laptop database (start MySQL in XAMPP first), the second updates TiDB. It is safe to run again: existing data stays and you'll see lines like `+ added reservation_riders.id_deleted_at`. Then commit and push as above.
 
 ### Good to know
 - **Free plan rules:** Vercel's free Hobby plan is for **personal, non-commercial** use, which fits a school project and its defense. If the client later runs their real business on it, they should move to Vercel **Pro** or a VPS (Part D).
@@ -471,6 +480,16 @@ cd /var/www/smartride && git pull && npm ci --omit=dev && pm2 restart smartride
 `npm run db:init` is safe to re-run — it only creates missing tables and never deletes data.
 
 **Changing the GCash QR or logos later:** replace the files in `public/img/` with new ones using the **same file names** (`gcash-qr.png` = the full GCash screenshot that gets saved, `gcash-qr-code.png` = the QR shown on the Summary step, `letsride-logo.png`, `scooter-logo.png`, `favicon.png`).
+
+---
+
+## Data privacy (RA 10173 — Data Privacy Act of 2012)
+- **Privacy Notice:** linked in the page footer and on the register form. It says what is collected, why, who can see it, how long it is kept, and the customer's rights, with the business contact email.
+- **Consent:** a rider who picks a discount must tick *"I agree to the Privacy Notice..."* before the valid ID can be submitted. The time of consent is saved.
+- **ID photos are deleted automatically:** when staff or the owner confirm or reject a reservation, the uploaded ID photos are permanently removed from the database. Only a record stays: whether the ID was verified, who checked it and when. The customer's confirmation/rejection email says the ID has been deleted.
+- **Only staff and the owner** (signed in) can open an ID before the decision. Customers and the public cannot.
+- **GCash receipts are kept** as payment records (proof of payment for the business's sales and books).
+- **Security:** passwords are hashed (bcrypt), the site runs over HTTPS, and TiDB encrypts the database in transit and at rest.
 
 ---
 

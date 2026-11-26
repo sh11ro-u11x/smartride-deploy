@@ -13,6 +13,14 @@ const mysql = require('mysql2/promise');
   await conn.query(`USE \`${name}\``);
   await conn.query("SET time_zone = '+08:00'");
   await conn.query(fs.readFileSync(path.join(__dirname, '..', 'schema.sql'), 'utf8'));
+  // Upgrades for databases created by an earlier version (adds columns only if they are missing)
+  const addColumn = async (table, col, def) => {
+    const [r] = await conn.query('SELECT 1 FROM information_schema.columns WHERE table_schema=? AND table_name=? AND column_name=?', [name, table, col]);
+    if (!r.length) { await conn.query(`ALTER TABLE \`${table}\` ADD COLUMN \`${col}\` ${def}`); console.log(`  + added ${table}.${col}`); }
+  };
+  await addColumn('reservation_riders', 'id_consent_at', 'DATETIME NULL');
+  await addColumn('reservation_riders', 'id_checked_by', 'VARCHAR(120) NULL');
+  await addColumn('reservation_riders', 'id_deleted_at', 'DATETIME NULL');
   console.log('✓ Database is ready.');
   console.log('Next: create your owner account →  npm run create-user -- --role owner --email you@example.com --password "…" --first Juan --last Owner --phone 09171234567');
   await conn.end();

@@ -144,6 +144,12 @@ textarea.inp{resize:none;height:64px}
 .qrview .qx{position:absolute;top:12px;right:12px;width:40px;height:40px;border-radius:50%;border:none;background:rgba(255,255,255,.18);color:#fff;font-size:18px}
 .qrview .qbar{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 12px calc(14px + env(safe-area-inset-bottom))}
 .qrview .qbar small{color:rgba(255,255,255,.75);font-size:11.5px;text-align:center}
+.pn h4{font:700 13.5px var(--font);margin:14px 0 4px}.pn h4:first-child{margin-top:0}.pn p{font-size:13px;color:#374151;line-height:1.65}
+.plink{border:none;background:none;color:var(--pd);font-weight:700;text-decoration:underline;padding:0;font-size:inherit;cursor:pointer}
+.consent{display:flex;gap:10px;align-items:flex-start;margin-top:12px;padding:12px;border:1.5px solid var(--bd);border-radius:var(--r);background:var(--wh);font-size:12.5px;line-height:1.55;cursor:pointer}
+.consent input{margin-top:2px;width:18px;height:18px;accent-color:var(--p);flex-shrink:0}
+.consent.err{border-color:var(--rd);background:var(--rdl)}
+.pfoot{text-align:center;padding:18px 16px 26px;font-size:12px;color:var(--gr2)}
 .toasts{position:fixed;bottom:76px;left:50%;transform:translateX(-50%);z-index:2000;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none;width:max-content;max-width:94vw}
 @media(min-width:720px){.toasts{bottom:28px}}
 .toast{background:var(--gn);color:#fff;padding:11px 18px;border-radius:10px;font:600 13px var(--font);box-shadow:0 6px 28px rgba(0,0,0,.2);text-align:center;animation:up .2s}
@@ -317,7 +323,7 @@ table.dt{width:100%;border-collapse:collapse;font-size:12.5px;min-width:680px}
         <div style="text-align:center;padding:8px 0">
           <div style="width:72px;height:72px;background:var(--gnl);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 16px"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></div>
           <h2 style="font-size:22px;margin-bottom:8px">Reservation Submitted!</h2>
-          <div style="font-size:13px;color:var(--gr);line-height:1.7;max-width:380px;margin:0 auto">Your payment is now <b style="color:var(--am)">Pending Verification</b>. Our team will review your GCash receipt and confirm your booking within 30 minutes via SMS or Messenger.</div>
+          <div style="font-size:13px;color:var(--gr);line-height:1.7;max-width:380px;margin:0 auto">Your payment is now <b style="color:var(--am)">Pending Verification</b>. Our team will review your GCash receipt and confirm your booking within 30 minutes <b>by email</b>.</div>
           <div style="background:var(--pl);border:1px solid rgba(239,169,69,.3);border-radius:var(--r2);padding:14px 20px;margin:20px auto 0;max-width:300px"><div style="font-size:9.5px;font-weight:700;color:var(--pd);text-transform:uppercase">Reference Number</div><div style="font:800 24px var(--font);letter-spacing:2px;margin-top:4px" id="done-ref"></div></div>
           <button class="btn btn-p" style="margin-top:22px;padding:12px 32px" onclick="resetBooking()">Book Another Ride</button>
         </div>
@@ -340,9 +346,11 @@ table.dt{width:100%;border-collapse:collapse;font-size:12.5px;min-width:680px}
     <div class="how"><i>3</i><div><b>Fill in Rider Details</b><span>Confirm your details — one set per scooter. Senior Citizens, PWDs, and Students can pick a discount type and upload a valid ID.</span></div></div>
     <div class="how"><i>4</i><div><b>Pay ₱100 Reservation Fee via GCash</b><span>Secures your slot per scooter. Deducted from your total. Non-refundable for no-shows.</span></div></div>
     <div class="how"><i>5</i><div><b>Upload GCash Receipt</b><span>Screenshot your GCash confirmation and upload it. Your booking will show as Pending Verification.</span></div></div>
-    <div class="how"><i>✓</i><div><b>Receive Confirmation</b><span>We verify your payment and send confirmation via SMS or Messenger — within 30 minutes.</span></div></div>
+    <div class="how"><i>✓</i><div><b>Receive Confirmation</b><span>We verify your payment and send your confirmation by email — within 30 minutes.</span></div></div>
     <button class="btn btn-p" style="margin-top:26px;width:100%" onclick="showPage('book')">Book a Ride Now →</button>
   </div></section>
+
+  <footer class="pfoot">© Let's Ride Scooter Rental · Fairview Terraces · <button type="button" class="plink" style="color:var(--gr)" onclick="openPrivacy()">Privacy Notice</button></footer>
 
   <nav class="mobnav">
     <button data-pg="book" class="on" onclick="showPage('book')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>Book</button>
@@ -470,7 +478,7 @@ table.dt{width:100%;border-collapse:collapse;font-size:12.5px;min-width:680px}
       <div class="fg"><label class="fl">Email Address <span class="req">*</span></label><input class="inp" type="email" id="rg-email" placeholder="juan@email.com" autocomplete="email"><div class="em" id="e-rg-email">Valid email required.</div></div>
       <div class="fg"><label class="fl">Phone Number <span class="req">*</span></label><input class="inp" type="tel" inputmode="numeric" maxlength="11" id="rg-phone" placeholder="09XXXXXXXXX" oninput="this.value=digits(this.value)" autocomplete="tel"><div class="em" id="e-rg-phone">Phone number must be exactly 11 digits.</div></div>
       <div class="g2"><div class="fg"><label class="fl">Password <span class="req">*</span></label><input class="inp" type="password" id="rg-pass" placeholder="Min. 8 characters" oninput="passStrength()" autocomplete="new-password"><div class="em" id="e-rg-pass">Min. 8 characters.</div><div id="ps-wrap" class="hidden"><div class="bar"><i id="ps-bar"></i></div><div class="hint" id="ps-lbl"></div></div></div><div class="fg"><label class="fl">Confirm Password <span class="req">*</span></label><input class="inp" type="password" id="rg-conf" placeholder="Repeat password" autocomplete="new-password"><div class="em" id="e-rg-conf">Passwords don't match.</div></div></div>
-      <div class="note n-or">By registering, you agree to Let's Ride's reservation and payment policies.</div>
+      <div class="note n-or">By registering, you agree to Let's Ride's reservation and payment policies and our <button type="button" class="plink" onclick="openPrivacy()">Privacy Notice</button>.</div>
       <button class="btn btn-p" style="width:100%;padding:13px" onclick="doRegister()" id="rg-btn">Continue — Verify Email</button>
       <div style="text-align:center;font-size:13px;color:var(--gr)">Already have an account? <button style="border:none;background:none;color:var(--p);font-weight:700" onclick="authTab('login')">Sign in</button></div>
     </div>
@@ -539,6 +547,18 @@ table.dt{width:100%;border-collapse:collapse;font-size:12.5px;min-width:680px}
   <img src="/img/gcash-qr.png" alt="Let's Ride GCash QR code — full size">
   <div class="qbar"><button class="btn btn-p" onclick="saveQr()">⬇ Save QR Image</button><small>Then open GCash → <b>Pay QR</b> → <b>Upload QR</b> and pick the saved image.<br>On iPhone you can also press and hold the image → <b>Save to Photos</b>.</small></div>
 </div>
+<div class="modal" id="privacyModal"><div class="mbox w"><button class="mx" onclick="closeM('privacyModal')">✕</button>
+  <div class="mt">Privacy Notice</div><div class="ms">How Let's Ride protects your personal data, in line with Republic Act No. 10173 (Data Privacy Act of 2012).</div>
+  <div class="pn">
+    <h4>What we collect</h4><p>Your name, email address and mobile number (to create your account and contact you about bookings); your GCash payment receipt (to verify your reservation fee); and, <b>only if you claim a Senior Citizen, PWD or Student discount</b>, a photo of your valid ID.</p>
+    <h4>Why we collect it</h4><p>Only to process your reservation, verify your payment, check your eligibility for a discount, and send you booking emails. We do not sell, share or use your data for advertising, and your ID is <b>never</b> used for anything other than checking your discount.</p>
+    <h4>Who can see it</h4><p>Only authorized Let's Ride staff and the owner, after signing in. Uploaded files have no public link. Data is encrypted while it is sent (HTTPS) and while it is stored.</p>
+    <h4>How long we keep it</h4><p><b>Valid ID photos are permanently deleted as soon as our staff confirm or reject your reservation.</b> We only keep a note that your ID was checked, by whom and when. GCash receipts and booking details are kept as payment records for legitimate business and legal purposes. Your account details are kept while your account is active.</p>
+    <h4>Your rights</h4><p>Under the Data Privacy Act you have the right to be informed, to access, correct or have your personal data deleted, to object, and to file a complaint with the National Privacy Commission (privacy.gov.ph).</p>
+    <h4>Contact us</h4><p id="pn-contact">For questions or requests about your personal data, contact Let's Ride at our counter in Fairview Terraces.</p>
+  </div>
+  <button class="btn btn-p" style="margin-top:14px;width:100%" onclick="closeM('privacyModal')">Got it</button>
+</div></div>
 <div class="toasts" id="toasts"></div>
 <script>
 'use strict';
@@ -617,8 +637,13 @@ async function api(path,opts){
 const dataUrlToBlob=async u=>(await fetch(u)).blob();
 const fill=(arr,items)=>{arr.splice(0,arr.length,...items)};
 let availN=0,adminLoaded=false;const ALERTED=new Set();
+let CONTACT='';
+function openPrivacy(){
+  if(CONTACT)$('pn-contact').innerHTML='For questions or requests about your personal data, email <b>'+esc(CONTACT)+'</b> or visit our counter in Fairview Terraces.';
+  openM('privacyModal');
+}
 async function loadPublic(){
-  const d=await api('/api/public');fill(PACKAGES,d.packages);availN=d.available;
+  const d=await api('/api/public');fill(PACKAGES,d.packages);availN=d.available;CONTACT=d.contactEmail||'';
   if(!pkgBy(bk.pkgKey))bk.pkgKey=defaultPkgKey();
 }
 async function loadAdmin(){
@@ -811,20 +836,23 @@ function renderRiders(){
       ${r.idData?`<div class="upv"><img src="${r.idData}" alt="ID"><div class="t"><b>ID Uploaded</b><span>${esc(r.idName)}</span></div><button class="btn btn-xs ic-dl" onclick="removeRiderId(${i})">Remove</button></div>`
       :`<div class="upz" onclick="$('idf-${i}').click()"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#EFA945" stroke-width="1.5"><rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="14" cy="10" r="2"/><path d="M4 19c0-2 2-3.5 4-3.5h8c2 0 4 1.5 4 3.5"/></svg><b>Tap to Upload ID Photo</b><small>${r.disc==='student'?'School ID':r.disc==='senior'?'Senior Citizen ID':'PWD ID'} · PNG or JPG</small></div>`}
       <input type="file" id="idf-${i}" accept="image/*" class="hidden" onchange="onRiderId(${i},this)">
-      <div class="em" id="e-r${i}-id">Please upload a valid ID to claim the discount.</div></div>`:''}
+      <div class="em" id="e-r${i}-id">Please upload a valid ID to claim the discount.</div>
+      <label class="consent ${r.consentErr?'err':''}" id="cs-${i}"><input type="checkbox" ${r.consent?'checked':''} onchange="bk.riders[${i}].consent=this.checked;bk.riders[${i}].consentErr=false;this.parentElement.classList.remove('err')"><span>I agree that Let's Ride will use this ID photo <b>only to verify my discount</b>. It is visible only to authorized staff and will be <b>permanently deleted</b> once my reservation is confirmed or rejected, as described in the <button type="button" class="plink" onclick="event.preventDefault();openPrivacy()">Privacy Notice</button> (RA 10173). <span class="req">*</span></span></label>
+      </div>`:''}
   </div>`).join('');
 }
-function setRiderDisc(i,v){const r=bk.riders[i];r.disc=v;if(!v){r.idData='';r.idName=''}renderRiders()}
+function setRiderDisc(i,v){const r=bk.riders[i];r.disc=v;if(!v){r.idData='';r.idName='';r.consent=false}renderRiders()}
 function onRiderId(i,inp){readFile(inp.files[0],d=>{bk.riders[i].idData=d;bk.riders[i].idName=inp.files[0].name;renderRiders()})}
 function removeRiderId(i){bk.riders[i].idData='';bk.riders[i].idName='';renderRiders()}
 async function step2Next(){
   let ok=true;
   bk.riders.forEach((r,i)=>{
     const v=[setErr(`r${i}-name`,!r.name.trim()),setErr(`r${i}-phone`,!validPhone(r.phone)),setErr(`r${i}-email`,!validEmail(r.email.trim()))];
-    if(r.disc){const e=$(`e-r${i}-id`);const bad=!r.idData;if(e)e.classList.toggle('show',bad);v.push(!bad)}
+    if(r.disc){const e=$(`e-r${i}-id`);const bad=!r.idData;if(e)e.classList.toggle('show',bad);v.push(!bad);
+      r.consentErr=!r.consent;const c=$('cs-'+i);if(c)c.classList.toggle('err',!r.consent);v.push(!!r.consent)}
     if(v.includes(false))ok=false;
   });
-  if(!ok){toast('Please complete all required fields.','err');const f=document.querySelector('.inp.err,.em.show');if(f)f.scrollIntoView({block:'center',behavior:'smooth'});return}
+  if(!ok){toast('Please complete all required fields.','err');const f=document.querySelector('.inp.err,.em.show,.consent.err');if(f)f.scrollIntoView({block:'center',behavior:'smooth'});return}
   if(!bk.ref){try{bk.ref=(await api('/api/reservations/ref',{method:'POST'})).ref}catch(e){toast(e.message,'err');return}}
   buildSummary();goStep(3);
 }
@@ -845,7 +873,7 @@ function renderReceiptPrev(){
 async function submitRes(){
   if(!bk.receipt){$('e-rc').classList.add('show');return}
   const fd=new FormData();
-  fd.append('data',JSON.stringify({ref:bk.ref,pkgKey:bk.pkgKey,date:$('bk-date').value,time:$('bk-time').value,pax:bk.pax,riders:bk.riders.map(r=>({name:r.name.trim(),phone:r.phone,email:r.email.trim(),disc:r.disc}))}));
+  fd.append('data',JSON.stringify({ref:bk.ref,pkgKey:bk.pkgKey,date:$('bk-date').value,time:$('bk-time').value,pax:bk.pax,riders:bk.riders.map(r=>({name:r.name.trim(),phone:r.phone,email:r.email.trim(),disc:r.disc,consent:!!(r.disc&&r.consent)}))}));
   fd.append('receipt',await dataUrlToBlob(bk.receipt),bk.receiptName||'receipt.jpg');
   for(let i=0;i<bk.riders.length;i++){const r=bk.riders[i];if(r.disc)fd.append('id_'+i,await dataUrlToBlob(r.idData),r.idName||'id.jpg')}
   let total=0;for(const v of fd.values())if(v instanceof Blob)total+=v.size;
@@ -946,10 +974,12 @@ function resCard(r){
   if(r.status==='pending')act+=`<button class="btn-xs ic-gn" onclick="confirmRes('${r.ref}')">Confirm</button><button class="btn-xs ic-dl" onclick="rejectRes('${r.ref}')">Reject</button>`;
   if(r.status==='confirmed')act+=`<button class="btn-xs ic-or" onclick="startFromRes('${r.ref}')">▶ Start Rental</button>`;
   act+=`<button class="btn-xs ic-ed" onclick="openReceipt('${r.ref}')">View Receipt</button>`;
-  if(discs.length)act+=`<button class="btn-xs ic-or" onclick="openIds('${r.ref}')">View ID${discs.length>1?' ('+discs.length+')':''}</button>`;
+  const live=discs.filter(x=>x.idData);
+  if(live.length)act+=`<button class="btn-xs ic-or" onclick="openIds('${r.ref}')">View ID${live.length>1?' ('+live.length+')':''}</button>`;
   return`<div class="card rcard"><div class="rb"><b>${esc(r.holder.name)}</b> <span class="sp ${st[0]}" style="margin-left:6px">${st[1]}</span>
   <p>${esc(pn)} · ${fmtDate(r.date)} · ${fmt12(r.time)} · ${r.riders.length} scooter${r.riders.length>1?'s':''}<br>Res. Fee: ${peso(r.fee)} · Balance: ${peso(r.balance)}${r.riders.length>1?'<br>Riders: '+r.riders.map(x=>esc(x.name)).join(', '):''}</p>
-  <div class="rf">Ref: ${r.ref}${discs.map(x=>`<span class="sp sp-w">${DISC[x.disc]}${x.verified?' ✓':''}</span>`).join('')}</div></div>
+  <div class="rf">Ref: ${r.ref}${discs.map(x=>`<span class="sp sp-w">${DISC[x.disc]}${x.verified?' ✓':''}</span>`).join('')}</div>
+  ${discs.some(x=>x.idDeleted)?`<div class="hint" style="margin-top:4px">🔒 ID photo${discs.length>1?'s':''} permanently deleted${discs[0].idDeleted?' on '+esc(discs[0].idDeleted):''}${discs[0].checkedBy?' · checked by '+esc(discs[0].checkedBy):''}${discs.every(x=>x.verified)?' · marked verified':''}</div>`:''}</div>
   <div class="acts">${act}</div></div>`;
 }
 function openReceipt(ref){const r=resBy(ref);$('rc-title').textContent='GCash Receipt — '+r.holder.name;$('rc-meta').textContent='Reference: '+r.ref+' · Fee '+peso(r.fee);$('rc-body').innerHTML=imgBox(r.receipt,'GCash receipt');openM('receiptModal')}
@@ -1276,10 +1306,11 @@ function openModalPkg(){['np-name','np-mins','np-reg','np-disc'].forEach(i=>$(i)
 
 /* ── server-backed admin actions ── */
 function confirmRes(ref){
-  const r=resBy(ref),unv=r.riders.filter(x=>x.disc&&!x.verified).length;
-  askConfirm('Confirm reservation',unv?`${unv} discount ID(s) have not been marked as verified. Confirm ${ref} anyway?`:`Confirm reservation ${ref}? A confirmation email is sent to the customer.`,'Confirm',()=>act(()=>api('/api/reservations/'+ref+'/confirm',{method:'POST'}),'Reservation confirmed ✓ — email sent to the customer'));
+  const r=resBy(ref),unv=r.riders.filter(x=>x.disc&&!x.verified).length,hasId=r.riders.some(x=>x.idData);
+  const del=hasId?' The uploaded ID photo(s) will be permanently deleted for the customer\'s privacy, so check them first.':'';
+  askConfirm('Confirm reservation',(unv?`${unv} discount ID(s) have not been marked as verified. Confirm ${ref} anyway?`:`Confirm reservation ${ref}? A confirmation email is sent to the customer.`)+del,'Confirm',()=>act(()=>api('/api/reservations/'+ref+'/confirm',{method:'POST'}),'Reservation confirmed ✓ — email sent to the customer'));
 }
-function rejectRes(ref){askConfirm('Reject reservation',`Reject reservation ${ref}? The customer is notified by email.`,'Reject',()=>act(()=>api('/api/reservations/'+ref+'/reject',{method:'POST'}),'Reservation rejected'),true)}
+function rejectRes(ref){const r=resBy(ref);askConfirm('Reject reservation',`Reject reservation ${ref}? The customer is notified by email.`+(r.riders.some(x=>x.idData)?' The uploaded ID photo(s) will be permanently deleted.':''),'Reject',()=>act(()=>api('/api/reservations/'+ref+'/reject',{method:'POST'}),'Reservation rejected'),true)}
 async function verifyId(ref,i){if(await act(()=>api('/api/reservations/'+ref+'/riders/'+i+'/verify',{method:'POST'})))openIds(ref)}
 async function saveRenter(){
   const f=$('nr-first').value.trim(),l=$('nr-last').value.trim(),ph=$('nr-phone').value,em=$('nr-email').value.trim().toLowerCase(),pw=$('nr-pass').value;

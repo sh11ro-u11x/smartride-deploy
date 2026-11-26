@@ -23,6 +23,7 @@ function reservation(r, riders) {
     riders: riders.map((x) => ({
       name: x.name, phone: x.phone, email: x.email, disc: x.discount_type || '',
       idName: x.id_file ? 'ID on file' : '', idData: x.id_file ? '/api/files/ids/' + x.id_file : '', verified: !!x.id_verified,
+      idDeleted: x.id_deleted_at ? x.del_label : '', checkedBy: x.id_checked_by || '', consented: !!x.id_consent_at,
     })),
     total: r.total, fee: r.fee, balance: r.balance,
     receipt: r.receipt_file ? '/api/files/receipts/' + r.receipt_file : '', created: Number(r.created_ms),

@@ -34,7 +34,7 @@ router.get('/admin/bootstrap', staff, asyncH(async (req, res) => {
     isOwner ? q(`SELECT h.*, p.name, DATE_FORMAT(h.changed_at,'%b %e, %Y') AS d FROM price_history h JOIN packages p ON p.id=h.package_id ORDER BY h.id DESC LIMIT 100`) : Promise.resolve([]),
   ]);
   const ids = resRows.map((r) => r.id);
-  const riders = ids.length ? await q('SELECT * FROM reservation_riders WHERE reservation_id IN (?) ORDER BY id', [ids]) : [];
+  const riders = ids.length ? await q("SELECT *, DATE_FORMAT(id_deleted_at,'%b %e, %Y %l:%i %p') AS del_label FROM reservation_riders WHERE reservation_id IN (?) ORDER BY id", [ids]) : [];
   res.json({
     packages: packages.map(shape.pkg),
     renters: renters.map((u) => ({ id: u.id, first: u.first_name, last: u.last_name, phone: u.phone, email: u.email })),
@@ -48,7 +48,7 @@ router.get('/admin/bootstrap', staff, asyncH(async (req, res) => {
 }));
 
 /* ───────── reservations ───────── */
-async function decide(ref, to, userId) {
+async function decide(ref, to, checker) {
   const info = await tx(async (c) => {
     const [rows] = await c.query(
       `SELECT r.*, u.first_name, u.last_name FROM reservations r JOIN users u ON u.id=r.user_id WHERE r.ref=? FOR UPDATE`, [ref]);
@@ -56,6 +56,13 @@ async function decide(ref, to, userId) {
     if (!r) throw new HttpError(404, 'Reservation not found.');
     if (r.status !== 'pending') throw new HttpError(409, 'Only pending reservations can be confirmed or rejected.');
     await c.query('UPDATE reservations SET status=? WHERE id=?', [to, r.id]);
+    // Privacy (RA 10173): the valid-ID photos were only needed to check the discount, so they are
+    // permanently deleted now. Only a record of who checked them and when is kept.
+    const [ids] = await c.query('SELECT id, id_file FROM reservation_riders WHERE reservation_id=? AND id_file IS NOT NULL', [r.id]);
+    for (const x of ids) {
+      await c.query('DELETE FROM files WHERE name=? AND kind=?', [x.id_file, 'ids']);
+      await c.query('UPDATE reservation_riders SET id_file=NULL, id_deleted_at=NOW(), id_checked_by=? WHERE id=?', [checker, x.id]);
+    }
     if (to === 'confirmed') {   // the GCash reservation fee now counts as a payment
       await c.query(
         "INSERT INTO payments (reservation_id,customer_name,package_name,method,amount,type,proof_file) VALUES (?,?,?,'GCash',?,'Reservation Fee',?)",
@@ -65,13 +72,14 @@ async function decide(ref, to, userId) {
   });
   try { const m = await shape.loadForMail(info.id); if (m) await mail.sendReservation(to, m); } catch (e) { console.error('[mail]', e.message); }
 }
-router.post('/reservations/:ref/confirm', staff, asyncH(async (req, res) => { await decide(req.params.ref, 'confirmed', req.user.id); res.json({ ok: true }); }));
-router.post('/reservations/:ref/reject', staff, asyncH(async (req, res) => { await decide(req.params.ref, 'rejected', req.user.id); res.json({ ok: true }); }));
+router.post('/reservations/:ref/confirm', staff, asyncH(async (req, res) => { await decide(req.params.ref, 'confirmed', req.user.first_name + ' ' + req.user.last_name); res.json({ ok: true }); }));
+router.post('/reservations/:ref/reject', staff, asyncH(async (req, res) => { await decide(req.params.ref, 'rejected', req.user.first_name + ' ' + req.user.last_name); res.json({ ok: true }); }));
 
 router.post('/reservations/:ref/riders/:i/verify', staff, asyncH(async (req, res) => {
-  const rows = await q('SELECT rr.id, rr.id_verified, rr.discount_type FROM reservation_riders rr JOIN reservations r ON r.id=rr.reservation_id WHERE r.ref=? ORDER BY rr.id', [req.params.ref]);
+  const rows = await q('SELECT rr.id, rr.id_verified, rr.discount_type, rr.id_file, r.status FROM reservation_riders rr JOIN reservations r ON r.id=rr.reservation_id WHERE r.ref=? ORDER BY rr.id', [req.params.ref]);
   const x = rows[parseInt(req.params.i, 10)];
   if (!x || !x.discount_type) throw new HttpError(404, 'Rider not found.');
+  if (x.status !== 'pending' || !x.id_file) throw new HttpError(409, 'This ID was already checked and its photo has been deleted.');
   await q('UPDATE reservation_riders SET id_verified=? WHERE id=?', [x.id_verified ? 0 : 1, x.id]);
   res.json({ ok: true });
 }));

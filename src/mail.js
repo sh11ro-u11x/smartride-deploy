@@ -57,7 +57,9 @@ const COPY = {
 };
 async function sendReservation(kind, r) {
   const [title, lead] = COPY[kind];
-  const html = shell(title, `<p style="font-size:14px;line-height:1.6">Hi ${esc(r.holderName)},<br>${lead}</p>${detailsTable(r)}<p style="font-size:12px;color:#6b7280;line-height:1.6">Reservation fees secure your slot, are deducted from the final rental payment, and are non-refundable for cancellations or no-shows.</p>`);
+  const idNote = kind !== 'received' && r.riders.some((x) => x.disc)
+    ? '<p style="font-size:13px;line-height:1.6;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:10px 12px">🔒 <b>Your privacy:</b> the valid ID photo you uploaded was used only to check your discount and has now been <b>permanently deleted</b> from our system.</p>' : '';
+  const html = shell(title, `<p style="font-size:14px;line-height:1.6">Hi ${esc(r.holderName)},<br>${lead}</p>${idNote}${detailsTable(r)}<p style="font-size:12px;color:#6b7280;line-height:1.6">Reservation fees secure your slot, are deducted from the final rental payment, and are non-refundable for cancellations or no-shows.</p>`);
   const text = `Hi ${r.holderName},\n${title}\nReference: ${r.ref}\n${r.pkgName} · ${r.dateLabel} at ${r.timeLabel} · ${r.riders.length} scooter(s)\nTotal ${peso(r.total)} · Fee paid ${peso(r.fee)} · Balance ${peso(r.balance)}`;
   return send(r.holderEmail, `${title} — ${r.ref}`, html, text);
 }
