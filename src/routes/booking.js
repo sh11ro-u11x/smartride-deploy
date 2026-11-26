@@ -1,0 +1,102 @@
+const router = require('express').Router();
+const { q, tx } = require('../db');
+const { staff, customer } = require('../auth');
+const { HttpError, asyncH, pad, str, validEmail, validPhone, validDate, todayStr, yearNow, idFrom } = require('../util');
+const { upload, saveImage, removeFile, getFile } = require('../files');
+const shape = require('../shape');
+const mail = require('../mail');
+
+// Public: prices + how many scooters are free right now
+router.get('/public', asyncH(async (req, res) => {
+  const packages = await q('SELECT * FROM packages WHERE active=1 ORDER BY id');
+  const [{ n }] = await q("SELECT COUNT(*) AS n FROM scooters WHERE status='available' AND deleted_at IS NULL");
+  res.json({ packages: packages.map(shape.pkg), available: Number(n) });
+}));
+
+// Customer: get a reference number to put in the GCash note before paying
+router.post('/reservations/ref', customer, asyncH(async (req, res) => {
+  const ref = await tx(async (c) => {
+    const [rows] = await c.query('SELECT n FROM ref_seq WHERE id = 1 FOR UPDATE');
+    const next = Number(rows[0].n) + 1;
+    await c.query('UPDATE ref_seq SET n = ? WHERE id = 1', [next]);
+    const ref = `LR-${yearNow()}-${pad(next, 4)}`;
+    await c.query('INSERT INTO ref_issued (ref,user_id) VALUES (?,?)', [ref, req.user.id]);
+    return ref;
+  });
+  res.json({ ref });
+}));
+
+// Customer: submit a reservation (JSON in field "data" + image files)
+router.post('/reservations', customer, upload.any(), asyncH(async (req, res) => {
+  let d;
+  try { d = JSON.parse((req.body || {}).data || '{}'); } catch (_) { throw new HttpError(400, 'Invalid reservation data.'); }
+  const files = {};
+  (req.files || []).forEach((f) => { files[f.fieldname] = f; });
+  const saved = [];
+  try {
+    const date = String(d.date || ''), time = String(d.time || '');
+    if (!validDate(date) || date < todayStr()) throw new HttpError(400, 'Please choose today or a future date.');
+    if (!/^\d{2}:\d{2}$/.test(time) || time < '11:00' || time > '20:00') throw new HttpError(400, 'Reservations are only accepted between 11:00 AM and 8:00 PM.');
+    const riders = Array.isArray(d.riders) ? d.riders : [];
+    const pax = riders.length;
+    if (pax < 1 || pax > 20 || Number(d.pax) !== pax) throw new HttpError(400, 'Rider details do not match the number of scooters.');
+    const ref = String(d.ref || '');
+    if (!/^LR-\d{4}-\d{4}$/.test(ref)) throw new HttpError(400, 'Missing reference number. Please go back and try again.');
+    if (!files.receipt) throw new HttpError(400, 'Please upload your GCash receipt.');
+
+    const [p] = await q('SELECT * FROM packages WHERE id=? AND active=1', [idFrom(d.pkgKey)]);
+    if (!p) throw new HttpError(400, 'Please choose a valid package.');
+    const [{ n }] = await q("SELECT COUNT(*) AS n FROM scooters WHERE status='available' AND deleted_at IS NULL");
+    if (pax > Number(n)) throw new HttpError(409, `Only ${n} scooter${n === 1 ? ' is' : 's are'} available right now.`);
+
+    const clean = riders.map((r, i) => {
+      const name = str(r.name, 120), phone = String(r.phone || ''), email = str(r.email, 190).toLowerCase(), disc = ['senior', 'pwd', 'student'].includes(r.disc) ? r.disc : '';
+      if (!name) throw new HttpError(400, `Rider ${i + 1}: full name is required.`);
+      if (!validPhone(phone)) throw new HttpError(400, `Rider ${i + 1}: phone number must be exactly 11 digits.`);
+      if (!validEmail(email)) throw new HttpError(400, `Rider ${i + 1}: please enter a valid email address.`);
+      if (disc && !files['id_' + i]) throw new HttpError(400, `Rider ${i + 1}: a valid ID is required for the ${disc} discount.`);
+      return { name, phone, email, disc };
+    });
+
+    // Save the images (validated) — prices are always recalculated here, never trusted from the browser
+    const receiptFile = await saveImage('receipts', files.receipt); saved.push(['receipts', receiptFile]);
+    for (let i = 0; i < clean.length; i++) {
+      if (clean[i].disc) { clean[i].idFile = await saveImage('ids', files['id_' + i]); saved.push(['ids', clean[i].idFile]); }
+    }
+    const total = clean.reduce((s, r) => s + (r.disc ? p.discount_rate : p.regular_rate), 0);
+    const fee = 100 * pax, balance = Math.max(0, total - fee);
+
+    const reservationId = await tx(async (c) => {
+      const [u] = await c.query('UPDATE ref_issued SET used=1 WHERE ref=? AND user_id=? AND used=0', [ref, req.user.id]);
+      if (u.affectedRows !== 1) throw new HttpError(409, 'This reference number was already used. Please start a new reservation.');
+      const [ins] = await c.query(
+        `INSERT INTO reservations (ref,user_id,package_id,package_name,res_date,res_time,pax,total,fee,balance,status,receipt_file)
+         VALUES (?,?,?,?,?,?,?,?,?,?, 'pending', ?)`,
+        [ref, req.user.id, p.id, p.name, date, time + ':00', pax, total, fee, balance, receiptFile]);
+      for (const r of clean) {
+        await c.query('INSERT INTO reservation_riders (reservation_id,name,phone,email,discount_type,id_file) VALUES (?,?,?,?,?,?)',
+          [ins.insertId, r.name, r.phone, r.email, r.disc || null, r.idFile || null]);
+      }
+      return ins.insertId;
+    });
+
+    // Automatic emails (do not block or break the booking if they fail)
+    // Automatic emails: finished before replying, because serverless hosts may stop work after the reply is sent
+    try { const m = await shape.loadForMail(reservationId); if (m) await Promise.allSettled([mail.sendReservation('received', m), mail.notifyStaff(m)]); }
+    catch (e) { console.error('[mail]', e.message); }
+    res.status(201).json({ ok: true, ref });
+  } catch (e) {
+    await Promise.all(saved.map(([k, f]) => removeFile(k, f)));
+    throw e;
+  }
+}));
+
+// Receipts / IDs / payment proofs are private: staff and owner only
+router.get('/files/:kind/:name', staff, asyncH(async (req, res) => {
+  const f = await getFile(req.params.kind, req.params.name);
+  if (!f) throw new HttpError(404, 'File not found.');
+  res.set('Content-Type', f.mime);
+  res.set('Cache-Control', 'private, max-age=3600');
+  res.send(f.data);
+}));
+module.exports = router;

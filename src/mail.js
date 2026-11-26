@@ -1,0 +1,76 @@
+const nodemailer = require('nodemailer');
+const { esc, peso, DISC } = require('./util');
+
+let transport;
+function getTransport() {
+  if (transport !== undefined) return transport;
+  transport = process.env.SMTP_HOST
+    ? nodemailer.createTransport({
+        host: process.env.SMTP_HOST,
+        port: +(process.env.SMTP_PORT || 587),
+        secure: process.env.SMTP_SECURE === 'true',
+        auth: process.env.SMTP_USER ? { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS } : undefined,
+      })
+    : false;
+  return transport;
+}
+
+// Never throws — a failed email must not break a booking.
+async function send(to, subject, html, text) {
+  const tr = getTransport();
+  if (!to) return false;
+  if (!tr) { console.log(`[mail:not-configured] to=${to} subject="${subject}"\n${text}\n`); return false; }
+  try {
+    await tr.sendMail({ from: process.env.MAIL_FROM || process.env.SMTP_USER, to, subject, html, text });
+    return true;
+  } catch (e) { console.error('[mail] failed:', e.message); return false; }
+}
+
+const shell = (title, body) => `<!doctype html><html><body style="margin:0;background:#f4f4f5;font-family:Arial,Helvetica,sans-serif;color:#1a1a1a">
+<table width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:24px 12px">
+<table width="560" cellpadding="0" cellspacing="0" style="max-width:560px;width:100%;background:#fff;border-radius:12px;overflow:hidden">
+<tr><td style="background:#EFA945;padding:20px 28px"><div style="font-size:20px;font-weight:bold;color:#fff">Let's Ride</div><div style="font-size:12px;color:#fff;opacity:.9">Scooter Rental · Fairview Terraces</div></td></tr>
+<tr><td style="padding:28px"><h2 style="margin:0 0 14px;font-size:20px">${esc(title)}</h2>${body}</td></tr>
+<tr><td style="padding:16px 28px;background:#fafafa;font-size:11px;color:#6b7280">This is an automated message from Let's Ride. Please do not reply directly to this email.</td></tr>
+</table></td></tr></table></body></html>`;
+
+const row = (a, b) => `<tr><td style="padding:7px 0;color:#6b7280;font-size:13px">${esc(a)}</td><td style="padding:7px 0;text-align:right;font-size:13px;font-weight:bold">${b}</td></tr>`;
+
+function detailsTable(r) {
+  const riders = r.riders.map((x, i) => `Scooter ${i + 1}: ${esc(x.name)}${x.disc ? ' (' + DISC[x.disc] + ')' : ''}`).join('<br>');
+  return `<table width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid #eee;border-bottom:1px solid #eee;margin:14px 0">
+${row('Reference No.', `<span style="color:#d4922e">${esc(r.ref)}</span>`)}${row('Package', esc(r.pkgName))}${row('Date & time', esc(r.dateLabel) + ' at ' + esc(r.timeLabel))}
+${row('Scooters', r.riders.length)}${row('Riders', riders)}${row('Rental total', peso(r.total))}${row('Reservation fee paid', peso(r.fee))}${row('Balance due on arrival', peso(r.balance))}</table>`;
+}
+
+async function sendReset(to, name, link) {
+  const html = shell('Reset your password', `<p style="font-size:14px;line-height:1.6">Hi ${esc(name)},<br>We received a request to reset your Let's Ride password. Click the button below to choose a new one. The link works for <b>1 hour</b>.</p>
+<p style="margin:22px 0"><a href="${esc(link)}" style="background:#EFA945;color:#fff;text-decoration:none;padding:12px 22px;border-radius:8px;font-weight:bold;display:inline-block">Set a new password</a></p>
+<p style="font-size:12px;color:#6b7280;line-height:1.6">If the button does not work, copy this link into your browser:<br>${esc(link)}<br><br>If you did not ask for this, you can safely ignore this email — your password will not change.</p>`);
+  return send(to, 'Reset your Let\'s Ride password', html, `Hi ${name},\nReset your password (valid for 1 hour): ${link}\nIf you did not request this, ignore this email.`);
+}
+
+const COPY = {
+  received: ['We received your reservation', 'Thank you! Your payment receipt is now <b>pending verification</b>. We will review it and send you another email once your reservation is confirmed — usually within 30 minutes.'],
+  confirmed: ['Your reservation is confirmed ✓', 'Great news — your reservation is <b>confirmed</b>. Please arrive on time at Fairview Terraces and present your reference number. The balance is payable on arrival. Riders who claimed a discount should bring the same valid ID they uploaded.'],
+  rejected: ['We could not confirm your reservation', 'Unfortunately we could not verify your payment or documents, so this reservation was <b>not confirmed</b>. Please check your receipt and ID photo and book again, or visit our counter for help. Reservation fees are non-refundable as stated in our policy.'],
+};
+async function sendReservation(kind, r) {
+  const [title, lead] = COPY[kind];
+  const html = shell(title, `<p style="font-size:14px;line-height:1.6">Hi ${esc(r.holderName)},<br>${lead}</p>${detailsTable(r)}<p style="font-size:12px;color:#6b7280;line-height:1.6">Reservation fees secure your slot, are deducted from the final rental payment, and are non-refundable for cancellations or no-shows.</p>`);
+  const text = `Hi ${r.holderName},\n${title}\nReference: ${r.ref}\n${r.pkgName} · ${r.dateLabel} at ${r.timeLabel} · ${r.riders.length} scooter(s)\nTotal ${peso(r.total)} · Fee paid ${peso(r.fee)} · Balance ${peso(r.balance)}`;
+  return send(r.holderEmail, `${title} — ${r.ref}`, html, text);
+}
+async function notifyStaff(r) {
+  const to = process.env.NOTIFY_EMAIL;
+  if (!to) return false;
+  const html = shell('New reservation to verify', `<p style="font-size:14px">${esc(r.holderName)} just submitted a reservation. Open the Reservations page to check the receipt${r.riders.some((x) => x.disc) ? ' and discount ID(s)' : ''}.</p>${detailsTable(r)}`);
+  return send(to, `New reservation ${r.ref} — ${r.holderName}`, html, `New reservation ${r.ref} from ${r.holderName}. Please verify it in the management system.`);
+}
+async function sendOtp(to, name, code) {
+  const html = shell('Verify your email', `<p style="font-size:14px;line-height:1.6">Hi ${esc(name)},<br>Use this code to finish creating your Let's Ride account:</p>
+<p style="margin:20px 0;text-align:center"><span style="display:inline-block;font-family:'Courier New',monospace;font-size:32px;font-weight:bold;letter-spacing:10px;background:#fdf3e3;border:1px solid #f3d7a6;border-radius:10px;padding:14px 22px;color:#1a1a1a">${esc(code)}</span></p>
+<p style="font-size:12px;color:#6b7280;line-height:1.6">The code expires in <b>10 minutes</b>. If you didn't try to sign up, you can ignore this email — no account will be created.</p>`);
+  return send(to, `${code} is your Let's Ride verification code`, html, `Hi ${name},\nYour Let's Ride verification code is ${code}. It expires in 10 minutes.\nIf you didn't sign up, ignore this email.`);
+}
+module.exports = { sendReset, sendReservation, notifyStaff, sendOtp };

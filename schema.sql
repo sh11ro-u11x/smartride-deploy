@@ -1,0 +1,197 @@
+-- SmartRide database schema (MySQL 5.7+ / 8.x / MariaDB 10.4+)
+-- Create the database first, then run:  npm run db:init   (or import this file in phpMyAdmin)
+-- All DATETIME values are stored in Philippine time (UTC+8); the app sets the connection time zone to match.
+-- Works on MySQL/MariaDB (XAMPP) and on TiDB Cloud. The /*T![auto_id_cache] ... */ parts only apply on TiDB
+-- (they keep record numbers like R-001, R-002 in order); MySQL and MariaDB treat them as comments.
+
+CREATE TABLE IF NOT EXISTS users (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  email VARCHAR(190) NOT NULL UNIQUE,
+  password_hash VARCHAR(100) NOT NULL,
+  role ENUM('owner','staff','customer') NOT NULL DEFAULT 'customer',
+  first_name VARCHAR(80) NOT NULL,
+  last_name VARCHAR(80) NOT NULL,
+  phone CHAR(11) NOT NULL,
+  notes VARCHAR(500) NULL,
+  created_by INT UNSIGNED NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  KEY idx_users_role (role)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 /*T![auto_id_cache] AUTO_ID_CACHE=1 */;
+
+CREATE TABLE IF NOT EXISTS password_resets (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  user_id INT UNSIGNED NOT NULL,
+  token_hash CHAR(64) NOT NULL,
+  expires_at DATETIME NOT NULL,
+  used_at DATETIME NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  KEY idx_pr_token (token_hash),
+  CONSTRAINT fk_pr_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 /*T![auto_id_cache] AUTO_ID_CACHE=1 */;
+
+-- Sign-ups waiting for the customer to type the 6-digit code emailed to them.
+-- The account is only created in `users` after the code is verified.
+CREATE TABLE IF NOT EXISTS pending_registrations (
+  email VARCHAR(190) PRIMARY KEY,
+  first_name VARCHAR(80) NOT NULL,
+  last_name VARCHAR(80) NOT NULL,
+  phone CHAR(11) NOT NULL,
+  password_hash VARCHAR(100) NOT NULL,
+  code_hash CHAR(64) NOT NULL,
+  attempts TINYINT UNSIGNED NOT NULL DEFAULT 0,
+  sends TINYINT UNSIGNED NOT NULL DEFAULT 1,
+  expires_at DATETIME NOT NULL,
+  last_sent_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS packages (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(80) NOT NULL,
+  minutes INT UNSIGNED NOT NULL DEFAULT 0,          -- 0 = unlimited
+  regular_rate INT UNSIGNED NOT NULL,
+  discount_rate INT UNSIGNED NOT NULL,
+  popular TINYINT(1) NOT NULL DEFAULT 0,
+  active TINYINT(1) NOT NULL DEFAULT 1,             -- 0 = deleted (kept for history)
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 /*T![auto_id_cache] AUTO_ID_CACHE=1 */;
+
+CREATE TABLE IF NOT EXISTS price_history (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  package_id INT UNSIGNED NOT NULL,
+  old_regular INT UNSIGNED NOT NULL,
+  new_regular INT UNSIGNED NOT NULL,
+  old_discount INT UNSIGNED NOT NULL,
+  new_discount INT UNSIGNED NOT NULL,
+  changed_by INT UNSIGNED NULL,
+  changed_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_ph_pkg FOREIGN KEY (package_id) REFERENCES packages(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 /*T![auto_id_cache] AUTO_ID_CACHE=1 */;
+
+CREATE TABLE IF NOT EXISTS scooters (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  unit VARCHAR(40) NOT NULL UNIQUE,
+  color VARCHAR(40) NOT NULL DEFAULT '',
+  trips INT UNSIGNED NOT NULL DEFAULT 0,
+  hours DECIMAL(10,1) NOT NULL DEFAULT 0,
+  status ENUM('available','rented','maintenance') NOT NULL DEFAULT 'available',
+  deleted_at DATETIME NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 /*T![auto_id_cache] AUTO_ID_CACHE=1 */;
+
+CREATE TABLE IF NOT EXISTS maintenance_logs (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  scooter_id INT UNSIGNED NOT NULL,
+  issue VARCHAR(500) NOT NULL,
+  technician VARCHAR(80) NOT NULL DEFAULT '',
+  priority ENUM('High','Medium','Low') NOT NULL DEFAULT 'High',
+  status ENUM('Ongoing','Scheduled','Resolved') NOT NULL DEFAULT 'Ongoing',
+  reported_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  KEY idx_ml_scooter (scooter_id, status),
+  CONSTRAINT fk_ml_scooter FOREIGN KEY (scooter_id) REFERENCES scooters(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 /*T![auto_id_cache] AUTO_ID_CACHE=1 */;
+
+-- Reservation reference numbers (LR-YYYY-NNNN) are issued before payment so the customer can put them in the GCash note.
+CREATE TABLE IF NOT EXISTS ref_seq (id TINYINT UNSIGNED PRIMARY KEY, n INT UNSIGNED NOT NULL) ENGINE=InnoDB;
+INSERT IGNORE INTO ref_seq (id, n) VALUES (1, 0);
+
+CREATE TABLE IF NOT EXISTS ref_issued (
+  ref VARCHAR(20) PRIMARY KEY,
+  user_id INT UNSIGNED NOT NULL,
+  used TINYINT(1) NOT NULL DEFAULT 0,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS reservations (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  ref VARCHAR(20) NOT NULL UNIQUE,
+  user_id INT UNSIGNED NOT NULL,
+  package_id INT UNSIGNED NOT NULL,
+  package_name VARCHAR(80) NOT NULL,
+  res_date DATE NOT NULL,
+  res_time TIME NOT NULL,
+  pax TINYINT UNSIGNED NOT NULL,
+  total INT UNSIGNED NOT NULL,
+  fee INT UNSIGNED NOT NULL,
+  balance INT UNSIGNED NOT NULL,
+  status ENUM('pending','confirmed','rejected','started') NOT NULL DEFAULT 'pending',
+  receipt_file VARCHAR(80) NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  KEY idx_res_status (status),
+  KEY idx_res_user (user_id),
+  CONSTRAINT fk_res_user FOREIGN KEY (user_id) REFERENCES users(id),
+  CONSTRAINT fk_res_pkg FOREIGN KEY (package_id) REFERENCES packages(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 /*T![auto_id_cache] AUTO_ID_CACHE=1 */;
+
+CREATE TABLE IF NOT EXISTS reservation_riders (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  reservation_id INT UNSIGNED NOT NULL,
+  name VARCHAR(120) NOT NULL,
+  phone CHAR(11) NOT NULL,
+  email VARCHAR(190) NOT NULL,
+  discount_type ENUM('senior','pwd','student') NULL,
+  id_file VARCHAR(80) NULL,
+  id_verified TINYINT(1) NOT NULL DEFAULT 0,
+  CONSTRAINT fk_rr_res FOREIGN KEY (reservation_id) REFERENCES reservations(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 /*T![auto_id_cache] AUTO_ID_CACHE=1 */;
+
+CREATE TABLE IF NOT EXISTS rentals (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  scooter_id INT UNSIGNED NOT NULL,
+  user_id INT UNSIGNED NULL,
+  renter_name VARCHAR(120) NOT NULL,
+  package_id INT UNSIGNED NOT NULL,
+  package_name VARCHAR(80) NOT NULL,
+  reservation_id INT UNSIGNED NULL,
+  source ENUM('walkin','reservation') NOT NULL DEFAULT 'walkin',
+  time_in TIME NOT NULL,
+  time_out TIME NULL,
+  started_at DATETIME NOT NULL,
+  ends_at DATETIME NULL,                            -- NULL = open / unlimited ride (no countdown)
+  ended_at DATETIME NULL,
+  amount INT UNSIGNED NOT NULL,
+  method ENUM('cash','gcash') NOT NULL,
+  status ENUM('active','completed') NOT NULL DEFAULT 'active',
+  KEY idx_rent_status (status),
+  KEY idx_rent_scooter (scooter_id, status),
+  CONSTRAINT fk_rent_scooter FOREIGN KEY (scooter_id) REFERENCES scooters(id),
+  CONSTRAINT fk_rent_pkg FOREIGN KEY (package_id) REFERENCES packages(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 /*T![auto_id_cache] AUTO_ID_CACHE=1 */;
+
+CREATE TABLE IF NOT EXISTS payments (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  rental_id INT UNSIGNED NULL,
+  reservation_id INT UNSIGNED NULL,
+  customer_name VARCHAR(120) NOT NULL,
+  package_name VARCHAR(80) NOT NULL,
+  method ENUM('Cash','GCash') NOT NULL,
+  amount INT UNSIGNED NOT NULL,
+  type ENUM('Regular','Discounted','Reservation Fee') NOT NULL,
+  proof_file VARCHAR(80) NULL,
+  paid_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  KEY idx_pay_date (paid_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 /*T![auto_id_cache] AUTO_ID_CACHE=1 */;
+
+-- Uploaded images (GCash receipts, valid IDs, payment proofs). Kept in the database so they survive on hosts without a permanent disk (Vercel).
+CREATE TABLE IF NOT EXISTS files (
+  name VARCHAR(80) PRIMARY KEY,
+  kind ENUM('receipts','ids','proofs') NOT NULL,
+  mime VARCHAR(30) NOT NULL,
+  data MEDIUMBLOB NOT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- ── Starting data (only inserted when the tables are empty) ──
+INSERT INTO packages (name, minutes, regular_rate, discount_rate, popular)
+SELECT * FROM (
+  SELECT 'Fast Half Ride' AS name, 30 AS minutes, 125 AS regular_rate, 100 AS discount_rate, 0 AS popular
+  UNION ALL SELECT 'Power Hour Ride', 60, 200, 160, 1
+  UNION ALL SELECT 'Triple Play Ride', 180, 550, 440, 0
+  UNION ALL SELECT 'Endless Ride', 0, 750, 600, 0
+) AS seed
+WHERE NOT EXISTS (SELECT 1 FROM packages);
+
+INSERT IGNORE INTO scooters (unit, color) VALUES
+ ('SC-01','Yellow'),('SC-02','Blue'),('SC-03','White'),('SC-04','Green'),('SC-05','Black'),
+ ('SC-06','Red'),('SC-07','Orange'),('SC-08','Pink'),('SC-09','Silver'),('SC-10','Gray'),
+ ('SC-11','Teal'),('SC-12','Navy'),('SC-13','Gold'),('SC-14','Brown'),('SC-15','Cyan'),
+ ('SC-16','Maroon'),('SC-17','Lime'),('SC-18','Beige'),('SC-19','Violet'),('SC-20','Purple');

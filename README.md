@@ -1,0 +1,507 @@
+# SmartRide — Deployment Guide
+
+Web-Based Scooter Rental Management and Reservation System for **Let's Ride (Fairview Terraces)**.
+
+This folder is the complete, deployable system:
+
+| Part | What it does |
+|---|---|
+| `public/index.html` | The website (reservation site + Owner/Staff management system), now talking to the server instead of demo data |
+| `public/img/` | Let's Ride logo, scooter logo (management system + browser tab icon) and the business GCash QR |
+| `server.js`, `src/` | Node.js + Express backend (API, sign-in, uploads, emails, AI) |
+| `schema.sql` | MySQL tables + starting data (4 packages, 20 scooters) |
+| `scripts/` | `init-db.js` creates the tables, `create-user.js` creates Owner/Staff accounts (add `:cloud` to run them on the online database) |
+| `deploy/` | Ready-made Nginx and PM2 configs, if you host on a VPS (Part D) |
+| `vercel.json` | Vercel settings (runs the app in Singapore, close to the Philippines) — used in Part V |
+| `uploads/` | Not used anymore — receipts, valid IDs and payment proofs are now stored in the database (private, staff-only) |
+| `.env.example` | All settings (database, email, Claude API key) — copy it to `.env` |
+
+How the pieces connect:
+
+```
+Browser ──► Nginx (HTTPS, your domain) ──► Node.js app (port 3000) ──► MySQL database
+                                                   ├──► SMTP (Gmail)   → password reset + reservation emails
+                                                   └──► Claude API      → AI Analytics (Owner only)
+```
+
+Do the steps **in order**. Part A runs everything on your own laptop first, so you can fix problems before paying for hosting.
+
+---
+
+## Part A — Run it on your laptop (Windows)
+
+### A1. Install the tools
+1. **Node.js LTS** (version 18 or newer) from nodejs.org. Check in Command Prompt: `node -v`
+2. **XAMPP** (gives you MySQL/MariaDB + phpMyAdmin). Open the XAMPP Control Panel and click **Start** on **MySQL** (Apache too, if you want phpMyAdmin).
+
+### A2. Create the database
+Open `http://localhost/phpmyadmin` → **SQL** tab → run:
+
+```sql
+CREATE DATABASE smartride CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE USER 'smartride'@'localhost' IDENTIFIED BY 'ChooseAStrongPassword123';
+GRANT ALL PRIVILEGES ON smartride.* TO 'smartride'@'localhost';
+FLUSH PRIVILEGES;
+```
+
+### A3. Configure the app
+1. **Create your settings file, `.env`.**
+   The project comes with a file called `.env.example`. It's a blank form listing every setting the app needs (database password, email, Claude key…). The app doesn't read that file — it reads a file named exactly **`.env`** (a dot, then `env`, with nothing after it). So you make a copy of the example and name the copy `.env`. You keep `.env.example` untouched as a reference, and you fill in your real values only in `.env`. `.env` holds passwords, so it is never uploaded to GitHub (the `.gitignore` file already blocks it).
+
+   **Easiest way — Command Prompt** opened inside the `smartride-deploy` folder (see **A4** for how to open it there):
+   ```
+   copy .env.example .env
+   ```
+   Then open it to edit: `notepad .env`
+
+   **Or in VS Code:** right-click `.env.example` → **Copy**, then right-click the empty space → **Paste**. Rename the new file `.env.example copy` to exactly `.env`.
+
+   **Watch out — File Explorer:** if you rename the file in File Explorer, Windows may quietly save it as `.env.txt`, and the app won't find it. To check, in File Explorer go to **View → Show → File name extensions** (Windows 11) or tick **File name extensions** under **View** (Windows 10). The file must show as `.env` — not `.env.txt` and not `env`.
+
+   You'll know it worked when the folder has **both** `.env.example` and `.env`, and `npm start` no longer says `JWT_SECRET is missing`.
+
+   Fill in the values in `.env` using steps 2–5 below, and save it.
+2. Set `DB_PASSWORD` to the password from A2.
+3. Fill in `JWT_SECRET`, a long random password the server uses to sign logins. **Easiest:** in Command Prompt (inside the `smartride-deploy` folder, see A4), run this one line. It writes a fresh secret into `.env` for you:
+   ```
+   node -e "const fs=require('fs');let s=fs.readFileSync('.env','utf8');const k=require('crypto').randomBytes(48).toString('hex');s=/^JWT_SECRET=.*$/m.test(s)?s.replace(/^JWT_SECRET=.*$/gm,'JWT_SECRET='+k):s+'\nJWT_SECRET='+k+'\n';fs.writeFileSync('.env',s);console.log('JWT_SECRET set')"
+   ```
+   It prints `JWT_SECRET set`. If `.env` is open in Notepad, close it **without saving** and reopen it, otherwise saving Notepad would erase the secret again.
+
+   **Or by hand:** run `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"`, copy the long line of letters and numbers it prints (**not** the command itself), and paste it straight after `JWT_SECRET=` on the same line, with no spaces or quotes:
+   ```
+   JWT_SECRET=3f9a1c...(96 characters in total)
+   ```
+4. Keep `NODE_ENV=development` and `APP_URL=http://localhost:3000` for now.
+5. Leave `SMTP_HOST` and `ANTHROPIC_API_KEY` empty for the first run — emails will be printed in the terminal instead of sent, and AI will show "not configured".
+
+### A4. Install and create the tables
+Open Command Prompt **in this folder** and run the commands below.
+
+**How to open Command Prompt "in this folder":**
+"In this folder" means the Command Prompt is pointed at the `smartride-deploy` folder (the one that contains `package.json`), so `npm` knows which project to work on.
+
+0. **Unzip first.** If you still have `smartride-deploy.zip`, right-click it → **Extract All…** → **Extract**. Commands won't work from inside the zip.
+1. Open the extracted `smartride-deploy` folder in File Explorer — you should see `package.json`, `server.js`, `.env.example` and the `src` folder.
+2. Pick **one** of these:
+   - **Address bar (works on Windows 10 and 11):** click the address bar at the top of File Explorer (where the folder path is shown), delete the text, type `cmd` and press **Enter**. A black Command Prompt window opens already inside the folder.
+   - **Right-click (Windows 11):** right-click an empty white space inside the folder → **Open in Terminal**.
+   - **Type the path yourself:** press **Windows key**, type `cmd`, press **Enter**, then type `cd /d ` followed by the folder path, e.g.
+     ```
+     cd /d C:\Users\YourName\Downloads\smartride-deploy
+     ```
+     (Tip: you can copy the exact path from File Explorer's address bar.)
+3. **Check you're in the right place:** type `dir` and press **Enter**. If `package.json` appears in the list, you're good. The line before your cursor should end with `\smartride-deploy>`.
+
+Keep this window open — you'll use it for every command in Part A. Now run:
+
+```
+npm install
+npm run db:init
+```
+
+You should see `✓ Database is ready.` Refresh phpMyAdmin — the `smartride` database now has tables, 4 packages and 20 scooters.
+
+> **Got `✗ Access denied for user 'smartride'@'localhost' (using password: YES)`?**
+> The app found your `.env` and reached MySQL, but MySQL rejected the password. Almost always the password in `.env` is not the same as the one in the `CREATE USER` line from A2 — for example `DB_PASSWORD` was left as `change-this-password`, or the user was never created. Fix it by setting the password again in **both** places:
+>
+> 1. In phpMyAdmin → **SQL** tab, run (choose your own password — use only letters and numbers):
+>    ```sql
+>    DROP USER IF EXISTS 'smartride'@'localhost';
+>    CREATE USER 'smartride'@'localhost' IDENTIFIED BY 'SmartRide2026';
+>    GRANT ALL PRIVILEGES ON smartride.* TO 'smartride'@'localhost';
+>    FLUSH PRIVILEGES;
+>    ```
+> 2. In `.env`, make the line match **exactly** — no quotes, no spaces before or after, then **save** the file:
+>    ```
+>    DB_PASSWORD=SmartRide2026
+>    ```
+> 3. Run `npm run db:init` again.
+>
+> **Still denied?** Test the password directly with XAMPP's own MySQL client:
+> ```
+> C:\xampp\mysql\bin\mysql -u smartride -p
+> ```
+> Type the password when asked (nothing shows while typing — that's normal).
+> - It logs in (`MariaDB [(none)]>` appears, type `exit` to leave) → the password is right, so `.env` is the problem: check it's saved, named exactly `.env`, and that `DB_PASSWORD` appears only once.
+> - It's denied here too → you may have **two MySQL servers** installed (e.g. MySQL Installer *and* XAMPP), and the user was created on the other one. Stop the other one (Windows **Services** → `MySQL80` → **Stop**), restart MySQL in XAMPP, and repeat step 1.
+>
+> **Shortcut for laptop testing only:** XAMPP's built-in `root` account has no password. Setting `DB_USER=root` and leaving `DB_PASSWORD=` empty also works. Never do this on the live server.
+
+### A5. Create the Owner and Staff accounts
+Accounts are no longer hard-coded. Passwords must be **8+ characters** (so the old demo passwords `owner` / `staff` won't work — that's intentional).
+
+```
+npm run create-user -- --role owner --email owner@gmail.com --password "Owner12345" --first Juan --last Owner --phone 09171234567
+npm run create-user -- --role staff --email staff@gmail.com --password "Staff12345" --first Ana --last Staff --phone 09171234568
+```
+
+Customers create their own accounts with **Register**, or staff add walk-ins under **Rentals → Add Renter**.
+
+### A6. Start it
+```
+npm start
+```
+
+> **Got `✗ JWT_SECRET is missing or shorter than 32 characters`?**
+> `JWT_SECRET` in `.env` is still empty (or too short). Step A3.3 was skipped, or the secret didn't get saved. Common causes:
+> - The **command** was pasted into `.env` instead of the **result** it prints.
+> - The secret landed on its own line instead of right after `JWT_SECRET=`.
+> - `.env` was edited in Notepad but never saved, or Notepad saved over it after the secret was added.
+> - There are **two** `JWT_SECRET=` lines. The last one wins, so an empty one at the bottom erases yours.
+>
+> **Fix:** close Notepad, run the one-line command from **A3 step 3** (it fixes every `JWT_SECRET` line at once), then run `npm start` again. To check, open `.env`. You should see exactly one line starting `JWT_SECRET=`, followed by 96 letters and numbers.
+Open **http://localhost:3000**. Try the full flow:
+1. Register a customer → a 6-digit **verification code** is printed in the terminal (until Gmail is set up in Part B) → type it in → book 2 scooters with a student discount → upload an ID and a receipt.
+2. Watch the terminal: a "We received your reservation" email is printed.
+3. Sign out → sign in as staff → **Reservations** → View Receipt / View ID → Confirm.
+4. **Rentals → Add Rental → From Reservation** → start it → End Rental.
+5. Forgot password: the reset link is printed in the terminal — open it to set a new password.
+
+If all of that works, the database connection is done. ✅
+
+---
+
+## Part B — Turn on real emails (Gmail)
+
+The system sends:
+- **Email verification code** (6 digits, valid 10 minutes) — customers must enter it to finish registering
+- **Password reset** link (valid 1 hour)
+- **"We received your reservation"** — right after the customer submits
+- **"Your reservation is confirmed"** / **"could not confirm"** — when staff confirm or reject
+- **New reservation alert** to the staff inbox in `NOTIFY_EMAIL` (optional)
+
+Using a Gmail account for the business:
+1. Turn on **2-Step Verification** on that Google account.
+2. Google Account → Security → **App passwords** → create one (name it "SmartRide"). Copy the 16-character password.
+3. In `.env`:
+   ```
+   SMTP_HOST=smtp.gmail.com
+   SMTP_PORT=587
+   SMTP_SECURE=false
+   SMTP_USER=letsride.business@gmail.com
+   SMTP_PASS=the16characterapppassword
+   MAIL_FROM="Let's Ride <letsride.business@gmail.com>"
+   NOTIFY_EMAIL=letsride.business@gmail.com
+   ```
+4. Restart (`Ctrl+C`, then `npm start`) and test Forgot Password with your own email.
+
+Gmail is fine for a small business. If emails land in spam or you outgrow Gmail's daily limits, switch to a transactional provider (Brevo, Mailgun, SendGrid, Amazon SES) — only the five SMTP values change.
+
+> Email failures never block a booking — they're logged in the terminal as `[mail] failed: …`.
+
+---
+
+## Part C — Turn on AI Analytics (Claude Haiku 5.5)
+
+1. Sign in to the **Claude Console** at [platform.claude.com](https://platform.claude.com/) and set up billing/credits for API usage.
+2. Go to **API keys** (`platform.claude.com/settings/keys`) → **Create key**. **Select a workspace** for the key (keys not scoped to a workspace need an extra header this app doesn't send). Copy the key — it starts with `sk-ant-` and is shown **only once**.
+3. In `.env`:
+   ```
+   ANTHROPIC_API_KEY=sk-ant-...
+   ANTHROPIC_MODEL=claude-haiku-5-5
+   ```
+4. Restart, sign in as **Owner** → **Analytics → AI Insights** → ask "Which package earns the most this month?"
+
+What the AI receives: **only totals and counts** (revenue by day, package popularity, busiest hours, fleet status, maintenance counts). No customer names, emails, phone numbers, IDs or receipts are ever sent. The key stays on the server — it is never visible in the browser. Only the Owner can use it, limited to 12 questions per minute.
+
+---
+
+## Part C2 — Share it with your groupmates for free (before the defense)
+
+You don't need a VPS yet. Your laptop can act as the server, and a free **tunnel** gives it a public `https://` link your groupmates can open from anywhere, on phone or laptop. Everyone uses the **same** database, so bookings made by one person show up for everyone.
+
+**The catch:** the site only works while your laptop is **on**, connected to the internet, XAMPP MySQL is **started**, and `npm start` is **running**. When you shut down, the link stops working.
+
+### Option 1 — Cloudflare Quick Tunnel (free, no account)
+1. Install it once. In Command Prompt:
+   ```
+   winget install --id Cloudflare.cloudflared
+   ```
+   Close and reopen Command Prompt afterwards. (If `winget` isn't available, download the Windows installer from Cloudflare's *cloudflared downloads* page.)
+2. Start MySQL in XAMPP and run `npm start` as usual (Part A).
+3. Open a **second** Command Prompt window and run:
+   ```
+   cloudflared tunnel --url http://localhost:3000
+   ```
+4. Look for a line with a link like `https://random-words-here.trycloudflare.com`. Send that link to your groupmates.
+5. So the password-reset email links work for them, put the same link in `.env` and restart the app (Ctrl+C, then `npm start`):
+   ```
+   APP_URL=https://random-words-here.trycloudflare.com
+   ```
+
+The link **changes every time** you start the tunnel, so you'll send a new one each session.
+
+### Option 2 — ngrok (free account, link stays the same)
+1. Sign up at ngrok.com, install ngrok, and run the `ngrok config add-authtoken …` command shown on your dashboard.
+2. Your account comes with one free domain, like `your-name.ngrok-free.app`. It stays the same every time, so set it once in `APP_URL`.
+3. With the app running, in a second window:
+   ```
+   ngrok http 3000 --url=https://your-name.ngrok-free.app
+   ```
+   (Copy the exact command from your ngrok dashboard. It shows yours.)
+
+Free-plan limits: about **1 GB of traffic a month** and a one-time "You are about to visit…" warning page in each browser (click **Visit Site**). That's plenty for group testing.
+
+### Groupmates on the same Wi-Fi (no tunnel needed)
+Run `ipconfig` and find your **IPv4 Address** (like `192.168.1.25`). Groupmates on the **same network** can open `http://192.168.1.25:3000`. If Windows asks to allow Node.js through the firewall, allow it on **Private** networks. This doesn't work on school or public Wi-Fi that blocks devices from seeing each other.
+
+### Accounts for your groupmates
+- **Customers:** they click **Register** on the site.
+- **Staff or Owner:** you create them on your laptop with `npm run create-user -- --role staff --email … --password "…" --first … --last … --phone 09XXXXXXXXX`.
+
+### Safety while the tunnel is on
+- Anyone with the link can open the site. Only share it with your group.
+- Use test data only (no real customer IDs or receipts).
+- Stop the tunnel (Ctrl+C in its window) when you're done testing.
+
+### At the defense
+Pick one:
+- **Do Part D 1–2 weeks before the defense.** A real link on a real domain looks most professional. Use the tunnel as your backup.
+- **Demo from your laptop with the tunnel.** Free, but it depends on the venue's internet. Your laptop still works at `http://localhost:3000` even offline; only emails and AI Analytics need internet.
+
+---
+
+## Part V — Put it online for free with Vercel
+
+Vercel hosts the website and the Node.js server for free (Hobby plan). Vercel does **not** host MySQL, so the database goes on **TiDB Cloud Starter**, a free MySQL-compatible cloud database. The code is already prepared for both.
+
+```
+Browser ──► Vercel (website + server, Singapore) ──► TiDB Cloud (database, Singapore)
+                                   ├──► Gmail (emails)
+                                   └──► Claude API (AI Analytics)
+```
+
+Before you start, finish Part A on your laptop. Parts B and C are optional, since you can add the email and Claude settings to Vercel later.
+
+> **Updating from an earlier copy of this folder?** Run `npm run db:init` once on your laptop. It adds the new `files` table, which is where uploaded photos are kept now. Photos uploaded during earlier laptop testing won't show anymore; that's only test data.
+
+### V1. Create the free online database (TiDB Cloud)
+1. Go to **tidbcloud.com** and sign up (you can use your Google or GitHub account).
+2. Create a **Starter** cluster (the free tier). For the region, choose **AWS · Singapore (ap-southeast-1)**. Name it `smartride`.
+3. When it's ready, open it and click **Connect** (top right).
+4. Click **Generate Password** and **copy it right away**; it's shown only once.
+5. Note these 4 values from the connection screen:
+   - **Host** (like `gateway01.ap-southeast-1.prod.aws.tidbcloud.com`)
+   - **Port**: `4000`
+   - **User** (like `4AbCdEfGh.root`, including the part before the dot)
+   - **Password**: the one you just generated
+
+### V2. Set up the tables on the online database (from your laptop)
+1. In your `smartride-deploy` folder, make a second settings file for the cloud database:
+   ```
+   copy .env.example .env.cloud
+   notepad .env.cloud
+   ```
+2. Fill in the database part with your TiDB values:
+   ```
+   DB_HOST=gateway01.ap-southeast-1.prod.aws.tidbcloud.com
+   DB_PORT=4000
+   DB_USER=4AbCdEfGh.root
+   DB_PASSWORD=the-generated-password
+   DB_NAME=smartride
+   DB_SSL=true
+   ```
+   Save and close.
+3. Create the database, tables and starting data (it creates the `smartride` database for you):
+   ```
+   npm run db:init:cloud
+   ```
+   It should say `Using settings from .env.cloud → database smartride on gateway01…`, then `✓ Database is ready.`
+4. Create the Owner and Staff accounts **on the online database**:
+   ```
+   npm run create-user:cloud -- --role owner --email owner@gmail.com --password "Owner12345" --first Juan --last Owner --phone 09171234567
+   npm run create-user:cloud -- --role staff --email staff@gmail.com --password "Staff12345" --first Ana --last Staff --phone 09171234568
+   ```
+
+Your laptop keeps using `.env` (XAMPP). `.env.cloud` is only used by these `:cloud` commands and for copying values into Vercel. Neither file is ever uploaded.
+
+### V3. Put the code on GitHub (private)
+Vercel deploys from GitHub. The easiest way is **GitHub Desktop**:
+1. Create a GitHub account at github.com, then install **GitHub Desktop** and sign in.
+2. **File → Add local repository…** → choose your `smartride-deploy` folder. It will say it's not a repository yet; click **create a repository** → **Create Repository**.
+3. In the **Changes** list, **check that `.env` and `.env.cloud` are NOT listed.** The `.gitignore` file keeps them out. If you see them, stop and don't publish.
+4. Type a summary like `First version`, then click **Commit to main**.
+5. Click **Publish repository**. Keep **"Keep this code private"** ticked, then click **Publish**.
+
+To add groupmates, open the repository on github.com → **Settings → Collaborators** → invite them.
+
+### V4. Deploy on Vercel
+1. Go to **vercel.com** → **Sign Up** → choose **Hobby** → **Continue with GitHub**.
+2. Click **Add New… → Project**. Find `smartride-deploy` and click **Import**. If it's not listed, click **Adjust GitHub App Permissions** and allow access to that repository.
+3. Vercel should detect **Express**. Leave the build settings as they are.
+4. Open **Environment Variables** and add each of these (you can copy most from `.env.cloud`):
+
+   | Name | Value |
+   |---|---|
+   | `NODE_ENV` | `production` |
+   | `APP_URL` | `https://smartride.vercel.app` for now; you'll fix it in V5 |
+   | `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` | Your TiDB values from V2 |
+   | `DB_SSL` | `true` |
+   | `JWT_SECRET` | A **new** long random value (generate it the same way as in A3) |
+   | `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM`, `NOTIFY_EMAIL` | From Part B (Gmail app password) |
+   | `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL` | From Part C |
+
+   Don't add `TZ` or `PORT`; the app handles both on Vercel.
+5. Click **Deploy** and wait about a minute.
+
+### V5. Set the real web address
+1. When it finishes, Vercel shows your address, like `https://smartride-deploy-abc.vercel.app`. You can rename it under **Settings → Domains** → **Edit** (for example `letsride-smartride.vercel.app`) if the name is free.
+2. Go to **Settings → Environment Variables**, set `APP_URL` to that exact address (with `https://`, no `/` at the end) and save.
+3. **Environment variable changes only apply after a redeploy:** **Deployments** → **⋯** on the newest one → **Redeploy**.
+
+### V6. Test it online
+Open your `vercel.app` address on your phone and do the A6 test flow: register (the code arrives by email), book with an ID and receipt, sign in as staff, confirm, start and end a rental, and try Forgot Password. Then send the link to your groupmates. Unlike the tunnel, it works even when your laptop is off.
+
+### Updating the online site later
+Change files in your `smartride-deploy` folder → GitHub Desktop → **Commit to main** → **Push origin**. Vercel redeploys automatically in about a minute.
+
+### Good to know
+- **Free plan rules:** Vercel's free Hobby plan is for **personal, non-commercial** use, which fits a school project and its defense. If the client later runs their real business on it, they should move to Vercel **Pro** or a VPS (Part D).
+- **Free database limits:** TiDB Cloud Starter has a monthly free allowance. Check your usage on the TiDB dashboard. A class project stays far below it.
+- **Photos are shrunk automatically** in the browser before upload, so they fit Vercel's 4.5 MB per-request limit and load fast.
+- **The first visit after a quiet period** may take a second or two longer while the server wakes up.
+- **Errors:** open your project on Vercel → **Logs**. They show the same messages your Command Prompt shows on the laptop.
+
+---
+
+## Part D — Put it online
+
+> **Only needed if you don't use Vercel (Part V).** **When to do this:** about **1–2 weeks before the defense**, not now. That leaves time to fix problems while keeping cost to about one month of hosting. Many VPS providers bill by the hour or month with no contract, so you can delete the server after the defense. Also check the [GitHub Student Developer Pack](https://education.github.com/pack): as a student you may qualify for free hosting credits and a free domain (offers change, so check what's currently listed). Everything you build in Parts A–C carries over: copy the same folder to the server and export your laptop database if you want to keep its data.
+
+You need: a **server that runs Node.js + MySQL**, a **domain name**, and **HTTPS**.
+
+### Which hosting?
+| Option | Good for | Notes |
+|---|---|---|
+| **VPS** (DigitalOcean, Hostinger VPS, Vultr, AWS Lightsail…) running Ubuntu | **Recommended** — full control, steps below | You manage updates |
+| Platform hosting (Railway, Render) + a MySQL add-on | Less setup | Their disks may reset — receipts/IDs need a persistent volume |
+| Shared hosting with cPanel "Setup Node.js App" | Cheapest | Works if the plan supports Node 18+ and MySQL; follow your host's Node guide using the same `.env` |
+
+### D1. Prepare the server (Ubuntu 22.04/24.04)
+```bash
+sudo apt update && sudo apt upgrade -y
+curl -fsSL https://deb.nodesource.com/setup_20.x | sudo -E bash -
+sudo apt install -y nodejs mysql-server nginx
+sudo npm install -g pm2
+sudo mysql_secure_installation
+```
+
+### D2. Create the production database
+```bash
+sudo mysql
+```
+```sql
+CREATE DATABASE smartride CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE USER 'smartride'@'localhost' IDENTIFIED BY 'A-DIFFERENT-strong-password';
+GRANT ALL PRIVILEGES ON smartride.* TO 'smartride'@'localhost';
+FLUSH PRIVILEGES;
+EXIT;
+```
+
+### D3. Upload the code
+Use Git (recommended — `.gitignore` already keeps `.env`, `node_modules` and uploads out of the repo) or WinSCP/FileZilla to copy this folder to `/var/www/smartride` (don't upload `node_modules` or your laptop's `.env`).
+
+```bash
+cd /var/www/smartride
+npm ci --omit=dev
+cp .env.example .env && nano .env
+```
+
+Production `.env` differences:
+```
+NODE_ENV=production
+APP_URL=https://your-domain.com
+DB_PASSWORD=A-DIFFERENT-strong-password
+JWT_SECRET=<generate a NEW one, don't reuse the laptop's>
+```
+plus the same SMTP and Claude values from Parts B and C. Then:
+```bash
+chmod 600 .env
+npm run db:init
+npm run create-user -- --role owner --email ... --password "..." --first ... --last ... --phone 09XXXXXXXXX
+```
+
+### D4. Keep it running (PM2)
+```bash
+pm2 start deploy/ecosystem.config.js
+pm2 save
+pm2 startup        # run the command it prints, so the app starts after a reboot
+pm2 logs smartride # see email logs / errors
+```
+
+### D5. Domain + Nginx + HTTPS
+1. At your domain registrar, add an **A record** for `@` (and `www`) pointing to your server's IP.
+2. ```bash
+   sudo cp deploy/nginx-smartride.conf /etc/nginx/sites-available/smartride
+   sudo nano /etc/nginx/sites-available/smartride     # replace your-domain.com
+   sudo ln -s /etc/nginx/sites-available/smartride /etc/nginx/sites-enabled/
+   sudo nginx -t && sudo systemctl reload nginx
+   ```
+3. Free HTTPS certificate:
+   ```bash
+   sudo apt install -y certbot python3-certbot-nginx
+   sudo certbot --nginx -d your-domain.com -d www.your-domain.com
+   ```
+4. Firewall:
+   ```bash
+   sudo ufw allow OpenSSH && sudo ufw allow 'Nginx Full' && sudo ufw enable
+   ```
+
+> **HTTPS is required in production.** With `NODE_ENV=production` the sign-in cookie is marked secure, so logging in over plain `http://` will appear to do nothing.
+
+Open `https://your-domain.com` and repeat the A6 test flow — this time real emails arrive.
+
+### D6. Backups (do this before real customers use it)
+Everything important is in two places: the **database** and the **uploads/** folder.
+```bash
+sudo mkdir -p /var/backups/smartride
+sudo crontab -e
+```
+Add (daily at 2 AM, keeps 14 days):
+```
+0 2 * * * mysqldump -u root smartride | gzip > /var/backups/smartride/db-$(date +\%F).sql.gz && tar czf /var/backups/smartride/uploads-$(date +\%F).tgz -C /var/www/smartride uploads && find /var/backups/smartride -mtime +14 -delete
+```
+Copy backups off the server regularly (e.g. download them weekly).
+
+### D7. Updating the site later
+```bash
+cd /var/www/smartride && git pull && npm ci --omit=dev && pm2 restart smartride
+```
+`npm run db:init` is safe to re-run — it only creates missing tables and never deletes data.
+
+**Changing the GCash QR or logos later:** replace the files in `public/img/` with new ones using the **same file names** (`gcash-qr.png` = the full GCash screenshot that gets saved, `gcash-qr-code.png` = the QR shown on the Summary step, `letsride-logo.png`, `scooter-logo.png`, `favicon.png`).
+
+---
+
+## Troubleshooting
+
+| Problem | Fix |
+|---|---|
+| `ER_ACCESS_DENIED_ERROR` | `DB_USER`/`DB_PASSWORD` in `.env` don't match the MySQL user from A2/D2 |
+| `ER_BAD_DB_ERROR` | The `smartride` database wasn't created — run the `CREATE DATABASE` step |
+| `JWT_SECRET is missing or shorter than 32 characters` | Generate one (A3 step 3) |
+| Login does nothing on the live site | You're on `http://` with `NODE_ENV=production` — finish D5 (HTTPS) |
+| "Cross-site request blocked" | Set `APP_URL` in `.env` to the exact link you're opening (tunnel or domain) and restart. On a VPS, use the provided Nginx config unchanged apart from the domain |
+| Tunnel link shows an error / "502" | `npm start` isn't running, or MySQL isn't started in XAMPP |
+| Emails not arriving | Check `pm2 logs`. `[mail:not-configured]` = `SMTP_HOST` empty. `Invalid login` = use a Gmail **App password**, not your normal password. Check spam |
+| Reset link points to localhost | Set `APP_URL` to your real `https://` domain and restart |
+| AI says "not configured" | `ANTHROPIC_API_KEY` missing — restart after adding it |
+| AI says "unavailable right now" | `pm2 logs` shows the reason: 401 = wrong key, 403/400 about workspace = create a workspace-scoped key, billing/credit errors = add credits in the Console |
+| Upload rejected | Only JPG, PNG, WEBP or GIF up to 10 MB are accepted |
+| `413 Request Entity Too Large` | Nginx is missing `client_max_body_size 30M;` |
+| `db:init:cloud` says `Could not read .env.cloud` | Create the file in the `smartride-deploy` folder (V2 step 1). Check it's not named `.env.cloud.txt` |
+| `db:init:cloud`: `Access denied` or `connections using insecure transport are prohibited` | Use the TiDB **User** with its prefix (like `4AbCdEfGh.root`), `DB_PORT=4000` and `DB_SSL=true`. Generate a new password in TiDB if unsure |
+| Vercel site shows "Something went wrong" / 500 | Vercel → **Logs**. Usually a missing or misspelled environment variable. Fix it, then **Redeploy** |
+| Login doesn't stay signed in on Vercel | `APP_URL` must be your exact `https://…vercel.app` address. Redeploy after changing it |
+| Changed an environment variable but nothing changed | Environment variables only apply after **Redeploy** |
+| "The photos are too large to send together" | Re-upload the photos; very large or many photos can exceed the 4.5 MB per-request limit |
+
+## What changed from the demo version
+- Demo accounts and sample data are gone — everything is stored in MySQL.
+- Passwords are hashed (bcrypt); sessions use a secure, http-only cookie.
+- Prices, totals and scooter availability are **recalculated on the server**, so they can't be tampered with from the browser.
+- Reservation reference numbers are issued by the server and can't collide.
+- Receipts, IDs and payment proofs are checked to be real images and are only viewable by Staff/Owner.
+- Deleting a scooter or package keeps its history (it's hidden, not erased), so old payments and reports stay correct.
+- The Excel export (Ayala Malls Annex A-1 template) works the same — it's built into the page.

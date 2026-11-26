@@ -1,0 +1,6 @@
+.env
+.env.*
+!.env.example
+uploads/
+node_modules/
+deploy/
