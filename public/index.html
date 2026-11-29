@@ -186,6 +186,10 @@ textarea.inp{resize:none;height:64px}
 .tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:3px;margin-bottom:14px}
 .tab{padding:7px 14px;border-radius:8px;border:1.5px solid var(--bd);background:var(--wh);color:var(--gr);font-size:12.5px;font-weight:600;white-space:nowrap}
 .tab.on{background:var(--p);color:var(--dk);border-color:var(--p)}
+.tab .tc{display:inline-block;min-width:18px;padding:0 5px;margin-left:4px;border-radius:99px;background:rgba(17,24,39,.08);font-size:11px;line-height:18px;text-align:center}
+#my-tabs .tab{min-height:40px;cursor:pointer;transition:background-color .2s,border-color .2s}
+#my-tabs .tab:not(.on):hover{border-color:var(--p)}
+@media(min-width:600px){#my-tabs{flex-wrap:wrap;overflow:visible}}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
 @media(max-width:820px){.stats{grid-template-columns:1fr 1fr}}
 .stat{background:var(--wh);border:1px solid var(--bd);border-radius:var(--r);padding:14px 16px}
@@ -531,7 +535,8 @@ summary,label.consent,.chip,.pkg-opt[role=radio],.upz{cursor:pointer}
   <!-- MY BOOKINGS -->
   <section class="page" id="pg-myres"><div class="inner" style="max-width:720px">
     <h1 class="pt">My Bookings</h1><p class="sub">Check the status of your reservations. To change one, tap <b>Move to another date/time</b> or <b>Cancel booking</b> on it — you can do this any time before your ride starts.</p>
-    <div id="my-list" aria-busy="true"><div class="mycard skel"><i></i><i></i><i></i></div><div class="mycard skel"><i></i><i></i><i></i></div></div>
+    <div class="tabs" id="my-tabs" role="tablist" aria-label="Filter bookings"></div>
+    <div id="my-list" aria-busy="true" aria-live="polite"><div class="mycard skel"><i></i><i></i><i></i></div><div class="mycard skel"><i></i><i></i><i></i></div></div>
   </div></section>
 
   <footer class="pfoot" role="contentinfo"><span>© Let's Ride Scooter Rental · Fairview Terraces</span><span class="pf-links"><button type="button" class="plink" style="color:var(--gr)" onclick="openPolicies()">Booking Policies</button> · <button type="button" class="plink" style="color:var(--gr)" onclick="openPrivacy()">Privacy Notice</button></span></footer>
@@ -938,7 +943,22 @@ async function loadMyRes(){
   try{MYRES=(await api('/api/my/reservations')).reservations||[]}catch(e){box.innerHTML=`<div class="card empty">${esc(e.message)}</div>`;return}
   if(!MYRES.length){box.removeAttribute('aria-busy');box.innerHTML=`<div class="card empty">You have no bookings yet. <button type="button" class="plink" onclick="showPage('book')">Book a ride</button></div>`;return}
   box.removeAttribute('aria-busy');
-  box.innerHTML=MYRES.map(r=>{const st=MYST[r.status]||['sp-x',r.status],c=changeable(r);
+  renderMyRes();
+}
+/* My Bookings filter */
+const MYF=[['upcoming','Upcoming',r=>changeable(r)],['all','All',()=>true],['pending','Pending verification',r=>r.status==='pending'],['confirmed','Confirmed',r=>r.status==='confirmed'],['completed','Completed',r=>r.status==='started'],['notconf','Not confirmed',r=>r.status==='rejected'||r.status==='expired'],['cancelled','Cancelled',r=>r.status==='cancelled'],['refunds','Refunds',r=>r.refund&&['pending','refunded'].includes(r.refund.status)]];
+let myFilter=null;
+function setMyFilter(k){myFilter=k;renderMyRes();const t=document.querySelector('#my-tabs .tab.on');if(t)t.focus()}
+function renderMyRes(){
+  const box=$('my-list');
+  if(!myFilter||!MYF.some(f=>f[0]===myFilter))myFilter=MYRES.some(changeable)?'upcoming':'all';
+  const tabs=MYF.map(([k,l,fn])=>[k,l,MYRES.filter(fn).length]).filter(([k,,n])=>n||k==='all'||k==='upcoming'||k===myFilter);
+  $('my-tabs').innerHTML=tabs.map(([k,l,n])=>`<button class="tab ${myFilter===k?'on':''}" role="tab" aria-selected="${myFilter===k}" onclick="setMyFilter('${k}')">${l} <span class="tc">${n}</span></button>`).join('');
+  const fn=MYF.find(f=>f[0]===myFilter)[2];
+  let list=MYRES.filter(fn);
+  if(myFilter==='upcoming')list=list.slice().sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+  if(!list.length){box.innerHTML=`<div class="card empty">${myFilter==='upcoming'?'No upcoming bookings. <button type="button" class="plink" onclick="showPage(\'book\')">Book a ride</button>':'No bookings here.'}</div>`;return}
+  box.innerHTML=list.map(r=>{const st=MYST[r.status]||['sp-x',r.status],c=changeable(r);
     return `<div class="mycard"><div class="top"><div><h3>${esc(r.pkgName)}</h3><div class="meta">${fmtDate(r.date)} · ${fmt12(r.time)} · ${r.pax} scooter${r.pax>1?'s':''}</div></div><span class="sp ${st[0]}">${st[1]}</span></div>
       <div class="meta">Ref <b>${esc(r.ref)}</b> · Total ${peso(r.total)} · ${(r.status==='rejected'||(r.status==='expired'&&r.rejectReason))&&(!r.refund||r.refund.status==='none')?'Fee: no valid payment received':'Fee paid '+peso(r.fee)}${['pending','confirmed','started'].includes(r.status)?' · Balance '+peso(r.balance):''}<br>Riders: ${r.riders.map(x=>esc(x.name)+(x.disc?' ('+esc(DISC_LABEL[x.disc]||x.disc)+')':'')).join(', ')}</div>
       ${c?`<div class="acts"><button class="btn btn-p" onclick="openResched('${r.ref}')">Move to another date/time</button><button class="btn btn-o mx-cancel" onclick="cancelMy('${r.ref}')">Cancel booking</button><button class="btn btn-s" onclick="icsFor('${r.ref}')"><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg> Add to Calendar</button></div>`
