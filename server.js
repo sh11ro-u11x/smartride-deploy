@@ -40,6 +40,19 @@ app.use('/api', require('./src/routes/booking'));
 app.use('/api', require('./src/routes/admin'));
 app.use('/api', (req, res) => res.status(404).json({ error: 'Not found' }));
 
+// Page paths people may type or share (e.g. /book) go to the matching section of the one-page site
+const PAGE_PATHS = { home: '', howto: 'howto', 'how-it-works': 'howto', packages: 'packages', faq: 'faq', faqs: 'faq', book: 'book', 'book-a-ride': 'book', bookings: 'myres', 'my-bookings': 'myres' };
+app.get('/:page', (req, res, next) => {
+  const k = String(req.params.page || '').toLowerCase().replace(/\/$/, '');
+  if (!(k in PAGE_PATHS)) return next();
+  res.redirect(302, PAGE_PATHS[k] ? '/#' + PAGE_PATHS[k] : '/');
+});
+// Anything else: a branded "page not found" page
+app.use((req, res, next) => {
+  if (req.method !== 'GET' && req.method !== 'HEAD') return next();
+  res.status(404).sendFile(path.join(__dirname, 'public', '404.html'));
+});
+
 app.use((err, req, res, next) => {   // eslint-disable-line no-unused-vars
   let status = err.status || 500, msg = err.message;
   if (err.code === 'LIMIT_FILE_SIZE') { status = 400; msg = 'That photo is too large. Please try a smaller image.'; }

@@ -37,6 +37,12 @@ const mysql = require('mysql2/promise');
   await addColumn('reservations', 'refund_ref', 'VARCHAR(60) NULL');
   await addColumn('reservations', 'refunded_at', 'DATETIME NULL');
   await addColumn('reservations', 'refunded_by', 'VARCHAR(120) NULL');
+  // 15-minute scooter hold while a customer pays by GCash
+  await addColumn('ref_issued', 'hold_date', 'DATE NULL');
+  await addColumn('ref_issued', 'hold_time', 'TIME NULL');
+  await addColumn('ref_issued', 'hold_minutes', 'INT UNSIGNED NULL');
+  await addColumn('ref_issued', 'hold_pax', 'INT UNSIGNED NULL');
+  await addColumn('ref_issued', 'hold_until', 'DATETIME NULL');
   // bookings rejected or expired before this update are owed a refund too
   // expired bookings were never answered, so their fee is owed back
   await conn.query("UPDATE reservations SET refund_status='pending' WHERE status='expired' AND refund_status='none'");

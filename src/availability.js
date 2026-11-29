@@ -24,7 +24,8 @@ const toMin = (hm) => { const [h, m] = String(hm).split(':').map(Number); return
 // Philippine time right now as "HH:MM"
 const nowHM = () => new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Manila', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date());
 
-async function freeScooters(c, date, time, minutes, excludeId) {
+// excludeUser: a customer's own payment holds don't count against them
+async function freeScooters(c, date, time, minutes, excludeId, excludeUser) {
   const [[{ fleet }]] = await c.query("SELECT COUNT(*) AS fleet FROM scooters WHERE deleted_at IS NULL AND status<>'maintenance'");
   let out = 0;
   if (date === todayStr()) {
@@ -36,6 +37,11 @@ async function freeScooters(c, date, time, minutes, excludeId) {
     `SELECT r.pax, TIME_FORMAT(r.res_time,'%H:%i') AS t, p.minutes
        FROM reservations r JOIN packages p ON p.id=r.package_id
       WHERE r.res_date=? AND r.status IN ('pending','confirmed') AND r.id<>?`, [date, excludeId || 0]);
+  // scooters held for 15 minutes while another customer pays (see POST /reservations/ref)
+  const [holds] = await c.query(
+    `SELECT hold_pax AS pax, TIME_FORMAT(hold_time,'%H:%i') AS t, hold_minutes AS minutes FROM ref_issued
+      WHERE used=0 AND hold_date=? AND hold_until > NOW() AND user_id<>?`, [date, excludeUser || 0]);
+  rows.push(...holds);
   const iv = rows.map((x) => { const s = toMin(x.t); return { s, e: x.minutes ? s + Number(x.minutes) : DAY_END, n: Number(x.pax) }; })
     .filter((x) => x.s < end && start < x.e);
   // busiest moment inside the booking: check the start and every overlapping reservation's start

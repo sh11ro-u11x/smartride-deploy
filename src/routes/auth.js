@@ -26,7 +26,8 @@ router.post('/register/start', otpLimiter, asyncH(async (req, res) => {
   const first = str(b.first, 80), last = str(b.last, 80), email = str(b.email, 190).toLowerCase(), phone = String(b.phone || ''), pw = String(b.password || '');
   if (!first || !last) throw new HttpError(400, 'First and last name are required.');
   if (!validEmail(email)) throw new HttpError(400, 'Please enter a valid email address.');
-  if (!validPhone(phone)) throw new HttpError(400, 'Phone number must be exactly 11 digits.');
+  if (!validPhone(phone)) throw new HttpError(400, 'Phone number must be 11 digits starting with 09.');
+  if (b.consent !== true) throw new HttpError(400, 'Please agree to the Booking Policies and Privacy Notice.');
   checkPw(pw);
   if ((await q('SELECT id FROM users WHERE email=?', [email])).length) throw new HttpError(409, 'This email is already registered.');
   const prev = (await q('SELECT TIMESTAMPDIFF(SECOND,last_sent_at,NOW()) AS ago FROM pending_registrations WHERE email=?', [email]))[0];

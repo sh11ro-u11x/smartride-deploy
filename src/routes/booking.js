@@ -1,7 +1,9 @@
 const router = require('express').Router();
 const { q, tx } = require('../db');
 const { staff, customer } = require('../auth');
-const { HttpError, asyncH, pad, str, validEmail, validPhone, validDate, todayStr, yearNow, idFrom } = require('../util');
+const { HttpError, asyncH, pad, str, validEmail, validPhone, validDate, todayStr, yearNow, idFrom, MAX_DAYS, maxDateStr } = require('../util');
+const tooFar = (date) => { if (date > maxDateStr()) throw new HttpError(400, `Bookings open up to ${MAX_DAYS} days ahead. Please choose an earlier date.`); };
+const HOLD_MIN = 15;
 const { upload, saveImage, removeFile, getFile } = require('../files');
 const shape = require('../shape');
 const mail = require('../mail');
@@ -19,9 +21,10 @@ router.get('/public', asyncH(async (req, res) => {
 router.get('/availability', asyncH(async (req, res) => {
   const date = String(req.query.date || ''), time = String(req.query.time || '');
   if (!validDate(date) || !/^\d{2}:\d{2}$/.test(time)) throw new HttpError(400, 'Choose a date and time.');
+  tooFar(date);
   const [p] = await q('SELECT minutes FROM packages WHERE id=? AND active=1', [idFrom(req.query.pkg)]);
   const { pool } = require('../db');
-  res.json(await freeScooters(pool, date, time, p ? p.minutes : 60));
+  res.json({ ...(await freeScooters(pool, date, time, p ? p.minutes : 60, 0, req.user && req.user.id)), maxDate: maxDateStr() });
 }));
 
 // Customer: their own reservations (newest first)
@@ -67,6 +70,7 @@ router.post('/my/reservations/:ref/cancel', customer, asyncH(async (req, res) =>
 router.post('/my/reservations/:ref/reschedule', customer, asyncH(async (req, res) => {
   const d = req.body || {}, date = String(d.date || ''), time = String(d.time || '');
   if (!validDate(date) || date < todayStr()) throw new HttpError(400, 'Please choose today or a future date.');
+  tooFar(date);
   if (!/^\d{2}:\d{2}$/.test(time) || time < '11:00' || time > '20:00') throw new HttpError(400, 'Please choose a time between 11:00 AM and 8:00 PM.');
   if (date === todayStr() && time <= nowHM()) throw new HttpError(400, 'That time has already passed. Please choose a later time.');
   const id = await tx(async (c) => {
@@ -75,7 +79,7 @@ router.post('/my/reservations/:ref/reschedule', customer, asyncH(async (req, res
     const [[p]] = await c.query('SELECT minutes FROM packages WHERE id=?', [r.package_id]);
     const tp = timeProblem(time, p ? p.minutes : 60, r.package_name);
     if (tp) throw new HttpError(400, tp);
-    const { free } = await freeScooters(c, date, time, p ? p.minutes : 60, r.id);
+    const { free } = await freeScooters(c, date, time, p ? p.minutes : 60, r.id, req.user.id);
     if (r.pax > free) throw new HttpError(409, free ? `Only ${free} scooter${free === 1 ? ' is' : 's are'} free at that time. Please pick another time.` : 'All scooters are booked at that time. Please pick another time.');
     await c.query('UPDATE reservations SET res_date=?, res_time=?, reminder_sent_at=NULL WHERE id=?', [date, time + ':00', r.id]);
     return r.id;
@@ -85,17 +89,42 @@ router.post('/my/reservations/:ref/reschedule', customer, asyncH(async (req, res
   res.json({ ok: true });
 }));
 
-// Customer: get a reference number to put in the GCash note before paying
+// Customer: get a reference number to put in the GCash note before paying.
+// The scooters are also held for HOLD_MIN minutes so nobody else can take them while the customer pays.
+// Sending an earlier unused ref again refreshes its hold (e.g. after going back to change the time).
 router.post('/reservations/ref', customer, asyncH(async (req, res) => {
-  const ref = await tx(async (c) => {
+  const b = req.body || {};
+  const date = String(b.date || ''), time = String(b.time || ''), pax = Number(b.pax), prev = String(b.ref || '');
+  const wantsHold = validDate(date) && /^\d{2}:\d{2}$/.test(time) && pax >= 1 && pax <= 20;
+  let p = null;
+  if (wantsHold) {
+    if (date < todayStr()) throw new HttpError(400, 'Please choose today or a future date.');
+    tooFar(date);
+    [p] = await q('SELECT id, name, minutes FROM packages WHERE id=? AND active=1', [idFrom(b.pkgKey)]);
+    if (!p) throw new HttpError(400, 'Please choose a valid package.');
+    const tp = timeProblem(time, p.minutes, p.name);
+    if (tp) throw new HttpError(400, tp);
+  }
+  const out = await tx(async (c) => {
     const [rows] = await c.query('SELECT n FROM ref_seq WHERE id = 1 FOR UPDATE');
+    if (wantsHold) {
+      const { free } = await freeScooters(c, date, time, p.minutes, 0, req.user.id);
+      if (pax > free) throw new HttpError(409, free ? `Sorry, only ${free} scooter${free === 1 ? ' is' : 's are'} free at that time now. Please go back and lower the number or pick another time.` : 'Sorry, those scooters were just booked. Please go back and pick another time.');
+    }
+    const hold = wantsHold ? [date, time + ':00', Number(p.minutes) || 0, pax] : [null, null, null, null];
+    if (/^LR-\d{4}-\d{4}$/.test(prev)) {
+      const [u] = await c.query(`UPDATE ref_issued SET hold_date=?, hold_time=?, hold_minutes=?, hold_pax=?, hold_until=${wantsHold ? `DATE_ADD(NOW(), INTERVAL ${HOLD_MIN} MINUTE)` : 'NULL'}
+                                  WHERE ref=? AND user_id=? AND used=0`, [...hold, prev, req.user.id]);
+      if (u.affectedRows === 1) return prev;
+    }
     const next = Number(rows[0].n) + 1;
     await c.query('UPDATE ref_seq SET n = ? WHERE id = 1', [next]);
     const ref = `LR-${yearNow()}-${pad(next, 4)}`;
-    await c.query('INSERT INTO ref_issued (ref,user_id) VALUES (?,?)', [ref, req.user.id]);
+    await c.query(`INSERT INTO ref_issued (ref,user_id,hold_date,hold_time,hold_minutes,hold_pax,hold_until)
+                   VALUES (?,?,?,?,?,?,${wantsHold ? `DATE_ADD(NOW(), INTERVAL ${HOLD_MIN} MINUTE)` : 'NULL'})`, [ref, req.user.id, ...hold]);
     return ref;
   });
-  res.json({ ref });
+  res.json({ ref: out, holdSeconds: wantsHold ? HOLD_MIN * 60 : 0 });
 }));
 
 // Customer: submit a reservation (JSON in field "data" + image files)
@@ -108,6 +137,7 @@ router.post('/reservations', customer, upload.any(), asyncH(async (req, res) => 
   try {
     const date = String(d.date || ''), time = String(d.time || '');
     if (!validDate(date) || date < todayStr()) throw new HttpError(400, 'Please choose today or a future date.');
+    tooFar(date);
     if (!/^\d{2}:\d{2}$/.test(time) || time < '11:00' || time > '20:00') throw new HttpError(400, 'Reservations are only accepted between 11:00 AM and 8:00 PM.');
     if (date === todayStr() && time <= nowHM()) throw new HttpError(400, 'That time has already passed. Please choose a later time today or another date.');
     const riders = Array.isArray(d.riders) ? d.riders : [];
@@ -153,7 +183,7 @@ router.post('/reservations', customer, upload.any(), asyncH(async (req, res) => 
     const reservationId = await tx(async (c) => {
       // one booking at a time: lock the reference counter so two people can't take the same last scooters
       await c.query('SELECT n FROM ref_seq WHERE id = 1 FOR UPDATE');
-      const { free } = await freeScooters(c, date, time, p.minutes);
+      const { free } = await freeScooters(c, date, time, p.minutes, 0, req.user.id);
       if (pax > free) throw new HttpError(409, free ? `Only ${free} scooter${free === 1 ? ' is' : 's are'} free at that time. Please lower the number or pick another time.` : 'All scooters are booked at that time. Please pick another time or date.');
       const [u] = await c.query('UPDATE ref_issued SET used=1 WHERE ref=? AND user_id=? AND used=0', [ref, req.user.id]);
       if (u.affectedRows !== 1) throw new HttpError(409, 'This reference number was already used. Please start a new reservation.');

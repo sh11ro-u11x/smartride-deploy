@@ -16,12 +16,12 @@ function getTransport() {
 }
 
 // Never throws — a failed email must not break a booking.
-async function send(to, subject, html, text) {
+async function send(to, subject, html, text, extra) {
   const tr = getTransport();
   if (!to) return false;
   if (!tr) { console.log(`[mail:not-configured] to=${to} subject="${subject}"\n${text}\n`); return false; }
   try {
-    await tr.sendMail({ from: process.env.MAIL_FROM || process.env.SMTP_USER, to, subject, html, text });
+    await tr.sendMail({ from: process.env.MAIL_FROM || process.env.SMTP_USER, to, subject, html, text, ...(extra || {}) });
     return true;
   } catch (e) { console.error('[mail] failed:', e.message); return false; }
 }
@@ -68,9 +68,24 @@ async function sendReservation(kind, r) {
     ? '<p style="font-size:13px;line-height:1.6;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:10px 12px">🔒 <b>Your privacy:</b> the valid ID photo you uploaded was used only to check your discount and has now been <b>permanently deleted</b> from our system.</p>' : '';
   const why = kind === 'rejected' && r.rejectReason ? `<p style="font-size:13px;line-height:1.6;background:#fef2f2;border:1px solid #fecaca;border-radius:8px;padding:10px 12px"><b>Reason:</b> ${esc(r.rejectReason)}</p>` : '';
   const rf = kind === 'refunded' ? `<p style="font-size:13px;line-height:1.6;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:10px 12px"><b>Refunded:</b> ${peso(r.fee)}${r.refund && r.refund.ref ? ` · GCash reference <b>${esc(r.refund.ref)}</b>` : ''}</p>` : '';
-  const html = shell(title, `<p style="font-size:14px;line-height:1.6">Hi ${esc(r.holderName)},<br>${lead}</p>${why}${rf}${idNote}${detailsTable(r)}<p style="font-size:12px;color:#6b7280;line-height:1.6">Reservation fees secure your slot and are deducted from the final rental payment. They are refunded if we reject or can't confirm your booking, and are not refunded for cancellations or no-shows.</p>`);
+  const html = shell(title, `<p style="font-size:14px;line-height:1.6">Hi ${esc(r.holderName)},<br>${lead}</p>${why}${rf}${idNote}${detailsTable(r)}${kind === 'confirmed' || kind === 'rescheduled' ? '<p style="font-size:13px;line-height:1.6">📅 Open the attached calendar file to add this ride to your phone\'s calendar.</p>' : ''}<p style="font-size:12px;color:#6b7280;line-height:1.6">Reservation fees secure your slot and are deducted from the final rental payment. They are refunded if we reject or can't confirm your booking, and are not refunded for cancellations or no-shows.</p>`);
   const text = `Hi ${r.holderName},\n${title}${kind === 'rejected' && r.rejectReason ? '\nReason: ' + r.rejectReason : ''}\nReference: ${r.ref}\n${r.pkgName} · ${r.dateLabel} at ${r.timeLabel} · ${r.riders.length} scooter(s)\nTotal ${peso(r.total)} · Fee paid ${peso(r.fee)} · Balance ${peso(r.balance)}`;
-  return send(r.holderEmail, `${title} — ${r.ref}`, html, text);
+  const extra = kind === 'confirmed' || kind === 'rescheduled' ? calendarInvite(r) : null;
+  return send(r.holderEmail, `${title} — ${r.ref}`, html, text, extra);
+}
+// "Add to calendar": an .ics file on the confirmation email (Endless Ride is shown as 3 hours, ending by 8:00 PM)
+function calendarInvite(r) {
+  if (!r.dateStr || !r.time) return null;
+  const [h, m] = r.time.split(':').map(Number), mins = Number(r.minutes) || 180;
+  const y = +r.dateStr.slice(0, 4), mo = +r.dateStr.slice(4, 6) - 1, d = +r.dateStr.slice(6, 8);
+  const utc = (t) => new Date(Date.UTC(y, mo, d, 0, t - 8 * 60)).toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');   // Manila is UTC+8 all year
+  const start = h * 60 + m, stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
+  const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Lets Ride//Booking//EN', 'METHOD:PUBLISH', 'BEGIN:VEVENT',
+    `UID:${r.ref}@letsride`, `DTSTAMP:${stamp}`, `DTSTART:${utc(start)}`, `DTEND:${utc(Math.min(start + mins, 20 * 60))}`,
+    `SUMMARY:Let's Ride scooter rental (${r.ref})`, "LOCATION:Let's Ride counter\\, Ayala Malls Fairview Terraces\\, Quezon City",
+    `DESCRIPTION:${r.pkgName} · ${r.riders.length} scooter(s). Show reference ${r.ref} at the counter. Balance due on arrival.`,
+    'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+  return { attachments: [{ filename: `letsride-${r.ref}.ics`, content: ics, contentType: 'text/calendar; charset=utf-8' }] };
 }
 async function notifyStaff(r) {
   const to = process.env.NOTIFY_EMAIL;

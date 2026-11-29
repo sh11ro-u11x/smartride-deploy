@@ -5,7 +5,10 @@ const asyncH = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).c
 const pad = (n, l = 2) => String(n).padStart(l, '0');
 const str = (v, max) => String(v == null ? '' : v).trim().slice(0, max);
 const validEmail = (e) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e) && e.length <= 190;
-const validPhone = (p) => /^\d{11}$/.test(p);
+const validPhone = (p) => /^09\d{9}$/.test(p);
+// bookings are accepted up to this many days ahead
+const MAX_DAYS = 60;
+const maxDateStr = () => { const d = new Date(Date.now() + MAX_DAYS * 864e5); return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Manila' }).format(d); };
 const validDate = (s) => {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
   const [y, m, d] = s.split('-').map(Number);
@@ -41,4 +44,4 @@ const overtimeFee = (lateMin, r30, r60) => {
   const h = Math.floor(m / 60), rem = m % 60;
   return h * r60 + (rem >= 45 ? r60 : rem >= 15 ? r30 : 0);
 };
-module.exports = { overtimeFee, HttpError, asyncH, pad, str, validEmail, validPhone, validDate, todayStr, yearNow, fmt12, addMins, DISC, codeR, codeP, codeM, idFrom, esc, peso };
+module.exports = { MAX_DAYS, maxDateStr, overtimeFee, HttpError, asyncH, pad, str, validEmail, validPhone, validDate, todayStr, yearNow, fmt12, addMins, DISC, codeR, codeP, codeM, idFrom, esc, peso };

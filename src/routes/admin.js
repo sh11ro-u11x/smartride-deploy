@@ -130,7 +130,7 @@ router.post('/renters', staff, asyncH(async (req, res) => {
   const b = body(req);
   const first = str(b.first, 80), last = str(b.last, 80), phone = String(b.phone || ''), email = str(b.email, 190).toLowerCase(), pw = String(b.password || '');
   if (!first || !last) throw new HttpError(400, 'First and last name are required.');
-  if (!validPhone(phone)) throw new HttpError(400, 'Contact number must be exactly 11 digits.');
+  if (!validPhone(phone)) throw new HttpError(400, 'Contact number must be 11 digits starting with 09.');
   if (!validEmail(email)) throw new HttpError(400, 'Please enter a valid email address.');
   if (pw.length < 8 || pw.length > 72) throw new HttpError(400, 'Password must be 8–72 characters.');
   if ((await q('SELECT id FROM users WHERE email=?', [email])).length) throw new HttpError(409, 'This email is already registered.');

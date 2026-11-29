@@ -485,6 +485,21 @@ cd /var/www/smartride && git pull && npm ci --omit=dev && pm2 restart smartride
 
 ---
 
+## Round 4 audit fixes
+**Database change:** run `npm run db:init` (local) and `npm run db:init:cloud` (TiDB) once before pushing. It adds five hold_* columns to the `ref_issued` table.
+
+- **Scooter hold while paying:** when a customer reaches the payment step, their scooters are held for 15 minutes so nobody else can book them. The page shows a countdown; if the hold runs out they can still submit and the server re-checks availability.
+- **Booking window:** dates can be booked up to 60 days ahead (`MAX_DAYS` in src/util.js and public/index.html). Past or too-far dates show an error as soon as they are picked, and start times snap to 15-minute steps.
+- **Phone numbers** must be 11 digits starting with 09 (registration and staff-added renters).
+- **Registration** needs a tick box agreeing to the Booking Policies and Privacy Notice.
+- **Confirmation and reschedule emails** carry a calendar file (.ics) the customer can open to add the ride to their calendar.
+- **Wrong addresses:** /book, /packages, /faq, /howto and /my-bookings redirect to the right page; anything else shows a branded "page not found" (public/404.html).
+- **Header:** the top menu shows from 900 px wide; narrower screens (phones and tablets) use the bottom bar. Signed in on smaller desktops, the name and "Log Out" text fold into icons.
+- **Home page:** a short section under the hero (three steps, package cards, Visit us), a "How booking works" link, a pause button for the moving facts strip, and "X scooters free now" in the badge during opening hours.
+- **Packages page:** a "Good to know" section (discounts, fee, ride hours, overtime). How It Works and Packages use the same centred header as FAQs.
+- **FAQs:** answers start closed and open smoothly; the whole question row is tappable.
+- **Accessibility and search:** skip link and main region, a page title per page, "current page" announced in the menus, FAQ structured data, robots.txt and sitemap.xml, and security headers in vercel.json.
+
 ## Home page hero and page backgrounds
 The site opens on its own Home page (nav order: Home > How It Works > Packages > FAQs > Book a Ride; the logo also goes Home). How It Works is now a separate page at /#howto. The Home page is a full-screen dark navy hero: a glowing orange arc, the headline with highlighted words, an "Open now / Opens 11 AM" badge (Manila time), a Book a Ride button and a scrolling strip of key facts. While you are at the top of the Home page the header turns see-through with the white logo; it becomes solid again once you scroll. All other public pages (How It Works, Packages, FAQs, Book a Ride, My Bookings) show a faded, blurred black-and-white photo of the counter behind the content (public/img/bg-mall.jpg). To use a different photo, replace that file with another wide JPG of the same name. The moving strip stops for visitors who turn on "reduce motion".
 

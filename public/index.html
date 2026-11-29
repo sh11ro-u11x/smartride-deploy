@@ -16,6 +16,7 @@
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" as="image" href="/img/letsride-logo-white.png">
+<link rel="canonical" href="https://smartride-deploy.vercel.app/">
 <link rel="icon" type="image/png" href="/img/favicon.png">
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap');
@@ -63,7 +64,7 @@ textarea.inp{resize:none;height:64px}
 .empty{text-align:center;color:var(--gr2);padding:26px 12px;font-size:13px}
 /* PUBLIC */
 #site{min-height:100vh;padding-bottom:64px}
-@media(min-width:720px){#site{padding-bottom:0}}
+@media(min-width:900px){#site{padding-bottom:0}}
 .topbar{position:sticky;top:0;z-index:60;height:60px;display:flex;align-items:center;gap:12px;padding:0 16px;background:var(--wh);border-bottom:1px solid var(--bd)}
 @media(min-width:720px){.topbar{padding:0 32px}}
 .brand{display:flex;align-items:center;gap:9px;cursor:pointer;flex-shrink:0}
@@ -75,16 +76,16 @@ textarea.inp{resize:none;height:64px}
 .bname{font:800 15px var(--font)}.btag{font-size:9.5px;color:var(--gr2);display:none}
 @media(min-width:480px){.btag{display:block}}
 .tnav{display:none;margin:0 auto;gap:2px}
-@media(min-width:720px){.tnav{display:flex}}
-.tnav button{border:none;background:none;padding:7px 14px;border-radius:7px;font-size:12.5px;font-weight:500;color:var(--gr)}
-.tnav button:hover{background:var(--bg)}.tnav button.on{color:var(--pt);font-weight:700}
+@media(min-width:900px){.tnav{display:flex}}
+.tnav :is(a,button){border:none;background:none;padding:7px 14px;border-radius:7px;font-size:12.5px;font-weight:500;color:var(--gr)}
+.tnav :is(a,button):hover{background:var(--bg)}.tnav :is(a,button).on{color:var(--pt);font-weight:700}
 .authA{margin-left:auto;display:flex;align-items:center;gap:8px}
 .chip-u{display:flex;align-items:center;gap:7px;background:var(--pl);border:1px solid rgba(239,169,69,.3);border-radius:9px;padding:4px 11px 4px 4px;font-size:12.5px;font-weight:600}
 .av{width:28px;height:28px;border-radius:50%;background:var(--p);color:var(--ink);display:flex;align-items:center;justify-content:center;font:700 10.5px var(--font);flex-shrink:0}
 .mobnav{position:fixed;bottom:0;left:0;right:0;z-index:60;display:flex;background:var(--wh);border-top:1px solid var(--bd);padding-bottom:env(safe-area-inset-bottom)}
-@media(min-width:720px){.mobnav{display:none}}
-.mobnav button{flex:1;border:none;background:none;padding:8px 4px 10px;font-size:9.5px;font-weight:600;color:var(--gr);display:flex;flex-direction:column;align-items:center;gap:3px}
-.mobnav button.on{color:var(--pt)}.mobnav svg{width:20px;height:20px}
+@media(min-width:900px){.mobnav{display:none}}
+.mobnav :is(a,button){flex:1;border:none;background:none;padding:8px 4px 10px;font-size:9.5px;font-weight:600;color:var(--gr);display:flex;flex-direction:column;align-items:center;gap:3px}
+.mobnav :is(a,button).on{color:var(--pt)}.mobnav svg{width:20px;height:20px}
 .page{display:none}.page.active{display:block}
 .inner{max-width:820px;margin:0 auto;padding:20px 16px 48px}
 @media(min-width:640px){.inner{padding:28px 32px 56px}}
@@ -124,7 +125,7 @@ textarea.inp{resize:none;height:64px}
 .sumrow span:first-child{color:var(--gr)}.sumrow span:last-child{font-weight:600;text-align:right}
 .sumrow small{display:block;font-weight:400;color:var(--gr2);font-size:11px}
 .pkg-page{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px}
-@media(min-width:720px){.pkg-page{grid-template-columns:repeat(4,1fr)}}
+@media(min-width:900px){.pkg-page{grid-template-columns:repeat(4,1fr)}}
 .pcard{background:var(--wh);border:1px solid var(--bd);border-radius:var(--r2);overflow:hidden;box-shadow:var(--sh)}
 .pcard.hot{border:2px solid var(--p)}
 .pcard .ph{background:var(--p);padding:15px;color:var(--ink)}.pcard.hot .ph{background:var(--pd)}.pcard .ph span{opacity:.85}
@@ -163,7 +164,7 @@ textarea.inp{resize:none;height:64px}
 .consent.err{border-color:var(--rd);background:var(--rdl)}
 .pfoot{text-align:center;padding:18px 16px 26px;font-size:12px;color:var(--gr2)}
 .toasts{position:fixed;bottom:76px;left:50%;transform:translateX(-50%);z-index:2000;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none;width:max-content;max-width:94vw}
-@media(min-width:720px){.toasts{bottom:28px}}
+@media(min-width:900px){.toasts{bottom:28px}}
 .toast{background:var(--gn);color:#fff;padding:11px 18px;border-radius:10px;font:600 13px var(--font);box-shadow:0 6px 28px rgba(0,0,0,.2);text-align:center;animation:up .2s}
 .toast.err,.toast.alert{background:var(--rd)}.toast.info{background:var(--pt)}
 @keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
@@ -273,7 +274,7 @@ table.dt{width:100%;border-collapse:collapse;font-size:12.5px;min-width:680px}
   .btn-p,.btn-o,.btn-s{min-height:48px}
   .btn-xs{min-height:40px}
   .pfoot .plink{display:inline-block;padding:10px 4px}
-  .mobnav button{font-size:11px;min-height:56px}
+  .mobnav :is(a,button){font-size:11px;min-height:56px}
 }
 [tabindex="0"]:focus-visible,.pkg-opt:focus-visible,.upz:focus-visible,button:focus-visible{outline:3px solid var(--pt);outline-offset:2px}
 /* step caption on phones */
@@ -290,9 +291,9 @@ table.dt{width:100%;border-collapse:collapse;font-size:12.5px;min-width:680px}
 .pop{position:absolute;top:-10px;left:12px;font-size:11px;font-weight:700;padding:2px 9px;margin:0;box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .pkg-opt{position:relative}
 .pkg-page{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
-@media(min-width:720px){.pkg-page{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(min-width:900px){.pkg-page{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .pkg-card{cursor:default;padding-top:16px}
-.mobnav button{font-size:11px}
+.mobnav :is(a,button){font-size:11px}
 /* package cards: hover lift + checkmark on the chosen one (D3) */
 .pkg-opt[role=radio]:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(0,0,0,.07)}
 .pkg-opt[role=radio].sel::after{content:"✓";position:absolute;top:10px;right:10px;width:22px;height:22px;border-radius:50%;background:var(--p);color:var(--ink);font:800 12px/22px var(--font);text-align:center}
@@ -671,12 +672,12 @@ summary,label.consent,.chip,.pkg-opt[role=radio],.upz{cursor:pointer}
 /* header sits on the hero while at the top of the home page */
 .topbar{transition:background-color .25s ease,border-color .25s ease}
 body.on-hero .topbar{background:transparent;border-bottom-color:transparent}
-.tnav button{white-space:nowrap}
-@media(min-width:720px) and (max-width:980px){.tnav button{padding:7px 9px;font-size:12px}.topbar{gap:8px;padding:0 18px}.blogo{height:46px}}
-body.on-hero .tnav button{color:rgba(255,255,255,.74)}
-body.on-hero .tnav button:hover{background:rgba(255,255,255,.08);color:#fff}
-body.on-hero .tnav button.on{color:#FFC56E}
-@media(min-width:720px){body.on-hero .tnav{padding:4px;border-radius:99px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}body.on-hero .tnav button{border-radius:99px}}
+.tnav :is(a,button){white-space:nowrap}
+@media(min-width:900px) and (max-width:1080px){.tnav :is(a,button){padding:7px 9px;font-size:12px}.topbar{gap:8px;padding:0 18px}.blogo{height:46px}}
+body.on-hero .tnav :is(a,button){color:rgba(255,255,255,.74)}
+body.on-hero .tnav :is(a,button):hover{background:rgba(255,255,255,.08);color:#fff}
+body.on-hero .tnav :is(a,button).on{color:#FFC56E}
+@media(min-width:720px){body.on-hero .tnav{padding:4px;border-radius:99px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}body.on-hero .tnav :is(a,button){border-radius:99px}}
 body.on-hero .thm{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.18);color:#fff}
 body.on-hero #authArea .btn-s{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.22);color:#fff}
 body.on-hero .chip-u{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.18);color:#fff}
@@ -687,33 +688,118 @@ body:not([data-pg=home]) #bgph{opacity:.12}
 
 /* Home page = hero only, filling the screen */
 #pg-home .hx{min-height:calc(100svh - 64px);display:flex;flex-direction:column}
-@media(min-width:720px){#pg-home .hx{min-height:100svh}}
+@media(min-width:900px){#pg-home .hx{min-height:100svh}}
 #pg-home .hx-in{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center}
 #pg-home .hx-in>*{max-width:100%}
 .pg-h1{font-size:26px;margin:4px 0 6px}
-.mobnav button{white-space:nowrap}
+.mobnav :is(a,button){white-space:nowrap}
 @media(max-width:480px){#pg-home .hx-cta{width:100%}}
-@media(max-width:380px){.mobnav button{font-size:10.5px;padding-left:2px;padding-right:2px}}
+@media(max-width:380px){.mobnav :is(a,button){padding-left:2px;padding-right:2px}}
+
+.hold-note.over{background:var(--aml);border-color:rgba(245,158,11,.4);color:var(--tx2)}
+
+.mobnav svg{width:22px;height:22px;flex-shrink:0}
+.mobnav :is(a,button){text-decoration:none}
+.tnav a{text-decoration:none;display:inline-flex;align-items:center}
+a.brand{display:flex;align-items:center;text-decoration:none}
+/* signed-in header: name and "Log Out" text fold into icons on narrower desktops */
+.lo-btn{display:inline-flex;align-items:center;gap:6px}
+.lo-btn svg{display:none}
+@media(min-width:900px) and (max-width:1180px){.cu-n{display:none}.chip-u{padding:4px}.lo-btn{width:44px;padding:0;justify-content:center}.lo-btn span{display:none}.lo-btn svg{display:block}}
+@media(max-width:899px){.cu-n{max-width:84px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
+/* skip link */
+.skip{position:absolute;left:12px;top:-60px;z-index:200;background:var(--p);color:#1a1a1a;font-weight:700;padding:10px 16px;border-radius:10px;text-decoration:none;transition:top .15s}
+.skip:focus{top:12px}
+#main{display:block;flex:1 0 auto;outline:none}
+.mt[tabindex="-1"]:focus{outline:none}
+
+.hx-sw{position:relative}
+.hx-pause{position:absolute;right:14px;top:50%;transform:translateY(-50%);z-index:2;width:32px;height:32px;border-radius:50%;border:1px solid rgba(255,255,255,.22);background:rgba(8,19,29,.85);color:#fff;display:grid;place-items:center;cursor:pointer}
+.hx-pause::before{content:"";position:absolute;inset:-6px}
+.hx-pause:hover{background:rgba(255,255,255,.12)}
+.hx-pause:focus-visible{outline:3px solid #FFD9A0;outline-offset:2px}
+.hx-pause .i-pl{display:none}.hx-sw.paused .i-pa{display:none}.hx-sw.paused .i-pl{display:block}
+.hx-sw.paused .hx-track,.hx-sw:focus-within .hx-track{animation-play-state:paused!important}
+@media (prefers-reduced-motion:reduce){.hx-pause{display:none}}
+
+.hx-link{display:inline-block;margin-top:18px;color:rgba(255,255,255,.8);font-weight:600;font-size:14.5px;text-decoration:none;padding:10px 6px;border-bottom:1px solid transparent}
+.hx-link:hover{color:#FFD9A0}.hx-link span{display:inline-block;transition:transform .2s}.hx-link:hover span{transform:translateX(3px)}
+.hx-link:focus-visible{outline:3px solid #FFD9A0;outline-offset:2px;border-radius:6px}
+@media(min-width:900px){#pg-home .hx{min-height:min(100svh,880px)}}
+
+.hm{background:var(--bg)}
+.hm-in{max-width:1000px;margin:0 auto;padding:44px 20px 52px;display:grid;gap:40px}
+.hm-hd{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:14px}
+.hm-hd h2{font:800 21px/1.2 var(--font);margin:0;letter-spacing:-.01em}
+.hm-hd .plink{font-weight:600;white-space:nowrap}
+.hm-steps{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+@media(min-width:720px){.hm-steps{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.hm-steps li{background:var(--wh);border:1px solid var(--bd);border-radius:14px;padding:16px;display:grid;grid-template-columns:auto 1fr;column-gap:12px;row-gap:3px}
+.hm-steps i{grid-row:span 2;width:30px;height:30px;border-radius:50%;background:var(--p);color:var(--ink);display:grid;place-items:center;font:800 13px var(--font);font-style:normal}
+.hm-steps b{font:700 15px var(--font)}.hm-steps span{font-size:13.5px;color:var(--tx2);line-height:1.5}
+.hm-pkgs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(min-width:900px){.hm-pkgs{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.hm-pk{position:relative;display:flex;flex-direction:column;gap:2px;padding:16px 14px 14px;border-radius:14px;background:var(--wh);border:1.5px solid var(--bd);color:var(--dk);text-decoration:none;transition:transform .15s,border-color .15s,box-shadow .15s}
+.hm-pk:hover{transform:translateY(-2px);border-color:var(--p);box-shadow:var(--sh)}
+.hm-pk.hot{border-color:var(--p);background:var(--pl)}
+.hm-pk .pop{position:absolute;top:-10px;left:12px}
+.hm-pk b{font:700 15px var(--font)}.hm-pk small{color:var(--tx2);font-size:12.5px}
+.hm-pr{margin-top:10px;font:800 20px var(--font)}.hm-pr em{display:block;font:500 12px var(--font2);color:var(--tx2);font-style:normal}
+.hm-pk:focus-visible{outline:3px solid var(--pt);outline-offset:2px}
+
+.phead{text-align:center;margin:0 0 26px}
+.phead .fq-sub{margin-bottom:0}
+
+.gk{display:grid;gap:12px;margin-top:12px}
+@media(min-width:640px){.gk{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.gk>div{background:var(--wh);border:1px solid var(--bd);border-radius:14px;padding:16px}
+.gk b{display:flex;align-items:center;gap:8px;font:700 15px var(--font);margin-bottom:6px}
+.gk b svg{color:var(--pt);flex-shrink:0}
+.gk p{margin:0;font-size:13.5px;line-height:1.6;color:var(--tx2)}
+.ot-l{list-style:none;margin:0;padding:0}
+.ot-l li{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--bd2);font-size:13.5px;color:var(--tx2)}
+.ot-l li:last-child{border-bottom:none}.ot-l li b{display:inline;margin:0;font:700 13.5px var(--font);color:var(--dk)}
+.gk-more{margin:14px 0 0;text-align:center}
+
+.pkg-opt .pd{color:var(--tx2)}
+/* the last circle in the booking tracker is "done", not a fifth step */
+#sn5 .sc{width:24px;height:24px;font-size:11px;border-style:dashed}
+.pf-links :is(button,a){min-height:44px;display:inline-flex;align-items:center}
+.pfoot{align-items:center}
+
+.fq{padding:0!important}
+.fq summary{padding:16px 16px 16px;min-height:56px;align-items:center}
+.fq-a{margin:0!important;padding:0 16px 18px}
+.fq-tabs{scrollbar-width:none}.fq-tabs::-webkit-scrollbar{display:none}
+@media(max-width:719px){.fq-tabs{-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent)}}
+.fq-a{overflow:hidden}
+
+.toast{transition:opacity .16s ease,transform .16s ease}.toast.out{opacity:0;transform:translateY(6px)}
+body.hx-seen .hx-in>*,body.hx-seen .hx-glow{animation:none!important}
+.note.n-gn{background:var(--gnl);border:1px solid var(--gnb);color:var(--tx2)}
 </style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "LocalBusiness", "name": "Let's Ride Scooter Rental", "url": "https://smartride-deploy.vercel.app/", "image": "https://smartride-deploy.vercel.app/img/og-image.png", "address": {"@type": "PostalAddress", "streetAddress": "Ayala Malls Fairview Terraces", "addressLocality": "Quezon City", "addressCountry": "PH"}, "priceRange": "₱125–₱750"}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Do I need to book online?", "acceptedAnswer": {"@type": "Answer", "text": "No — walk-ins are welcome while scooters are free. Booking online holds your scooters for the date and time you choose, so you skip the line."}}, {"@type": "Question", "name": "How do I book a scooter?", "acceptedAnswer": {"@type": "Answer", "text": "Sign in, choose a package, date, time and number of scooters, then pay the ₱100-per-scooter reservation fee by GCash and upload your receipt. It takes about two minutes."}}, {"@type": "Question", "name": "Can I book for a group?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Pick how many scooters you need on the first step. Your account is the contact for the whole booking; rider names are optional unless a rider claims a discount."}}, {"@type": "Question", "name": "How will I know my booking is confirmed?", "acceptedAnswer": {"@type": "Answer", "text": "We check your GCash receipt and email you, usually within 30 minutes during our opening hours (11:00 AM – 8:00 PM). You can also follow the status in My Bookings."}}, {"@type": "Question", "name": "How much is the reservation fee?", "acceptedAnswer": {"@type": "Answer", "text": "₱100 per scooter, paid by GCash when you book. It is deducted from your total, and you pay the balance at our counter."}}, {"@type": "Question", "name": "How do I pay the balance?", "acceptedAnswer": {"@type": "Answer", "text": "At our counter when you pick up your scooter, by cash or GCash."}}, {"@type": "Question", "name": "What GCash details do I need to enter?", "acceptedAnswer": {"@type": "Answer", "text": "The GCash number you paid from, the name on that account and the reference number printed on your receipt. We use them to match your payment and, if needed, to send a refund back."}}, {"@type": "Question", "name": "Can I get a refund?", "acceptedAnswer": {"@type": "Answer", "text": "If we reject your booking or don't confirm it before your date, your fee is refunded in full to the GCash number you paid from. There is no refund for cancellations, no-shows, or if the GCash receipt wasn't a valid payment. See our Booking Policies."}}, {"@type": "Question", "name": "How long does a refund take?", "acceptedAnswer": {"@type": "Answer", "text": "Usually 24–48 hours. My Bookings shows Refund pending, then Refunded with the GCash reference once it has been sent, and we email you too."}}, {"@type": "Question", "name": "What are your hours?", "acceptedAnswer": {"@type": "Answer", "text": "We're open 11:00 AM to 8:00 PM, and every ride must end by 8:00 PM. Latest start times: Fast Half Ride 7:30 PM, Power Hour Ride 7:00 PM, Triple Play and Endless Ride 5:00 PM."}}, {"@type": "Question", "name": "What if I return the scooter late?", "acceptedAnswer": {"@type": "Answer", "text": "Under 15 minutes late is free. After that, overtime is added — see the table in our Booking Policies."}}, {"@type": "Question", "name": "Can I change or cancel my booking?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Sign in and open My Bookings to move it to another date or time, or to cancel, any time before your ride starts. A cancelled booking's fee is not refunded."}}, {"@type": "Question", "name": "Who can get the discounted rate?", "acceptedAnswer": {"@type": "Answer", "text": "Senior Citizens, PWDs and Students. Pick the discount for that rider when booking and upload a photo of a valid ID. Bring the same ID when you pick up your scooter."}}, {"@type": "Question", "name": "What happens to my ID photo?", "acceptedAnswer": {"@type": "Answer", "text": "Only our staff and the owner can see it, and only to check your discount. It is permanently deleted as soon as your booking is confirmed or rejected."}}, {"@type": "Question", "name": "How is my personal data protected?", "acceptedAnswer": {"@type": "Answer", "text": "We follow the Data Privacy Act of 2012 (RA 10173): we collect only what a booking needs, keep it private, and erase it on a fixed schedule. Read our Privacy Notice."}}]}]}</script>
 </head>
 <body data-pg="home">
 
 <!-- ═══════════ PUBLIC SITE ═══════════ -->
 <div id="site">
+  <a class="skip" href="#main" onclick="event.preventDefault();const m=$('main');m.focus();window.scrollTo(0,0)">Skip to content</a>
   <div id="bgph" aria-hidden="true"></div>
   <header class="topbar">
-    <div class="brand" role="link" tabindex="0" aria-label="Let's Ride home" onclick="showPage('home')" title="Let's Ride Scooter Rental"><img class="blogo" src="/img/letsride-logo.png" alt="Let's Ride Scooter Rental"></div>
+    <a class="brand" href="/" aria-label="Let's Ride home" onclick="return navGo(event,'home')" title="Let's Ride Scooter Rental"><img class="blogo" src="/img/letsride-logo.png" alt="Let's Ride Scooter Rental"></a>
     <nav class="tnav">
-      <button data-pg="home" class="on" onclick="showPage('home')">Home</button>
-      <button data-pg="howto" onclick="showPage('howto')">How It Works</button>
-      <button data-pg="packages" onclick="showPage('packages')">Packages</button>
-      <button data-pg="faq" onclick="showPage('faq')">FAQs</button>
-      <button data-pg="book" onclick="showPage('book')">Book a Ride</button>
-      <button data-pg="myres" class="hidden" id="nav-myres" onclick="showPage('myres')">My Bookings</button>
+      <a data-pg="home" href="/" class="on" onclick="return navGo(event,'home')">Home</a>
+      <a data-pg="howto" href="#howto" onclick="return navGo(event,'howto')">How It Works</a>
+      <a data-pg="packages" href="#packages" onclick="return navGo(event,'packages')">Packages</a>
+      <a data-pg="faq" href="#faq" onclick="return navGo(event,'faq')">FAQs</a>
+      <a data-pg="book" href="#book" onclick="return navGo(event,'book')">Book a Ride</a>
+      <a data-pg="myres" href="#myres" class="hidden" id="nav-myres" onclick="return navGo(event,'myres')">My Bookings</a>
     </nav>
     <div class="authA" id="authArea"></div>
   </header>
 
+  <main id="main" tabindex="-1">
   <!-- BOOK -->
   <section class="page" id="pg-book">
     <div class="steps" aria-label="Booking progress">
@@ -756,12 +842,14 @@ body:not([data-pg=home]) #bgph{opacity:.12}
           <button type="button" class="btn btn-s btn-sm" style="margin-top:10px" onclick="saveQr()"><svg class="hi hi-dl ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="tray" d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path class="stem" d="M12 15V3"/><path class="head" d="m7 10 5 5 5-5"/></svg> Save QR to Phone</button>
         </div>
         <div class="note n-or"><b>Reservation fee:</b> secures your slot and is deducted from your total. Refunded in full if we reject or can't confirm your booking; not refunded for cancellations or no-shows. <button type="button" class="plink" onclick="openPolicies()">Booking Policies</button></div>
+        <div class="note n-gn hold-note hidden" role="status" style="margin-bottom:14px"></div>
         <div class="foot"><button class="btn btn-o" onclick="goStep(2)">← Back</button><button class="btn btn-p" onclick="goStep(4)">I Have Paid →</button></div>
       </div>
       <!-- STEP 4 -->
       <div class="bstep" id="bs4">
         <h2>Upload GCash Receipt</h2><p class="sub">Upload your payment screenshot so our team can verify your reservation.</p>
         <div class="card pad">
+          <div class="note n-gn hold-note hidden" style="margin-bottom:14px"></div>
           <div class="note n-bl" style="margin-bottom:14px">Make sure your screenshot shows the <b>amount</b>, <b>recipient name</b> and <b>reference number</b>.</div>
           <div id="rc-zone" class="upz" role="button" tabindex="0" aria-label="Upload GCash receipt" onclick="$('rc-file').click()" style="padding:28px 16px"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#EFA945" stroke-width="1.5"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg><b>Tap to Upload Receipt</b><small>PNG, JPG or screenshot</small></div>
           <div id="rc-prev"></div>
@@ -795,34 +883,61 @@ body:not([data-pg=home]) #bgph{opacity:.12}
 
   <!-- PACKAGES -->
   <section class="page" id="pg-packages"><div class="inner">
-    <h1 class="pt">Our Ride Packages</h1><p class="sub">Discounts for Senior Citizens, PWDs, and Students with valid ID. Reservation fee: ₱100 per scooter.</p>
+    <div class="phead"><span class="fq-eye">Packages</span><h1 class="fq-title">Our Ride Packages</h1><p class="fq-sub">Discounted rates for Senior Citizens, PWDs and Students with a valid ID. Reservation fee: ₱100 per scooter.</p></div>
     <div class="pkg-page" id="pub-pkgs"></div>
-    <div class="note n-or" id="pol-short"></div>
+    <h2 class="sec-h" style="margin-top:8px">Good to know</h2>
+    <div class="gk">
+      <div><b><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/></svg>Discounts</b><p>Senior Citizens, PWDs and Students pay the discounted rate. Upload a valid ID when booking and bring the same ID to the counter.</p></div>
+      <div><b><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 8V5a1 1 0 0 0-1-1H6a2 2 0 0 0 0 4h12a1 1 0 0 1 1 1v3m0 4v3a1 1 0 0 1-1 1H6a2 2 0 0 1-2-2V6"/><path d="M20 12v4h-4a2 2 0 0 1 0-4h4"/></svg>Reservation fee</b><p>₱100 per scooter by GCash, deducted from your total. Refunded if we can't confirm your booking. Book up to 60 days ahead.</p></div>
+      <div><b><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Ride hours</b><p>We're open 11:00 AM to 8:00 PM, and every ride ends by 8:00 PM. Latest start: Fast Half 7:30 PM, Power Hour 7:00 PM, Triple Play and Endless 5:00 PM.</p></div>
+      <div id="pol-short"></div>
+    </div>
+    <p class="gk-more"><button type="button" class="plink" onclick="openPolicies()">Read the full Booking Policies</button></p>
   </div></section>
 
   <!-- HOW -->
   <section class="page active" id="pg-home"><div class="hx" id="hx">
     <div class="hx-glow" aria-hidden="true"></div>
     <div class="hx-in">
-      <p class="hx-badge"><b id="hx-open"><i></i>Open now</b><span>11 AM – 8 PM · Fairview Terraces</span></p>
+      <p class="hx-badge"><b id="hx-open"><i></i>Open now</b><span id="hx-info">11 AM – 8 PM · Fairview Terraces</span></p>
       <h1 class="hx-t"><span class="hl">Ride</span> Fairview Terraces <br class="hx-br">on an <span class="hl">e-scooter.</span></h1>
       <p class="hx-s">Reserve online in about two minutes and skip the line, or walk in at our counter. Rides start at&nbsp;<b id="lp-from">₱125</b>.</p>
       <div class="hx-cta">
         <button type="button" class="hx-book" onclick="showPage('book')"><span class="hx-av"><img src="/img/scooter-logo-white.png" alt="" width="26" height="23"></span><span>Book a Ride</span><span class="hx-ar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>
         <button type="button" class="hx-ghost" onclick="showPage('packages')">See packages</button>
       </div>
+      <a class="hx-link" href="#howto" onclick="return navGo(event,'howto')">How booking works <span aria-hidden="true">→</span></a>
     </div>
-    <div class="hx-strip"><div class="hx-track"><div class="hx-set"><span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8v4l3 2"/><circle cx="12" cy="12" r="9"/></svg>Open daily, 11:00 AM – 8:00 PM</span><span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/></svg>Discounts for Seniors, PWDs & Students</span><span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="10" r="3"/><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/></svg>Ayala Malls Fairview Terraces</span><span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>Walk-ins welcome</span></div><div class="hx-set" aria-hidden="true"><span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8v4l3 2"/><circle cx="12" cy="12" r="9"/></svg>Open daily, 11:00 AM – 8:00 PM</span><span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/></svg>Discounts for Seniors, PWDs & Students</span><span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="10" r="3"/><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/></svg>Ayala Malls Fairview Terraces</span><span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>Walk-ins welcome</span></div></div></div>
+    <div class="hx-sw" id="hx-strip"><button type="button" class="hx-pause" id="hx-pause" aria-pressed="false" aria-label="Pause the moving list" title="Pause" onclick="toggleStrip()"><svg class="i-pa" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg><svg class="i-pl" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button><div class="hx-strip"><div class="hx-track"><div class="hx-set"><span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M8 2v4M16 2v4"/></svg>4 ride packages, 30 minutes to unlimited</span><span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/></svg>Discounts for Seniors, PWDs & Students</span><span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7" r="3.2"/><path d="M5.5 21v-2a5 5 0 0 1 5-5h3a5 5 0 0 1 5 5v2"/></svg>Walk-ins welcome</span><span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg>Track your booking in My Bookings</span></div><div class="hx-set" aria-hidden="true"><span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M8 2v4M16 2v4"/></svg>4 ride packages, 30 minutes to unlimited</span><span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/></svg>Discounts for Seniors, PWDs & Students</span><span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7" r="3.2"/><path d="M5.5 21v-2a5 5 0 0 1 5-5h3a5 5 0 0 1 5 5v2"/></svg>Walk-ins welcome</span><span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg>Track your booking in My Bookings</span></div></div></div></div>
+  </div>
+  <div class="hm">
+    <div class="hm-in">
+      <section class="hm-sec" aria-labelledby="hm-how">
+        <div class="hm-hd"><h2 id="hm-how">Book in three steps</h2><a class="plink" href="#howto" onclick="return navGo(event,'howto')">All six steps →</a></div>
+        <ol class="hm-steps"><li><i>1</i><b>Choose your ride</b><span>Pick a package, date, time and how many scooters.</span></li><li><i>2</i><b>Pay ₱100 per scooter</b><span>Send the reservation fee by GCash and upload your receipt.</span></li><li><i>3</i><b>Ride at Fairview Terraces</b><span>Show your reference number at our counter and pay the balance.</span></li></ol>
+      </section>
+      <section class="hm-sec" aria-labelledby="hm-pk">
+        <div class="hm-hd"><h2 id="hm-pk">Ride packages</h2><a class="plink" href="#packages" onclick="return navGo(event,'packages')">Compare packages →</a></div>
+        <div class="hm-pkgs" id="home-pkgs"></div>
+      </section>
+      <section class="hm-sec" aria-labelledby="hm-vs">
+        <div class="hm-hd"><h2 id="hm-vs">Visit us</h2></div>
+        <div class="visit">
+      <div><b><svg class="hi hi-pin vi" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle class="dot" cx="12" cy="10" r="3"/></svg>Location</b><span>Let's Ride Scooter Rental<br>Ayala Malls Fairview Terraces, Quezon City</span><a class="plink" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=Ayala+Malls+Fairview+Terraces">Open in Google Maps ↗</a></div>
+      <div><b><svg class="hi hi-clock vi" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0"/><path class="hands" d="M12 7v5l3 3"/></svg>Hours</b><span>Open 11:00 AM to 8:00 PM. Every ride ends by 8:00 PM.</span></div>
+      <div><b><svg class="hi hi-mail vi" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-10z"/><path class="flap" d="M3 7l9 6l9 -6"/></svg>Contact</b><span class="vcontact">Visit our counter at Fairview Terraces</span></div>
+    </div>
+      </section>
+    </div>
   </div>
   </section>
 
   <!-- HOW -->
   <section class="page" id="pg-howto"><div class="inner" style="max-width:620px">
-    
-    <h1 class="sec-h pg-h1">How It Works</h1><p class="sub" style="margin-bottom:22px">Six quick steps from choosing a ride to getting your confirmation.</p>
+    <div class="phead"><span class="fq-eye">Guide</span><h1 class="fq-title">How It Works</h1><p class="fq-sub">Six quick steps from choosing a ride to getting your confirmation.</p></div>
     <div class="how"><i>1</i><div><b>Register or Sign In</b><span>Create a free account or sign in. Your account is the contact for the whole booking — we send every update to your email.</span></div></div>
     <div class="how"><i>2</i><div><b>Choose Package, Date & Time</b><span>Select from our ride packages and how many scooters you need.</span></div></div>
-    <div class="how"><i>3</i><div><b>Fill in Rider Details</b><span>Add an optional name for each rider and pick a discount for anyone who qualifies. Senior Citizens, PWDs and Students upload a valid ID.</span></div></div>
+    <div class="how"><i>3</i><div><b>Add Your Details</b><span>Add an optional name for each rider and pick a discount for anyone who qualifies. Senior Citizens, PWDs and Students upload a valid ID.</span></div></div>
     <div class="how"><i>4</i><div><b>Pay ₱100 Reservation Fee via GCash</b><span>Secures your slot per scooter and is deducted from your total. Refunded if we can't confirm your booking (when a valid payment was received); not refunded for cancellations or no-shows. <button type="button" class="plink" onclick="openPolicies()">Booking Policies</button></span></div></div>
     <div class="how"><i>5</i><div><b>Upload GCash Receipt</b><span>Screenshot your GCash confirmation and upload it. Your booking will show as <b>Pending verification</b> in My Bookings.</span></div></div>
     <div class="how"><i>✓</i><div><b>Receive Confirmation</b><span>We verify your payment and send your confirmation by email — within 30 minutes.</span></div></div>
@@ -831,8 +946,8 @@ body:not([data-pg=home]) #bgph{opacity:.12}
     <h2 class="sec-h" id="visit">Visit Us</h2>
     <div class="visit">
       <div><b><svg class="hi hi-pin vi" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle class="dot" cx="12" cy="10" r="3"/></svg>Location</b><span>Let's Ride Scooter Rental<br>Ayala Malls Fairview Terraces, Quezon City</span><a class="plink" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=Ayala+Malls+Fairview+Terraces">Open in Google Maps ↗</a></div>
-      <div><b><svg class="hi hi-clock vi" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0"/><path class="hands" d="M12 7v5l3 3"/></svg>Hours</b><span>Bookings from 11:00 AM to 8:00 PM, following mall hours</span></div>
-      <div><b><svg class="hi hi-mail vi" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-10z"/><path class="flap" d="M3 7l9 6l9 -6"/></svg>Contact</b><span id="visit-contact">Visit our counter at Fairview Terraces</span></div>
+      <div><b><svg class="hi hi-clock vi" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0"/><path class="hands" d="M12 7v5l3 3"/></svg>Hours</b><span>Open 11:00 AM to 8:00 PM. Every ride ends by 8:00 PM.</span></div>
+      <div><b><svg class="hi hi-mail vi" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-10z"/><path class="flap" d="M3 7l9 6l9 -6"/></svg>Contact</b><span id="visit-contact" class="vcontact">Visit our counter at Fairview Terraces</span></div>
     </div>
 
     <div class="fq-more"><div><b>Have a question?</b><span>Refunds, hours, discounts, overtime and more.</span></div><button class="btn btn-s" onclick="showPage('faq')">See all FAQs →</button></div>
@@ -843,23 +958,23 @@ body:not([data-pg=home]) #bgph{opacity:.12}
     <span class="fq-eye">FAQs</span>
     <h1 class="fq-title">Frequently Asked Questions</h1>
     <p class="fq-sub">Quick answers about booking, payments, refunds and riding with Let's Ride at Fairview Terraces.</p>
-    <div class="fq-tabs" role="tablist" aria-label="FAQ topics"><button type="button" role="tab" class="fq-tab on" aria-selected="true" data-cat="all" onclick="faqCat('all')">All</button><button type="button" role="tab" class="fq-tab" aria-selected="false" data-cat="book" onclick="faqCat('book')">Booking</button><button type="button" role="tab" class="fq-tab" aria-selected="false" data-cat="pay" onclick="faqCat('pay')">Payments & Refunds</button><button type="button" role="tab" class="fq-tab" aria-selected="false" data-cat="ride" onclick="faqCat('ride')">Riding & Hours</button><button type="button" role="tab" class="fq-tab" aria-selected="false" data-cat="priv" onclick="faqCat('priv')">Discounts & Privacy</button></div>
+    <div class="fq-tabs" role="group" aria-label="FAQ topics"><button type="button" class="fq-tab on" aria-pressed="true" data-cat="all" onclick="faqCat('all')">All</button><button type="button" class="fq-tab" aria-pressed="false" data-cat="book" onclick="faqCat('book')">Booking</button><button type="button" class="fq-tab" aria-pressed="false" data-cat="pay" onclick="faqCat('pay')">Payments & Refunds</button><button type="button" class="fq-tab" aria-pressed="false" data-cat="ride" onclick="faqCat('ride')">Riding & Hours</button><button type="button" class="fq-tab" aria-pressed="false" data-cat="priv" onclick="faqCat('priv')">Discounts & Privacy</button></div>
     <div class="fq-grid" id="fq-grid">
-      <details class="fq" data-cat="book" open><summary><span>Do I need to book online?</span><i class="fq-t" aria-hidden="true"></i></summary><div class="fq-a">No — walk-ins are welcome while scooters are free. Booking online holds your scooters for the date and time you choose, so you skip the line.</div></details>
-      <details class="fq" data-cat="book" open><summary><span>How do I book a scooter?</span><i class="fq-t" aria-hidden="true"></i></summary><div class="fq-a">Sign in, choose a package, date, time and number of scooters, then pay the ₱100-per-scooter reservation fee by GCash and upload your receipt. It takes about two minutes.</div></details>
-      <details class="fq" data-cat="book" open><summary><span>Can I book for a group?</span><i class="fq-t" aria-hidden="true"></i></summary><div class="fq-a">Yes. Pick how many scooters you need on the first step. Your account is the contact for the whole booking; rider names are optional unless a rider claims a discount.</div></details>
-      <details class="fq" data-cat="book" open><summary><span>How will I know my booking is confirmed?</span><i class="fq-t" aria-hidden="true"></i></summary><div class="fq-a">We check your GCash receipt and email you, usually within 30 minutes during mall hours. You can also follow the status in <b>My Bookings</b>.</div></details>
-      <details class="fq" data-cat="pay" open><summary><span>How much is the reservation fee?</span><i class="fq-t" aria-hidden="true"></i></summary><div class="fq-a">₱100 per scooter, paid by GCash when you book. It is deducted from your total, and you pay the balance at our counter.</div></details>
-      <details class="fq" data-cat="pay" open><summary><span>How do I pay the balance?</span><i class="fq-t" aria-hidden="true"></i></summary><div class="fq-a">At our counter when you pick up your scooter, by cash or GCash.</div></details>
-      <details class="fq" data-cat="pay" open><summary><span>What GCash details do I need to enter?</span><i class="fq-t" aria-hidden="true"></i></summary><div class="fq-a">The GCash number you paid from, the name on that account and the reference number printed on your receipt. We use them to match your payment and, if needed, to send a refund back.</div></details>
-      <details class="fq" data-cat="pay" open><summary><span>Can I get a refund?</span><i class="fq-t" aria-hidden="true"></i></summary><div class="fq-a">If we reject your booking or don't confirm it before your date, your fee is refunded in full to the GCash number you paid from. There is no refund for cancellations, no-shows, or if the GCash receipt wasn't a valid payment. See our <button type="button" class="plink" onclick="openPolicies()">Booking Policies</button>.</div></details>
-      <details class="fq" data-cat="pay" open><summary><span>How long does a refund take?</span><i class="fq-t" aria-hidden="true"></i></summary><div class="fq-a">Usually 24–48 hours. My Bookings shows <b>Refund pending</b>, then <b>Refunded</b> with the GCash reference once it has been sent, and we email you too.</div></details>
-      <details class="fq" data-cat="ride" open><summary><span>What are your hours?</span><i class="fq-t" aria-hidden="true"></i></summary><div class="fq-a">Rides must end by 8:00 PM, following mall hours. Latest start times: Fast Half Ride 7:30 PM, Power Hour Ride 7:00 PM, Triple Play and Endless Ride 5:00 PM.</div></details>
-      <details class="fq" data-cat="ride" open><summary><span>What if I return the scooter late?</span><i class="fq-t" aria-hidden="true"></i></summary><div class="fq-a"><span id="faq-ot">Under 15 minutes late is free. After that, overtime is added — see the table in our <button type="button" class="plink" onclick="openPolicies()">Booking Policies</button>.</span></div></details>
-      <details class="fq" data-cat="ride" open><summary><span>Can I change or cancel my booking?</span><i class="fq-t" aria-hidden="true"></i></summary><div class="fq-a">Yes. Sign in and open <b>My Bookings</b> to move it to another date or time, or to cancel, any time before your ride starts. A cancelled booking's fee is not refunded.</div></details>
-      <details class="fq" data-cat="priv" open><summary><span>Who can get the discounted rate?</span><i class="fq-t" aria-hidden="true"></i></summary><div class="fq-a">Senior Citizens, PWDs and Students. Pick the discount for that rider when booking and upload a photo of a valid ID. Bring the same ID when you pick up your scooter.</div></details>
-      <details class="fq" data-cat="priv" open><summary><span>What happens to my ID photo?</span><i class="fq-t" aria-hidden="true"></i></summary><div class="fq-a">Only our staff and the owner can see it, and only to check your discount. It is permanently deleted as soon as your booking is confirmed or rejected.</div></details>
-      <details class="fq" data-cat="priv" open><summary><span>How is my personal data protected?</span><i class="fq-t" aria-hidden="true"></i></summary><div class="fq-a">We follow the Data Privacy Act of 2012 (RA 10173): we collect only what a booking needs, keep it private, and erase it on a fixed schedule. Read our <button type="button" class="plink" onclick="openPrivacy()">Privacy Notice</button>.</div></details>
+      <details class="fq" data-cat="book"><summary><span>Do I need to book online?</span><i class="fq-t" aria-hidden="true"></i></summary><div class="fq-a">No — walk-ins are welcome while scooters are free. Booking online holds your scooters for the date and time you choose, so you skip the line.</div></details>
+      <details class="fq" data-cat="book"><summary><span>How do I book a scooter?</span><i class="fq-t" aria-hidden="true"></i></summary><div class="fq-a">Sign in, choose a package, date, time and number of scooters, then pay the ₱100-per-scooter reservation fee by GCash and upload your receipt. It takes about two minutes.</div></details>
+      <details class="fq" data-cat="book"><summary><span>Can I book for a group?</span><i class="fq-t" aria-hidden="true"></i></summary><div class="fq-a">Yes. Pick how many scooters you need on the first step. Your account is the contact for the whole booking; rider names are optional unless a rider claims a discount.</div></details>
+      <details class="fq" data-cat="book"><summary><span>How will I know my booking is confirmed?</span><i class="fq-t" aria-hidden="true"></i></summary><div class="fq-a">We check your GCash receipt and email you, usually within 30 minutes during our opening hours (11:00 AM – 8:00 PM). You can also follow the status in <b>My Bookings</b>.</div></details>
+      <details class="fq" data-cat="pay"><summary><span>How much is the reservation fee?</span><i class="fq-t" aria-hidden="true"></i></summary><div class="fq-a">₱100 per scooter, paid by GCash when you book. It is deducted from your total, and you pay the balance at our counter.</div></details>
+      <details class="fq" data-cat="pay"><summary><span>How do I pay the balance?</span><i class="fq-t" aria-hidden="true"></i></summary><div class="fq-a">At our counter when you pick up your scooter, by cash or GCash.</div></details>
+      <details class="fq" data-cat="pay"><summary><span>What GCash details do I need to enter?</span><i class="fq-t" aria-hidden="true"></i></summary><div class="fq-a">The GCash number you paid from, the name on that account and the reference number printed on your receipt. We use them to match your payment and, if needed, to send a refund back.</div></details>
+      <details class="fq" data-cat="pay"><summary><span>Can I get a refund?</span><i class="fq-t" aria-hidden="true"></i></summary><div class="fq-a">If we reject your booking or don't confirm it before your date, your fee is refunded in full to the GCash number you paid from. There is no refund for cancellations, no-shows, or if the GCash receipt wasn't a valid payment. See our <button type="button" class="plink" onclick="openPolicies()">Booking Policies</button>.</div></details>
+      <details class="fq" data-cat="pay"><summary><span>How long does a refund take?</span><i class="fq-t" aria-hidden="true"></i></summary><div class="fq-a">Usually 24–48 hours. My Bookings shows <b>Refund pending</b>, then <b>Refunded</b> with the GCash reference once it has been sent, and we email you too.</div></details>
+      <details class="fq" data-cat="ride"><summary><span>What are your hours?</span><i class="fq-t" aria-hidden="true"></i></summary><div class="fq-a">We're open 11:00 AM to 8:00 PM, and every ride must end by 8:00 PM. Latest start times: Fast Half Ride 7:30 PM, Power Hour Ride 7:00 PM, Triple Play and Endless Ride 5:00 PM.</div></details>
+      <details class="fq" data-cat="ride"><summary><span>What if I return the scooter late?</span><i class="fq-t" aria-hidden="true"></i></summary><div class="fq-a"><span id="faq-ot">Under 15 minutes late is free. After that, overtime is added — see the table in our <button type="button" class="plink" onclick="openPolicies()">Booking Policies</button>.</span></div></details>
+      <details class="fq" data-cat="ride"><summary><span>Can I change or cancel my booking?</span><i class="fq-t" aria-hidden="true"></i></summary><div class="fq-a">Yes. Sign in and open <b>My Bookings</b> to move it to another date or time, or to cancel, any time before your ride starts. A cancelled booking's fee is not refunded.</div></details>
+      <details class="fq" data-cat="priv"><summary><span>Who can get the discounted rate?</span><i class="fq-t" aria-hidden="true"></i></summary><div class="fq-a">Senior Citizens, PWDs and Students. Pick the discount for that rider when booking and upload a photo of a valid ID. Bring the same ID when you pick up your scooter.</div></details>
+      <details class="fq" data-cat="priv"><summary><span>What happens to my ID photo?</span><i class="fq-t" aria-hidden="true"></i></summary><div class="fq-a">Only our staff and the owner can see it, and only to check your discount. It is permanently deleted as soon as your booking is confirmed or rejected.</div></details>
+      <details class="fq" data-cat="priv"><summary><span>How is my personal data protected?</span><i class="fq-t" aria-hidden="true"></i></summary><div class="fq-a">We follow the Data Privacy Act of 2012 (RA 10173): we collect only what a booking needs, keep it private, and erase it on a fixed schedule. Read our <button type="button" class="plink" onclick="openPrivacy()">Privacy Notice</button>.</div></details>
     </div>
     <div class="fq-ask"><p>Still have a question?</p><a class="btn btn-p" id="fq-ask" href="#">Ask a Question</a></div>
   </div></section>
@@ -867,19 +982,20 @@ body:not([data-pg=home]) #bgph{opacity:.12}
   <!-- MY BOOKINGS -->
   <section class="page" id="pg-myres"><div class="inner" style="max-width:720px">
     <h1 class="pt">My Bookings</h1><p class="sub">Check the status of your reservations. To change one, tap <b>Move to another date/time</b> or <b>Cancel booking</b> on it — you can do this any time before your ride starts.</p>
-    <div class="tabs" id="my-tabs" role="tablist" aria-label="Filter bookings"></div>
+    <div class="tabs" id="my-tabs" role="group" aria-label="Filter bookings"></div>
     <div id="my-list" aria-busy="true" aria-live="polite"><div class="mycard skel"><i></i><i></i><i></i></div><div class="mycard skel"><i></i><i></i><i></i></div></div>
   </div></section>
+  </main>
 
   <footer class="pfoot" role="contentinfo"><span>© Let's Ride Scooter Rental · Fairview Terraces</span><span class="pf-links"><button type="button" class="plink" style="color:var(--gr)" onclick="openPolicies()">Booking Policies</button> · <button type="button" class="plink" style="color:var(--gr)" onclick="openPrivacy()">Privacy Notice</button></span></footer>
 
   <nav class="mobnav">
-    <button data-pg="home" class="on" onclick="showPage('home')"><svg class="hi hi-home" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="roof" d="M5 12l-2 0l9 -9l9 9l-2 0"/><path class="house" d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7"/><path class="door" d="M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6"/></svg>Home</button>
-    <button data-pg="howto" onclick="showPage('howto')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2"/><circle cx="4.5" cy="12" r="1.2"/><circle cx="4.5" cy="18" r="1.2"/></svg>How To</button>
-    <button data-pg="packages" onclick="showPage('packages')"><svg class="hi hi-dash" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect class="r1" width="7" height="9" x="3" y="3" rx="1"/><rect class="r2" width="7" height="5" x="14" y="3" rx="1"/><rect class="r3" width="7" height="9" x="14" y="12" rx="1"/><rect class="r4" width="7" height="5" x="3" y="16" rx="1"/></svg>Packages</button>
-    <button data-pg="faq" onclick="showPage('faq')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>FAQs</button>
-    <button data-pg="book" onclick="showPage('book')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="12" y1="13" x2="12" y2="19"/><line x1="9" y1="16" x2="15" y2="16"/></svg>Book</button>
-    <button data-pg="myres" class="hidden" id="mnav-myres" onclick="showPage('myres')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="13" y2="16"/></svg>Bookings</button>
+    <a data-pg="home" href="/" class="on" onclick="return navGo(event,'home')"><svg class="hi hi-home" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="roof" d="M5 12l-2 0l9 -9l9 9l-2 0"/><path class="house" d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7"/><path class="door" d="M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6"/></svg>Home</a>
+    <a data-pg="howto" href="#howto" onclick="return navGo(event,'howto')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2"/><circle cx="4.5" cy="12" r="1.2"/><circle cx="4.5" cy="18" r="1.2"/></svg>Guide</a>
+    <a data-pg="packages" href="#packages" onclick="return navGo(event,'packages')"><svg class="hi hi-dash" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect class="r1" width="7" height="9" x="3" y="3" rx="1"/><rect class="r2" width="7" height="5" x="14" y="3" rx="1"/><rect class="r3" width="7" height="9" x="14" y="12" rx="1"/><rect class="r4" width="7" height="5" x="3" y="16" rx="1"/></svg>Packages</a>
+    <a data-pg="faq" href="#faq" onclick="return navGo(event,'faq')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>FAQs</a>
+    <a data-pg="book" href="#book" onclick="return navGo(event,'book')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="12" y1="13" x2="12" y2="19"/><line x1="9" y1="16" x2="15" y2="16"/></svg>Book</a>
+    <a data-pg="myres" href="#myres" class="hidden" id="mnav-myres" onclick="return navGo(event,'myres')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="13" y2="16"/></svg>Bookings</a>
   </nav>
 </div>
 
@@ -929,7 +1045,7 @@ body:not([data-pg=home]) #bgph{opacity:.12}
               <div class="fg"><label class="fl">Last Name <span class="req">*</span></label><input class="inp" id="nr-last" placeholder="Dela Cruz"><div class="em" id="e-nr-last">Last name is required.</div></div>
             </div>
             <div class="g2">
-              <div class="fg"><label class="fl">Contact No. <span class="req">*</span></label><input class="inp" id="nr-phone" type="tel" inputmode="numeric" maxlength="11" placeholder="09XXXXXXXXX" oninput="this.value=digits(this.value)"><div class="em" id="e-nr-phone">Contact number must be exactly 11 digits.</div><div class="hint">Exactly 11 digits</div></div>
+              <div class="fg"><label class="fl">Contact No. <span class="req">*</span></label><input class="inp" id="nr-phone" type="tel" inputmode="numeric" maxlength="11" placeholder="09XXXXXXXXX" oninput="this.value=digits(this.value)"><div class="em" id="e-nr-phone">Contact number must be 11 digits starting with 09.</div><div class="hint">11 digits, starts with 09</div></div>
               <div class="fg"><label class="fl">Email Address <span class="req">*</span></label><input class="inp" id="nr-email" type="email" placeholder="juan@email.com"><div class="em" id="e-nr-email">Please enter a valid email address.</div></div>
             </div>
             <div class="fg"><label class="fl">Password <span class="req">*</span></label>
@@ -1006,13 +1122,13 @@ body:not([data-pg=home]) #bgph{opacity:.12}
     </div>
   </div>
   <div id="au-register" class="hidden">
-    <div class="mt">Create your account</div><div class="ms">Join Let's Ride and book scooter rides in seconds.</div>
+    <div class="mt">Create your account</div><div class="ms">Join Let's Ride and book a scooter in about two minutes.</div>
     <div class="stack">
       <div class="g2"><div class="fg"><label class="fl">First Name <span class="req">*</span></label><input class="inp" id="rg-fname" placeholder="e.g. Juan" autocomplete="given-name"><div class="em" id="e-rg-fname">Please enter your first name.</div></div><div class="fg"><label class="fl">Last Name <span class="req">*</span></label><input class="inp" id="rg-lname" placeholder="e.g. Dela Cruz" autocomplete="family-name"><div class="em" id="e-rg-lname">Please enter your last name.</div></div></div>
       <div class="fg"><label class="fl">Email Address <span class="req">*</span></label><input class="inp" type="email" id="rg-email" placeholder="e.g. juan@email.com" autocomplete="email"><div class="em" id="e-rg-email">Valid email required.</div></div>
-      <div class="fg"><label class="fl">Phone Number <span class="req">*</span></label><input class="inp" type="tel" inputmode="numeric" maxlength="11" id="rg-phone" placeholder="e.g. 09171234567" oninput="this.value=digits(this.value)" autocomplete="tel"><div class="em" id="e-rg-phone">Phone number must be exactly 11 digits.</div></div>
+      <div class="fg"><label class="fl">Phone Number <span class="req">*</span></label><input class="inp" type="tel" inputmode="numeric" maxlength="11" id="rg-phone" placeholder="e.g. 09171234567" oninput="this.value=digits(this.value)" autocomplete="tel"><div class="em" id="e-rg-phone">Phone number must be 11 digits starting with 09.</div></div>
       <div class="g2"><div class="fg"><label class="fl">Password <span class="req">*</span></label><input class="inp" type="password" id="rg-pass" placeholder="Min. 8 characters" oninput="passStrength()" autocomplete="new-password"><div class="em" id="e-rg-pass">Use at least 8 characters.</div><div id="ps-wrap" class="hidden"><div class="bar"><i id="ps-bar"></i></div><div class="hint" id="ps-lbl"></div></div></div><div class="fg"><label class="fl">Confirm Password <span class="req">*</span></label><input class="inp" type="password" id="rg-conf" placeholder="Repeat password" autocomplete="new-password"><div class="em" id="e-rg-conf">Passwords don't match.</div></div></div>
-      <div class="note n-or">By registering, you agree to Let's Ride's <button type="button" class="plink" onclick="openPolicies()">Booking Policies</button> and our <button type="button" class="plink" onclick="openPrivacy()">Privacy Notice</button>.</div>
+      <label class="consent" id="rg-consent-box"><input type="checkbox" id="rg-consent" onchange="this.parentElement.classList.remove('err')"><span>I have read and agree to Let's Ride's <button type="button" class="plink" onclick="event.preventDefault();openPolicies()">Booking Policies</button> and <button type="button" class="plink" onclick="event.preventDefault();openPrivacy()">Privacy Notice</button>. <span class="req">*</span></span></label>
       <button class="btn btn-p" style="width:100%;padding:13px" onclick="doRegister()" id="rg-btn">Continue — Verify Email</button>
       <div style="text-align:center;font-size:13px;color:var(--gr)">Already have an account? <button style="border:none;background:none;color:var(--pt);font-weight:700" onclick="authTab('login')">Sign in</button></div>
     </div>
@@ -1115,7 +1231,7 @@ body:not([data-pg=home]) #bgph{opacity:.12}
 </div></div>
 <div class="modal" id="policyModal" role="dialog" aria-modal="true" aria-labelledby="pol-title"><div class="mbox w"><button class="mx" aria-label="Close" onclick="closeM('policyModal')">✕</button>
   <div class="mt" id="pol-title">Booking Policies</div>
-  <div class="ms">Please read before you reserve. These rules apply to online bookings and walk-ins.</div>
+  <div class="ms">Please read before you reserve. These rules apply to online bookings; the overtime and discount rules also apply to walk-ins.</div>
   <div class="pnote">
     <h4>Reservation fee</h4><p>₱100 per scooter, paid by GCash when you book. It secures your slot and is deducted from your total; you pay the balance at our counter.</p>
     <h4>Refunds</h4><ul style="margin:6px 0 0 18px;padding:0;line-height:1.6"><li><b>We reject your booking, or don't confirm it before your date:</b> as long as we received a valid GCash payment, your ₱100 per scooter is refunded in full to the GCash number you paid from, usually within <b>24–48 hours</b>. You can follow the refund in My Bookings, and we email you when it has been sent.</li><li><b>You cancel, or don't show up:</b> the reservation fee is not refunded.</li><li><b>No valid payment:</b> if your GCash receipt is invalid, edited, unreadable or was already used for another booking, the booking is rejected and there is nothing to refund.</li></ul>
@@ -1123,12 +1239,12 @@ body:not([data-pg=home]) #bgph{opacity:.12}
     <div class="tw"><table class="pol-t"><thead><tr><th>Minutes late</th><th>Added charge</th></tr></thead><tbody id="pol-ot"></tbody></table></div>
     <p style="margin-top:8px">Overtime is charged at the regular rate for all riders. Endless Ride has no time limit, so it has no overtime.</p>
     <h4>Discounts</h4><p>Senior Citizens, PWDs and Students get the discounted rate with a valid ID uploaded when booking. See the <button type="button" class="plink" onclick="closeM('policyModal');openPrivacy()">Privacy Notice</button> for how ID photos are handled.</p>
-    <h4>Confirmation</h4><p>We check your GCash receipt and email your confirmation, usually within 30 minutes during mall hours (11:00 AM – 8:00 PM).</p>
+    <h4>Confirmation</h4><p>We check your GCash receipt and email your confirmation, usually within 30 minutes during our opening hours (11:00 AM – 8:00 PM).</p>
   </div>
   <button class="btn btn-p" style="margin-top:14px;width:100%" onclick="closeM('policyModal')">Got it</button>
 </div></div>
-<div class="modal" id="privacyModal"><div class="mbox w"><button class="mx" onclick="closeM('privacyModal')">✕</button>
-  <div class="mt">Privacy Notice</div><div class="ms">How Let's Ride protects your personal data, in line with Republic Act No. 10173 (Data Privacy Act of 2012).</div>
+<div class="modal" id="privacyModal" role="dialog" aria-modal="true" aria-labelledby="priv-title"><div class="mbox w"><button class="mx" aria-label="Close" onclick="closeM('privacyModal')">✕</button>
+  <div class="mt" id="priv-title">Privacy Notice</div><div class="ms">How Let's Ride protects your personal data, in line with Republic Act No. 10173 (Data Privacy Act of 2012).</div>
   <div class="pnote">
     <h4>What we collect</h4><p>Your name, email address and mobile number (to create your account and contact you about bookings); your GCash payment receipt (to verify your reservation fee); and, <b>only if you claim a Senior Citizen, PWD or Student discount</b>, a photo of your valid ID.</p>
     <h4>Why we collect it</h4><p>Only to process your reservation, verify your payment, check your eligibility for a discount, and send you booking emails. We do not sell, share or use your data for advertising, and your ID is <b>never</b> used for anything other than checking your discount.</p>
@@ -1150,10 +1266,14 @@ const pad=n=>String(n).padStart(2,'0');
 const pad3=n=>String(n).padStart(3,'0');
 const peso=n=>'₱'+Number(n||0).toLocaleString('en-PH');
 const validEmail=e=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
-const validPhone=p=>/^\d{11}$/.test(p);
+const validPhone=p=>/^09\d{9}$/.test(p);
 const digits=v=>String(v).replace(/\D/g,'').slice(0,11);
 const dstr=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const todayStr=()=>dstr(new Date());
+const MAX_DAYS=60,maxDateStr=()=>dstr(new Date(Date.now()+MAX_DAYS*864e5));
+function dateProblem(d){if(!d)return 'Please select a date.';if(d<todayStr())return 'Please select today or a future date.';if(d>maxDateStr())return 'Bookings open up to '+MAX_DAYS+' days ahead. Please choose an earlier date.';return ''}
+/* times are booked in 15-minute steps (11:00, 11:15, …) */
+function snapTime(el){const v=el.value;if(!/^\d{2}:\d{2}$/.test(v))return;const[h,m]=v.split(':').map(Number);if(m%15===0)return;let t=h*60+Math.round(m/15)*15;const s=pad(Math.floor(t/60))+':'+pad(t%60);el.value=s;toast('Start times are in 15-minute steps, so we set it to '+fmt12(s)+'.','info')}
 /* Philippine time now as "HH:MM" (same clock the server checks) */
 const nowHM=()=>new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Manila',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date());
 /* earliest bookable start today: next quarter hour after now, or null if past 8:00 PM */
@@ -1171,10 +1291,10 @@ function fmtHMS(s){s=Math.max(0,Math.floor(s));return pad(Math.floor(s/3600))+':
 function durLabel(m){if(!m)return'Unlimited';if(m<60)return m+' minutes';if(m%60===0){const h=m/60;return h+(h>1?' hours':' hour')}return Math.floor(m/60)+'h '+m%60+'m'}
 const DISC={senior:'Senior Citizen',pwd:'PWD',student:'Student'};
 function setErr(id,show,msg){const i=$(id),e=$('e-'+id);if(i)i.classList.toggle('err',!!show);if(e){if(msg)e.textContent=msg;e.classList.toggle('show',!!show)}return !show}
-function toast(msg,type){const t=document.createElement('div');t.className='toast '+(type||'');t.textContent=msg;$('toasts').appendChild(t);setTimeout(()=>t.remove(),type==='alert'?8000:3600)}
+function toast(msg,type){const t=document.createElement('div');t.className='toast '+(type||'');t.textContent=msg;$('toasts').appendChild(t);setTimeout(()=>{t.classList.add('out');setTimeout(()=>t.remove(),180)},type==='alert'?8000:3600)}
 const modalStack=[];
 function openM(id){const m=$(id);if(m.classList.contains('open'))return;modalStack.push({id,back:document.activeElement});m.classList.add('open');
-  setTimeout(()=>{if(m.contains(document.activeElement))return;const vis=sel=>[...m.querySelectorAll(sel)].find(x=>x.offsetParent!==null);const f=vis('input:not([type=hidden]):not([disabled]),select,textarea')||vis('button:not(.mx)');if(f)f.focus({preventScroll:true})},30)}
+  setTimeout(()=>{if(m.contains(document.activeElement))return;const vis=sel=>[...m.querySelectorAll(sel)].find(x=>x.offsetParent!==null);const t=m.querySelector('.mt');const f=vis('input:not([type=hidden]):not([disabled]),select,textarea')||(t&&t.offsetParent?(t.tabIndex=-1,t):null)||vis('button:not(.mx)');if(f)f.focus({preventScroll:true})},30)}
 function closeM(id){const m=$(id);if(!m.classList.contains('open'))return;m.classList.remove('open');
   const i=modalStack.map(x=>x.id).lastIndexOf(id);if(i>-1){const{back}=modalStack.splice(i,1)[0];if(back&&back.isConnected&&back.focus)back.focus({preventScroll:true})}}
 document.addEventListener('keydown',e=>{
@@ -1240,11 +1360,20 @@ let CONTACT='';
 function otRates(){const f=(m,d)=>{const p=PACKAGES.find(x=>x.mins===m);return p?p.reg:d};return{r30:f(30,125),r60:f(60,200)}}
 function renderPolicies(){
   const{r30,r60}=otRates();
-  const sh=$('pol-short');if(sh)sh.innerHTML=`<b>Overtime:</b> under 15 min late — free · 15–44 min — +${peso(r30)} · 45–60 min — +${peso(r60)} · each extra hour — +${peso(r60)}. Reservation fees are refunded if we can't confirm your booking, unless no valid GCash payment was received. <button type="button" class="plink" onclick="openPolicies()">Booking Policies</button>`;
+  const sh=$('pol-short');if(sh)sh.innerHTML=`<b><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8v4l2 2"/><path d="M3.05 11a9 9 0 1 1 .5 4M3 4v5h5"/></svg>Overtime</b><ul class="ot-l"><li><span>Under 15 min late</span><b>Free</b></li><li><span>15–44 min</span><b>+${peso(r30)}</b></li><li><span>45–60 min</span><b>+${peso(r60)}</b></li><li><span>Each extra hour</span><b>+${peso(r60)}</b></li></ul>`;
   const t=$('pol-ot');if(t)t.innerHTML=[['Less than 15 min','Free (grace period)'],['15 – 44 min','+'+peso(r30)+' (30-min rate)'],['45 – 60 min','+'+peso(r60)+' (1-hour rate)'],['Over 1 hour','+'+peso(r60)+' for each full hour; leftover minutes follow the rows above'],['Example: 1 hr 20 min late',peso(r60)+' + '+peso(r30)+' = '+peso(r60+r30)]].map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('');
 }
-function faqCat(k){document.querySelectorAll('.fq-tab').forEach(t=>{const on=t.dataset.cat===k;t.classList.toggle('on',on);t.setAttribute('aria-selected',on)});
-  document.querySelectorAll('#fq-grid .fq').forEach(c=>{c.hidden=!(k==='all'||c.dataset.cat===k)})}
+/* FAQ answers open and close smoothly (instantly when motion is reduced) */
+document.addEventListener('click',e=>{
+  const sm=e.target.closest('.fq summary');if(!sm)return;
+  const d=sm.parentElement,a=d.querySelector('.fq-a');if(!a||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  e.preventDefault();
+  if(d.open){const h=a.offsetHeight;a.animate([{height:h+'px',opacity:1},{height:'0px',opacity:0}],{duration:180,easing:'ease-in'}).onfinish=()=>{d.open=false}}
+  else{d.open=true;const h=a.offsetHeight;a.animate([{height:'0px',opacity:0},{height:h+'px',opacity:1}],{duration:220,easing:'cubic-bezier(.2,.7,.2,1)'})}
+});
+function faqCat(k){document.querySelectorAll('.fq-tab').forEach(t=>{const on=t.dataset.cat===k;t.classList.toggle('on',on);t.setAttribute('aria-pressed',on)});
+  document.querySelectorAll('#fq-grid .fq').forEach(c=>{c.hidden=!(k==='all'||c.dataset.cat===k)});
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.querySelectorAll('#fq-grid .fq:not([hidden])').forEach(c=>c.animate([{opacity:0},{opacity:1}],{duration:160}))}
 function syncAsk(){const a=$('fq-ask');if(!a)return;if(CONTACT){a.href='mailto:'+CONTACT+'?subject='+encodeURIComponent("Question about Let's Ride");a.onclick=null}else{a.href='#';a.onclick=e=>{e.preventDefault();showPage('howto');setTimeout(()=>$('visit').scrollIntoView({behavior:'smooth'}),60)}}}
 function openPolicies(){renderPolicies();openM('policyModal')}
 function openPrivacy(){
@@ -1304,14 +1433,14 @@ function renderMyRes(){
   const box=$('my-list');
   if(!myFilter||!MYF.some(f=>f[0]===myFilter))myFilter=MYRES.some(changeable)?'upcoming':'all';
   const tabs=MYF.map(([k,l,fn])=>[k,l,MYRES.filter(fn).length]).filter(([k,,n])=>n||k==='all'||k==='upcoming'||k===myFilter);
-  $('my-tabs').innerHTML=tabs.map(([k,l,n])=>`<button class="tab ${myFilter===k?'on':''}" role="tab" aria-selected="${myFilter===k}" onclick="setMyFilter('${k}')">${l} <span class="tc">${n}</span></button>`).join('');
+  $('my-tabs').innerHTML=tabs.map(([k,l,n])=>`<button class="tab ${myFilter===k?'on':''}" aria-pressed="${myFilter===k}" onclick="setMyFilter('${k}')">${l} <span class="tc">${n}</span></button>`).join('');
   const fn=MYF.find(f=>f[0]===myFilter)[2];
   let list=MYRES.filter(fn);
   if(myFilter==='upcoming')list=list.slice().sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
   if(!list.length){box.innerHTML=`<div class="card empty">${myFilter==='upcoming'?'No upcoming bookings. <button type="button" class="plink" onclick="showPage(\'book\')">Book a ride</button>':'No bookings here.'}</div>`;return}
   box.innerHTML=list.map(r=>{const st=MYST[r.status]||['sp-x',r.status],c=changeable(r);
     return `<div class="mycard"><div class="top"><div><h3>${esc(r.pkgName)}</h3><div class="meta">${fmtDate(r.date)} · ${fmt12(r.time)} · ${r.pax} scooter${r.pax>1?'s':''}</div></div><span class="sp ${st[0]}">${st[1]}</span></div>
-      <div class="meta">Ref <b>${esc(r.ref)}</b> · Total ${peso(r.total)} · ${(r.status==='rejected'||(r.status==='expired'&&r.rejectReason))&&(!r.refund||r.refund.status==='none')?'Fee: no valid payment received':'Fee paid '+peso(r.fee)}${['pending','confirmed','started'].includes(r.status)?' · Balance '+peso(r.balance):''}<br>Riders: ${r.riders.map(x=>esc(x.name)+(x.disc?' ('+esc(DISC_LABEL[x.disc]||x.disc)+')':'')).join(', ')}</div>
+      <div class="meta">Ref <b>${esc(r.ref)}</b> · Total ${peso(r.total)} · ${(r.status==='rejected'||(r.status==='expired'&&r.rejectReason))&&(!r.refund||r.refund.status==='none')?'Fee: no valid payment received':'Fee paid '+peso(r.fee)}${['pending','confirmed','started'].includes(r.status)?' · Balance '+peso(r.balance):''}<br>Riders: ${r.riders.map((x,i)=>esc(x.name||(i===0&&currentUser?currentUser.name:'Rider '+(i+1)))+(x.disc?' ('+esc(DISC_LABEL[x.disc]||x.disc)+')':'')).join(', ')}</div>
       ${c?`<div class="acts"><button class="btn btn-p" onclick="openResched('${r.ref}')">Move to another date/time</button><button class="btn btn-o mx-cancel" onclick="cancelMy('${r.ref}')">Cancel booking</button><button class="btn btn-s" onclick="icsFor('${r.ref}')"><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg> Add to Calendar</button></div>`
         :(r.rejectReason?'':`<div class="why">${whyLocked(r)}</div>`)}${refundBox(r)}</div>`}).join('');
 }
@@ -1386,13 +1515,17 @@ let currentUser=null,adminUser=null,afterLogin=null;
 let bk={pkgKey:'',pax:1,riders:[],ref:null,receipt:'',receiptName:''};
 
 const PAGES=['home','book','packages','howto','faq','myres'];
+/* menu links: normal clicks switch page in place; ctrl/middle-click still opens a new tab */
+function navGo(e,id){if(e&&(e.ctrlKey||e.metaKey||e.shiftKey||e.button===1))return true;if(e)e.preventDefault();showPage(id);return false}
+const PAGE_TITLES={home:"Let's Ride — Scooter Rental at Fairview Terraces",howto:"How It Works · Let's Ride",packages:"Packages · Let's Ride",faq:"FAQs · Let's Ride",book:"Book a Ride · Let's Ride",myres:"My Bookings · Let's Ride"};
 function showPage(id,fromHistory){
   if(!PAGES.includes(id)){id='home';if(location.hash)history.replaceState(null,'',location.pathname+location.search)}
   if(id==='myres'&&!currentUser){afterLogin=()=>showPage('myres');toast('Please sign in to see your bookings.','info');openAuth('login');return}
   if(!fromHistory&&location.hash!=='#'+id)history.pushState({pg:id},'',(id==='home'?location.pathname+location.search:'#'+id));
   document.querySelectorAll('#site .page').forEach(p=>p.classList.toggle('active',p.id==='pg-'+id));
   if(id==='myres')loadMyRes();
-  document.querySelectorAll('[data-pg]').forEach(b=>b.classList.toggle('on',b.dataset.pg===id));
+  document.querySelectorAll('[data-pg]').forEach(b=>{const on=b.dataset.pg===id;b.classList.toggle('on',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+  document.title=PAGE_TITLES[id]||PAGE_TITLES.home;
   document.body.dataset.pg=id;
   if(id==='book')loadPublic().then(()=>{renderBookPackages();refreshPax()}).catch(()=>{});
   window.scrollTo(0,0);heroTop();
@@ -1405,21 +1538,29 @@ function curTheme(){return document.documentElement.getAttribute('data-theme')==
 function thmBtn(){const d=curTheme()==='dark';return `<button type="button" class="thm" onclick="toggleTheme()" aria-pressed="${d}" aria-label="${d?'Switch to light mode':'Switch to dark mode'}" title="${d?'Light mode':'Dark mode'}">${THM_SVG}</button>`}
 function syncThemeBtns(){const d=curTheme()==='dark';document.querySelectorAll('.thm').forEach(b=>{b.setAttribute('aria-pressed',d);b.setAttribute('aria-label',d?'Switch to light mode':'Switch to dark mode');b.title=d?'Light mode':'Dark mode'})}
 function themeLogos(){const dk=curTheme()==='dark',hero=document.body.classList.contains('on-hero');document.querySelectorAll('img.blogo,img.slogo').forEach(i=>{const d=dk||(hero&&i.classList.contains('blogo'));const a=i.getAttribute('src')?'src':'data-src',v=i.getAttribute(a);if(!v)return;const base=v.replace('-white.png','.png'),want=d?base.replace(/\.png$/,'-white.png'):base;if(v!==want)i.setAttribute(a,want)})}
-function toggleTheme(){const t=curTheme()==='dark'?'light':'dark';document.documentElement.setAttribute('data-theme',t);try{localStorage.setItem('sr-theme',t)}catch(e){}syncThemeBtns();themeLogos();if(typeof revenueChart==='function'&&adminUser&&$('dash-chart'))try{revenueChart()}catch(e){}}
+function syncThemeColor(){const m=document.querySelector('meta[name=theme-color]');if(m)m.content=curTheme()==='dark'?'#121417':'#EFA945'}
+function toggleTheme(){const t=curTheme()==='dark'?'light':'dark';document.documentElement.setAttribute('data-theme',t);syncThemeColor();try{localStorage.setItem('sr-theme',t)}catch(e){}syncThemeBtns();themeLogos();if(typeof revenueChart==='function'&&adminUser&&$('dash-chart'))try{revenueChart()}catch(e){}}
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',e=>{let t=null;try{t=localStorage.getItem('sr-theme')}catch(_){}if(!t){document.documentElement.setAttribute('data-theme',e.matches?'dark':'light');syncThemeBtns();themeLogos()}})}catch(e){}
 
 /* home hero */
 function heroTop(){const on=document.body.dataset.pg==='home'&&!$('site').classList.contains('hidden')&&window.scrollY<24;if(document.body.classList.contains('on-hero')!==on){document.body.classList.toggle('on-hero',on);themeLogos()}}
 let heroRaf=0;window.addEventListener('scroll',()=>{if(!heroRaf)heroRaf=requestAnimationFrame(()=>{heroRaf=0;heroTop()})},{passive:true});
-function heroOpen(){const b=$('hx-open');if(!b)return;const t=nowHM(),open=t>='11:00'&&t<'20:00';b.lastChild.textContent=open?'Open now':'Opens 11 AM';b.classList.toggle('shut',!open)}
-heroOpen();setInterval(heroOpen,60000);
+function toggleStrip(){const st=$('hx-strip'),b=$('hx-pause'),p=!st.classList.contains('paused');st.classList.toggle('paused',p);b.setAttribute('aria-pressed',p);b.setAttribute('aria-label',p?'Play the moving list':'Pause the moving list');b.title=p?'Play':'Pause'}
+async function heroOpen(){const b=$('hx-open');if(!b)return;const t=nowHM(),open=t>='11:00'&&t<'19:30';b.lastChild.textContent=t>='11:00'&&t<'20:00'?'Open now':'Opens 11 AM';b.classList.toggle('shut',!(t>='11:00'&&t<'20:00'));
+  const info=$('hx-info');if(!info)return;
+  if(!open){info.textContent='11 AM – 8 PM · Fairview Terraces';return}
+  try{const[h,m]=t.split(':').map(Number),n=Math.ceil((h*60+m+1)/15)*15,slot=pad(Math.floor(n/60))+':'+pad(n%60);
+    const pk=[...PACKAGES].sort((a,b)=>(a.mins||999)-(b.mins||999))[0];
+    const r=await api('/api/availability?date='+todayStr()+'&time='+slot+(pk?'&pkg='+encodeURIComponent(pk.key):''));
+    info.textContent=(r.free>0?r.free+' scooter'+(r.free===1?'':'s')+' free now':'All scooters are out right now')+' · Fairview Terraces'}catch(e){}}
+heroOpen();setInterval(heroOpen,60000);setTimeout(()=>document.body.classList.add('hx-seen'),1500);syncThemeColor();
 heroTop();themeLogos();
 function updateAuth(){
   ['nav-myres','mnav-myres'].forEach(i=>{const b=$(i);if(b)b.classList.toggle('hidden',!currentUser)});
   if(!currentUser&&$('pg-myres').classList.contains('active'))showPage('home');
   const a=$('authArea');
   if(currentUser){const ini=currentUser.name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
-    a.innerHTML=thmBtn()+`<div class="chip-u"><div class="av">${esc(ini)}</div>${esc(currentUser.name.split(' ')[0])}</div><button class="btn btn-s btn-sm" onclick="customerLogout()">Log Out</button>`}
+    a.innerHTML=thmBtn()+`<div class="chip-u" title="${esc(currentUser.name)}"><div class="av">${esc(ini)}</div><span class="cu-n">${esc(currentUser.name.split(' ')[0])}</span></div><button class="btn btn-s btn-sm lo-btn" onclick="customerLogout()" aria-label="Log out" title="Log out"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg><span>Log Out</span></button>`}
   else a.innerHTML=thmBtn()+`<button class="btn btn-s btn-sm" onclick="openAuth('login')">Sign In</button><button class="btn btn-p btn-sm" onclick="openAuth('register')">Register</button>`;
 }
 /* auth */
@@ -1455,10 +1596,11 @@ let otpEmail='',otpTimer=null;
 async function doRegister(){
   const f=$('rg-fname').value.trim(),l=$('rg-lname').value.trim(),em=$('rg-email').value.trim().toLowerCase(),ph=$('rg-phone').value,pw=$('rg-pass').value,cf=$('rg-conf').value;
   const v=[setErr('rg-fname',!f),setErr('rg-lname',!l),setErr('rg-email',!validEmail(em),'Please enter a valid email address.'),setErr('rg-phone',!validPhone(ph)),setErr('rg-pass',pw.length<8),setErr('rg-conf',!cf||pw!==cf,!cf?'Please repeat your password.':'Passwords do not match.')];
-  if(v.includes(false))return;
+  const agree=$('rg-consent').checked;$('rg-consent-box').classList.toggle('err',!agree);if(!agree)v.push(false);
+  if(v.includes(false)){if(!agree&&!v.slice(0,6).includes(false))toast('Please tick the box to agree to the Booking Policies and Privacy Notice.','err');return}
   const btn=$('rg-btn');btn.disabled=true;btn.textContent='Sending code…';
   try{
-    await api('/api/auth/register/start',{method:'POST',body:{first:f,last:l,email:em,phone:ph,password:pw}});
+    await api('/api/auth/register/start',{method:'POST',body:{first:f,last:l,email:em,phone:ph,password:pw,consent:true}});
     otpEmail=em;$('otp-email').textContent=em;$('otp-code').value='';setErr('otp-code',false);
     authTab('otp');startResendTimer(60);setTimeout(()=>$('otp-code').focus(),50);
   }catch(e){if(e.status===409)setErr('rg-email',true,e.message);else toast(e.message,'err')}
@@ -1533,9 +1675,11 @@ const PKG_SKEL='<div class="pkg-opt skel" aria-hidden="true"><i></i><i></i><i></
 function renderBookPackages(){if(!PACKAGES.length){$('bk-pkgs').innerHTML=PKG_SKEL;$('bk-pkgs').setAttribute('aria-busy','true');return}$('bk-pkgs').removeAttribute('aria-busy');
   $('bk-pkgs').setAttribute('role','radiogroup');$('bk-pkgs').setAttribute('aria-label','Ride package');$('bk-pkgs').innerHTML=PACKAGES.map(p=>`<div class="pkg-opt ${p.key===bk.pkgKey?'sel':''}" role="radio" tabindex="0" aria-checked="${p.key===bk.pkgKey}" onclick="selPkg('${p.key}')">${p.popular?'<span class="pop">Most Popular</span>':''}<div class="pn">${esc(p.name)}</div><div class="pd">${durLabel(p.mins)}</div><div class="prow"><div class="pbox"><span>Regular</span><b>${peso(p.reg)}</b></div><div class="pbox"><span>Discounted</span><b>${peso(p.disc)}</b></div></div></div>`).join('');
 }
-function renderPublicPackages(){renderPolicies();syncAsk();if(!PACKAGES.length){$('pub-pkgs').innerHTML=PKG_SKEL;$('pub-pkgs').setAttribute('aria-busy','true');return}$('pub-pkgs').removeAttribute('aria-busy');{const lf=$('lp-from'),mn=Math.min(...PACKAGES.map(p=>p.reg));if(lf&&isFinite(mn))lf.textContent=peso(mn)}
+function renderHomePackages(){const h=$('home-pkgs');if(!h)return;if(!PACKAGES.length){h.innerHTML='';return}
+  h.innerHTML=PACKAGES.map(p=>`<a class="hm-pk${p.popular?' hot':''}" href="#book" onclick="event.preventDefault();selPkg('${p.key}');showPage('book')">${p.popular?'<span class="pop">Most Popular</span>':''}<b>${esc(p.name)}</b><small>${durLabel(p.mins)}</small><span class="hm-pr">${peso(p.reg)}<em>${peso(p.disc)} discounted</em></span></a>`).join('')}
+function renderPublicPackages(){renderPolicies();syncAsk();renderHomePackages();if(!PACKAGES.length){$('pub-pkgs').innerHTML=PKG_SKEL;$('pub-pkgs').setAttribute('aria-busy','true');return}$('pub-pkgs').removeAttribute('aria-busy');{const lf=$('lp-from'),mn=Math.min(...PACKAGES.map(p=>p.reg));if(lf&&isFinite(mn))lf.textContent=peso(mn)}
   $('pub-pkgs').innerHTML=PACKAGES.map(p=>`<div class="pkg-opt pkg-card ${p.popular?'sel':''}">${p.popular?'<span class="pop">Most Popular</span>':''}<div class="pn">${esc(p.name)}</div><div class="pd">${durLabel(p.mins)}</div><div class="prow"><div class="pbox"><span>Regular</span><b>${peso(p.reg)}</b></div><div class="pbox"><span>Discounted</span><b>${peso(p.disc)}</b></div></div><button class="btn btn-p" style="width:100%;margin-top:12px" aria-label="Book ${esc(p.name)}" onclick="selPkg('${p.key}');showPage('book')">Book Now</button></div>`).join('');
-  const vc=$('visit-contact');if(vc&&CONTACT)vc.innerHTML='<a class="plink" href="mailto:'+esc(CONTACT)+'">'+esc(CONTACT).replace('@','@<wbr>')+'</a><br>or visit our counter at Fairview Terraces';
+  if(CONTACT)document.querySelectorAll('.vcontact').forEach(vc=>vc.innerHTML='<a class="plink" href="mailto:'+esc(CONTACT)+'">'+esc(CONTACT).replace('@','@<wbr>')+'</a><br>or visit our counter at Fairview Terraces');
   const fo=$('faq-ot');if(fo){const{r30,r60}=otRates();fo.innerHTML='Under 15 minutes late is free. 15–44 minutes late adds '+peso(r30)+', 45–60 minutes adds '+peso(r60)+', and each extra hour adds '+peso(r60)+'. See our <button type="button" class="plink" onclick="openPolicies()">Booking Policies</button>.'}
 }
 function selPkg(k){bk.pkgKey=k;renderBookPackages();syncTimeLimits();checkAvail();refreshPax();renderEstimate()}
@@ -1544,7 +1688,7 @@ function refreshPax(){
   const n=availCount(),max=Math.max(1,n);if(bk.pax>max)bk.pax=max;
   $('pax').value=bk.pax;$('pax').max=max;
   const d=$('bk-date').value,t=$('bk-time').value,when=t?' at '+fmt12(t)+(d===todayStr()?' today':d?' on '+fmtDate(d):''):'';
-  const tp=d&&t&&pkgBy(bk.pkgKey)?timeProblem(d,t):'';
+  const tp=d?dateProblem(d)||(t&&pkgBy(bk.pkgKey)?timeProblem(d,t):''):'';
   if(tp){$('pax-hint').innerHTML='<span style="color:var(--rd);font-weight:600">'+esc(tp)+'</span>'}
   else $('pax-hint').textContent=n?n+' scooter'+(n===1?'':'s')+' free'+when:'All scooters are booked'+when+'. Try another time.';
   renderEstimate();
@@ -1573,9 +1717,9 @@ function goStep(n){
   window.scrollTo(0,0);
 }
 async function step1Next(){
-  const d=$('bk-date').value,t=$('bk-time').value;
+  snapTime($('bk-time'));const d=$('bk-date').value,t=$('bk-time').value;
   const tp=timeProblem(d,t);$('e-bk-time').textContent=tp||'Please select a time between 11:00 AM and 8:00 PM.';
-  const a=setErr('bk-date',!d||d<todayStr()),b=setErr('bk-time',!!tp);
+  const dp=dateProblem(d);const a=setErr('bk-date',!!dp,dp),b=setErr('bk-time',!!tp);
   if(!(a&&b))return;
   if(availFor!==d+'|'+t+'|'+bk.pkgKey)await checkAvail();
   if(availN<1){toast('All scooters are booked at that time. Please pick another time or date.','err');return}
@@ -1622,8 +1766,22 @@ async function _step2Next(){
     if(v.includes(false))ok=false;
   });
   if(!ok){toast('Please complete all required fields.','err');const f=document.querySelector('.inp.err,.em.show,.consent.err');if(f)f.scrollIntoView({block:'center',behavior:'smooth'});return}
-  if(!bk.ref){try{bk.ref=(await api('/api/reservations/ref',{method:'POST'})).ref}catch(e){toast(e.message,'err');return}}
+  const nb=$('rd-next');if(nb){nb.disabled=true}
+  try{const r=await api('/api/reservations/ref',{method:'POST',body:{ref:bk.ref||'',pkgKey:bk.pkgKey,date:$('bk-date').value,time:$('bk-time').value,pax:bk.pax}});
+    bk.ref=r.ref;startHold(r.holdSeconds||0)}
+  catch(e){toast(e.message,'err');if(e.status===409){availFor='';checkAvail();goStep(1)}return}
+  finally{if(nb)nb.disabled=false}
   buildSummary();goStep(3);
+}
+/* scooters are held for a few minutes while the customer pays by GCash */
+let holdEnd=0,holdTimer=0;
+function startHold(sec){holdEnd=sec?Date.now()+sec*1000:0;clearInterval(holdTimer);tickHold();if(sec)holdTimer=setInterval(tickHold,1000)}
+function tickHold(){
+  const left=Math.max(0,Math.round((holdEnd-Date.now())/1000)),n=bk.pax,sc=n>1?'scooters are':'scooter is';
+  const msg=!holdEnd?'':left>0?`<b>Your ${sc} held for ${Math.floor(left/60)}:${pad(left%60)}</b> while you pay. Finish uploading your receipt before then to keep ${n>1?'them':'it'}.`
+    :`<b>The hold has ended.</b> You can still submit; we'll check that your ${n>1?'scooters are':'scooter is'} still free.`;
+  document.querySelectorAll('.hold-note').forEach(e=>{e.innerHTML=msg;e.classList.toggle('hidden',!msg);e.classList.toggle('over',!!holdEnd&&left<=0)});
+  if(holdEnd&&left<=0)clearInterval(holdTimer);
 }
 function riderLabel(r,i){return r.name.trim()||(i===0&&currentUser?currentUser.name:'Rider '+(i+1))}
 function buildSummary(){
@@ -1657,20 +1815,20 @@ async function _submitRes(){
 }
 function resetBooking(){
   bk={pkgKey:defaultPkgKey(),pax:1,riders:[],ref:null,receipt:'',receiptName:''};
-  refreshPax();$('rc-file').value='';['gc-num','gc-name','gc-ref'].forEach(i=>{$(i).value='';setErr(i,false)});renderReceiptPrev();renderBookPackages();initBookInputs();goStep(1);
+  refreshPax();$('rc-file').value='';['gc-num','gc-name','gc-ref'].forEach(i=>{$(i).value='';setErr(i,false)});renderReceiptPrev();renderBookPackages();initBookInputs();startHold(0);goStep(1);
 }
 function initBookInputs(){
   const d=$('bk-date'),t=$('bk-time'),slot=nextSlotToday();syncTimeLimits();
   const tmr=new Date();tmr.setDate(tmr.getDate()+1);
-  d.min=slot?todayStr():dstr(tmr);d.value=d.min;t.min='11:00';t.max='20:00';t.value=slot||'11:00';
-  if(!d.dataset.wired){d.dataset.wired=1;d.addEventListener('change',()=>{setErr('bk-date',false);checkAvail()});t.addEventListener('change',()=>{setErr('bk-time',false);checkAvail()})}
+  d.min=slot?todayStr():dstr(tmr);d.max=maxDateStr();d.value=d.min;t.min='11:00';t.max='20:00';t.value=slot||'11:00';
+  if(!d.dataset.wired){d.dataset.wired=1;d.addEventListener('change',()=>{const p=dateProblem(d.value);setErr('bk-date',!!p,p);checkAvail()});t.addEventListener('change',()=>{snapTime(t);setErr('bk-time',false);checkAvail()})}
   checkAvail();
 }
 /* scooters free for the chosen date, time and package */
 let availSeq=0,availFor='';
 async function checkAvail(){
   const d=$('bk-date').value,t=$('bk-time').value;if(!d||!t||!pkgBy(bk.pkgKey))return;
-  syncTimeLimits();if(timeProblem(d,t)){availFor='';refreshPax();return}
+  syncTimeLimits();if(dateProblem(d)||timeProblem(d,t)){availFor='';refreshPax();return}
   const key=d+'|'+t+'|'+bk.pkgKey,my=++availSeq;
   try{const r=await api('/api/availability?date='+encodeURIComponent(d)+'&time='+encodeURIComponent(t)+'&pkg='+encodeURIComponent(bk.pkgKey));
     if(my!==availSeq)return;availN=r.free;availFor=key;refreshPax();}catch(e){}
@@ -1689,7 +1847,7 @@ function syncTimeLimits(){const pk=curPkg(),last=latestStart(pk.mins),t=$('bk-ti
 renderBookPackages();renderPublicPackages();initBookInputs();updateAuth();refreshPax();goStep(1);
 if(location.hash&&location.hash!=='#home'&&location.hash.slice(1)!=='myres')showPage(location.hash.slice(1),true);
 (async function init(){
-  try{await loadPublic();renderBookPackages();renderPublicPackages();refreshPax()}catch(e){toast(e.message,'err')}
+  try{await loadPublic();renderBookPackages();renderPublicPackages();refreshPax();heroOpen()}catch(e){toast(e.message,'err')}
   try{const d=await api('/api/auth/me');if(d.user)await onSignedIn(d.user,true)}catch(e){}
   if(location.hash==='#myres'&&currentUser)showPage('myres',true);
   const t=new URLSearchParams(location.search).get('reset');

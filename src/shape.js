@@ -38,14 +38,14 @@ function reservation(r, riders) {
 async function loadForMail(reservationId) {
   const rows = await q(
     `SELECT r.*, u.first_name, u.last_name, u.email AS uemail,
-            DATE_FORMAT(r.res_date,'%a, %b %e, %Y') AS dlabel, TIME_FORMAT(r.res_time,'%H:%i') AS t, DATE_FORMAT(r.refunded_at,'%b %e, %Y %l:%i %p') AS refunded_label
+            DATE_FORMAT(r.res_date,'%a, %b %e, %Y') AS dlabel, DATE_FORMAT(r.res_date,'%Y%m%d') AS dstr, (SELECT minutes FROM packages WHERE id=r.package_id) AS pminutes, TIME_FORMAT(r.res_time,'%H:%i') AS t, DATE_FORMAT(r.refunded_at,'%b %e, %Y %l:%i %p') AS refunded_label
      FROM reservations r JOIN users u ON u.id=r.user_id WHERE r.id=?`, [reservationId]);
   const r = rows[0];
   if (!r) return null;
   const riders = await q('SELECT * FROM reservation_riders WHERE reservation_id=? ORDER BY id', [reservationId]);
   return {
     ref: r.ref, holderName: r.first_name + ' ' + r.last_name, holderEmail: r.uemail, pkgName: r.package_name,
-    dateLabel: r.dlabel, timeLabel: fmt12(r.t), total: r.total, fee: r.fee, balance: r.balance,
+    dateLabel: r.dlabel, timeLabel: fmt12(r.t), date: r.res_date instanceof Date ? r.res_date : null, dateStr: r.dstr, time: r.t, minutes: r.pminutes, total: r.total, fee: r.fee, balance: r.balance,
     riders: riders.map((x) => ({ name: x.name, disc: x.discount_type || '' })),
     rejectReason: r.reject_reason || '', refund: refundOf(r),
   };
