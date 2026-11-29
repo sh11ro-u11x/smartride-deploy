@@ -428,6 +428,105 @@ summary,label.consent,.chip,.pkg-opt[role=radio],.upz{cursor:pointer}
 @keyframes hiWiggle{25%{transform:rotate(-5deg) scale(1.05)}75%{transform:rotate(5deg)}}
 @keyframes hiDraw{from{stroke-dasharray:10;stroke-dashoffset:10}to{stroke-dasharray:10;stroke-dashoffset:0}}
 .mobnav .hi{width:22px;height:22px}
+/* ── staff/owner UI: reference "Maglo" dashboard, in Let's Ride orange ── */
+#admin{--a-bg:#fafafa;--a-soft:#f6f6f7;--a-line:#f0f0f2;--a-dark:#1f2329;--a-muted:#8a8f98}
+#admin .adm-main{background:#fff}
+#admin .sidebar{background:var(--a-bg);border-right:none;padding:22px 14px;gap:4px}
+#admin .sb-logo{border-bottom:none;padding:0 8px 22px;margin-bottom:4px}
+#admin .nav-i{padding:12px 14px;border-radius:10px;font-size:14px;color:#6b7280;transition:background-color .2s,color .2s}
+#admin .nav-i svg{width:18px;height:18px}
+#admin .nav-i:hover{background:#f0f0f2;color:var(--dk)}
+#admin .nav-i.on{background:var(--p);color:var(--dk);font-weight:700}
+#admin .sb-bot{border-top:none;display:flex;flex-direction:column;gap:4px}
+#admin .adm-scroll{padding:8px 32px 40px}
+.adm-top{display:flex;align-items:center;justify-content:flex-end;gap:14px;padding:18px 32px 6px}
+.adm-top .greet{margin-right:auto;font-size:13px;color:var(--a-muted)}
+.adm-top .greet b{color:var(--dk);font-weight:600}
+.bell{border:none;padding:0;cursor:pointer;position:relative;width:42px;height:42px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#6b7280;background:transparent;transition:background-color .2s}
+.bell:hover{background:var(--a-soft)}
+.bell .n{position:absolute;top:6px;right:5px;min-width:17px;height:17px;padding:0 4px;border-radius:99px;background:var(--rd);color:#fff;font:700 10px/17px var(--font2);text-align:center}
+.upill{display:flex;align-items:center;gap:10px;background:var(--a-soft);border-radius:99px;padding:5px 16px 5px 5px}
+.upill .av{width:34px;height:34px;font-size:12px}
+.upill b{display:block;font:600 13.5px var(--font)}
+.upill small{display:block;font-size:11px;color:var(--a-muted)}
+.mb-r{margin-left:auto;display:flex;align-items:center;gap:6px}
+.mb-r .bell{width:38px;height:38px}
+@media(max-width:899px){.adm-top{display:none}#admin .adm-scroll{padding:16px 14px 40px}}
+#admin .aph h1{font:700 26px var(--font);letter-spacing:-.01em}
+#admin .aph p{font-size:13px;color:var(--a-muted)}
+/* stat cards: first dark, the rest soft grey with a round icon chip */
+#admin .stats{gap:14px;margin-bottom:22px}
+#admin .stat{display:flex;align-items:center;gap:14px;background:var(--a-soft);border:none;border-radius:12px;padding:18px}
+#admin .stat .ic{width:44px;height:44px;border-radius:50%;background:#e9e9ec;display:flex;align-items:center;justify-content:center;flex-shrink:0;color:var(--dk)}
+#admin .stat .ic svg{width:20px;height:20px}
+#admin .stat .l{font-size:12.5px;font-weight:500;color:var(--a-muted);text-transform:none;letter-spacing:0}
+#admin .stat .v{font:700 24px var(--font);margin-top:2px}
+#admin .stat .s{font-size:11.5px;color:var(--a-muted)}
+#admin .stat.dark{background:var(--a-dark);color:#fff}
+#admin .stat.dark .ic{background:#33383f;color:var(--p)}
+#admin .stat.dark .l,#admin .stat.dark .s{color:#a8adb5}
+#admin .stat-btn{border:none;background:var(--rdl)}
+#admin .stat-btn .ic{background:#fde2e2;color:var(--rd)}
+#admin .stat-btn:hover{background:#fde8e8}
+/* cards and tables: hairline borders, no heavy shadow */
+#admin .card{border:1px solid var(--a-line);box-shadow:none;border-radius:12px}
+#admin .ch{border-bottom:none;padding:18px 20px 10px}
+#admin .ch b{font:700 16px var(--font)}
+#admin .dt th{background:transparent;color:var(--a-muted);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;padding:10px 16px;border-bottom:1px solid var(--a-line)}
+#admin .dt td{padding:14px 16px;border-bottom:1px solid var(--a-line)}
+#admin .dt tr:last-child td{border-bottom:none}
+#admin .dt tr:hover td{background:#fcfcfd}
+#admin .tab{border-radius:10px;padding:8px 14px;font-size:13px}
+#admin .btn{border-radius:10px}
+.vlink{background:none;border:none;padding:4px 0;font:600 13px var(--font2);color:var(--pt);cursor:pointer}
+.vlink:hover{text-decoration:underline}
+/* dashboard layout */
+.dash-grid{display:grid;gap:24px}
+@media(min-width:1200px){.dash-grid{grid-template-columns:minmax(0,1fr) 330px}}
+.dash-main>.card{margin-bottom:18px}
+.ds-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.ds-h b{font:700 16px var(--font)}
+.lg{display:flex;gap:16px;align-items:center;font-size:12px;color:#374151}
+.lg span{display:flex;align-items:center;gap:6px}.lg i{width:8px;height:8px;border-radius:50%;display:inline-block}.lg i.o{background:var(--p)}
+.lg .muted{background:var(--a-soft);padding:5px 10px;border-radius:8px;color:var(--a-muted)}
+.chartbox{padding:4px 12px 14px}
+.chartbox svg{width:100%;height:auto;display:block;overflow:visible}
+.chartbox .gl{stroke:var(--a-line)}
+.chartbox .ax{fill:var(--a-muted);font:11px var(--font2)}
+.chartbox .ax.on{fill:var(--dk);font-weight:700}
+.chartbox .tip rect{fill:var(--a-soft)}
+.chartbox .tip text{font:600 11px var(--font2);fill:var(--dk)}
+/* fleet card (the reference's dark wallet card) */
+.fleet{position:relative;border-radius:16px;padding:20px;background:linear-gradient(135deg,#2b3037 0%,#15181c 100%);color:#fff;overflow:hidden}
+.fleet::after{content:"";position:absolute;right:-40px;top:-40px;width:150px;height:150px;border-radius:50%;background:rgba(239,169,69,.18)}
+.fleet .top{display:flex;justify-content:space-between;align-items:center;font:700 15px var(--font)}
+.fleet .top small{font:500 12px var(--font2);color:#a8adb5}
+.fleet .big{font:700 30px var(--font);margin:18px 0 2px}
+.fleet .big span{font-size:15px;color:#a8adb5;font-weight:500}
+.fleet .bar{display:flex;height:8px;border-radius:99px;overflow:hidden;background:#3a3f46;margin:14px 0 12px}
+.fleet .bar i{display:block;height:100%}
+.fleet .bar .a{background:#4ade80}.fleet .bar .r{background:var(--p)}.fleet .bar .m{background:#9ca3af}
+.fleet .leg{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:#d1d5db}
+.fleet .leg span{display:flex;align-items:center;gap:6px}.fleet .leg i{width:8px;height:8px;border-radius:50%}
+.fleet .iot{display:inline-flex;align-items:center;gap:6px;margin-top:14px;font-size:11.5px;color:#d1d5db;background:rgba(255,255,255,.08);padding:5px 10px;border-radius:99px}
+/* upcoming reservations list (the reference's scheduled transfers) */
+.ulist{display:flex;flex-direction:column}
+.ui{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--a-line);cursor:pointer}
+.ui:last-child{border-bottom:none}
+.ui .av{width:38px;height:38px;font-size:12px;background:var(--pl);color:var(--pt)}
+.ui .t{flex:1;min-width:0}.ui .t b{display:block;font:600 13.5px var(--font);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ui .t small{display:block;font-size:11.5px;color:var(--a-muted)}
+.ui .amt{text-align:right;font:700 13.5px var(--font)}.ui .amt small{display:block;font:600 10.5px var(--font2)}
+.ui:hover .t b{color:var(--pt)}
+/* dashboard fit: grid children may shrink; stats 2-up until very wide screens */
+.dash-grid>*{min-width:0}
+#admin .dash-main .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(min-width:1600px){#admin .dash-main .stats{grid-template-columns:repeat(4,minmax(0,1fr))}}
+#admin .stat .l{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#admin .stat>div:last-child{min-width:0}
+@media(max-width:600px){#admin .stat{padding:14px;gap:10px}#admin .stat .ic{width:36px;height:36px}#admin .stat .ic svg{width:17px;height:17px}#admin .stat .v{font-size:20px}#admin .stat .l{font-size:11.5px}#admin .aph h1{font-size:22px}}
+.fleet>*{position:relative;z-index:1}
+.fleet::after{z-index:0;right:-60px;top:auto;bottom:-70px;width:180px;height:180px}
 </style>
 </head>
 <body>
@@ -585,15 +684,25 @@ summary,label.consent,.chip,.pkg-opt[role=radio],.upz{cursor:pointer}
   <div class="sb-ov" id="sbOv" onclick="toggleSb(false)"></div>
   <aside class="sidebar" id="sidebar"></aside>
   <div class="adm-main">
-    <div class="adm-mbar"><button onclick="toggleSb(true)">☰</button><img class="slogo" style="height:32px" data-src="/img/scooter-logo.png" alt=""><b style="font:800 15px var(--font)">SmartRide</b></div>
+    <div class="adm-mbar"><button onclick="toggleSb(true)">☰</button><img class="slogo" style="height:32px" data-src="/img/scooter-logo.png" alt=""><b style="font:800 15px var(--font)">SmartRide</b><div class="mb-r" id="mb-r"></div></div>
+    <header class="adm-top" id="adm-top"></header>
     <main class="adm-scroll" id="admScroll">
 
       <!-- DASHBOARD -->
       <section class="apage" id="ap-dashboard">
         <div class="aph"><h1>Dashboard</h1><p>Live overview of today's operations.</p></div>
+        <div class="dash-grid"><div class="dash-main">
         <div class="stats" id="dash-stats"></div>
+        <div class="card dash-chart"><div class="ch"><b>Revenue</b><div class="lg"><span><i class="o"></i>Revenue</span><span class="muted">Last 7 days</span></div></div><div id="dash-chart" class="chartbox"></div></div>
         <div class="card"><div class="ch"><b>Active Rental Transactions</b><button class="btn btn-p btn-sm" onclick="showAP('rentals');rentalTab('addrental')">New Rental</button></div>
         <div class="tw"><table class="dt"><thead><tr><th>#</th><th>Customer</th><th>Scooter</th><th>Package</th><th>Time In</th><th>Time Out</th><th>LCD Timer</th><th>Amount</th><th>Status</th></tr></thead><tbody id="dash-rows"></tbody></table></div></div>
+        </div>
+        <aside class="dash-side">
+          <div class="ds-h"><b>Fleet</b><button type="button" class="vlink" onclick="showAP('scooters')">Scooters ›</button></div>
+          <div id="dash-fleet"></div>
+          <div class="ds-h" style="margin-top:22px"><b>Upcoming Reservations</b><button type="button" class="vlink" onclick="showAP('reservations')">View All ›</button></div>
+          <div id="dash-up"></div>
+        </aside></div>
       </section>
 
       <!-- RESERVATIONS -->

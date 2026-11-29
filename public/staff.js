@@ -12,13 +12,13 @@ const ICONS={
 const NAV=[['dashboard','Dashboard'],['reservations','Reservations'],['rentals','Rentals'],['scooters','Scooters'],['payments','Payments'],['analytics','Analytics','owner'],['packages','Packages','owner']];
 let curAP='dashboard';
 const RENDER={dashboard:()=>renderDashboard(),reservations:()=>renderReservations(),rentals:()=>renderRentalsPage(),scooters:()=>renderScooters(),payments:()=>renderPayments(),analytics:()=>renderAnalytics(),packages:()=>renderPkgAdmin()};
-function enterAdmin(u,quiet){adminUser=u;$('site').classList.add('hidden');$('admin').classList.remove('hidden');buildSidebar();showAP('dashboard');if(!quiet)toast('Signed in as '+(u.role==='owner'?'Owner':'Staff')+' ✓')}
+function enterAdmin(u,quiet){adminUser=u;$('site').classList.add('hidden');$('admin').classList.remove('hidden');buildSidebar();renderTopbar();showAP('dashboard');if(!quiet)toast('Signed in as '+(u.role==='owner'?'Owner':'Staff')+' ✓')}
 async function adminLogout(){try{await api('/api/auth/logout',{method:'POST'})}catch(e){}adminLoaded=false;adminUser=null;$('admin').classList.add('hidden');$('site').classList.remove('hidden');toggleSb(false);window.scrollTo(0,0)}
 function buildSidebar(){
   const owner=adminUser.role==='owner';
   $('sidebar').innerHTML=`<div class="sb-logo"><img class="slogo" src="/img/scooter-logo.png" alt=""><div><div class="bname">SmartRide</div><div class="btag" style="display:block">Management</div></div></div>`
   +NAV.filter(n=>!n[2]||owner).map(n=>`<div class="nav-i" data-ap="${n[0]}" onclick="showAP('${n[0]}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[n[0]]}</svg>${n[1]}</div>`).join('')
-  +`<div class="sb-bot"><div class="urow"><div class="av">${owner?'OW':'ST'}</div><div><b>${esc(adminUser.name)}</b><small>${owner?'Owner / Admin':'Staff'}</small></div></div><button class="btn btn-s btn-sm" style="width:100%;margin-top:6px" onclick="adminLogout()">Log Out</button></div>`;
+  +`<div class="sb-bot"><div class="nav-i" role="button" tabindex="0" onclick="adminLogout()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>Log Out</div></div>`;
 }
 function toggleSb(open){$('sidebar').classList.toggle('open',open);$('sbOv').classList.toggle('open',open)}
 function showAP(id){
@@ -28,7 +28,50 @@ function showAP(id){
   document.querySelectorAll('.nav-i').forEach(n=>n.classList.toggle('on',n.dataset.ap===id));
   toggleSb(false);RENDER[id]();updateTimers();$('admScroll').scrollTop=0;
 }
-function refreshAP(){if(adminUser&&RENDER[curAP]){RENDER[curAP]();updateTimers()}}
+function refreshAP(){if(adminUser&&RENDER[curAP]){RENDER[curAP]();updateTimers()}renderTopbar()}
+/* ── top bar, stats with icons, revenue chart, fleet card, upcoming list (Maglo-style) ── */
+const AI_={"bell": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9\"/><path d=\"M13.73 21a2 2 0 0 1-3.46 0\"/></svg>"};
+const ini=n=>String(n||'').split(' ').filter(Boolean).map(w=>w[0]).join('').slice(0,2).toUpperCase()||'?';
+function alertsCount(){const pend=RESERVATIONS.filter(r=>r.status==='pending').length;const refs=adminUser&&adminUser.role==='owner'?RESERVATIONS.filter(r=>r.refund&&r.refund.status==='pending').length:0;return{pend,refs,n:pend+refs}}
+function renderTopbar(){
+  if(!adminUser)return;const {pend,refs,n}=alertsCount(),owner=adminUser.role==='owner';
+  const h=new Date().getHours(),greet=h<12?'Good morning':h<18?'Good afternoon':'Good evening';
+  const title=[pend?pend+' reservation'+(pend>1?'s':'')+' to verify':'',refs?refs+' refund'+(refs>1?'s':'')+' to send':''].filter(Boolean).join(' · ')||'No new alerts';
+  const bell=`<button type="button" class="bell" title="${title}" aria-label="Notifications: ${title}" onclick="showAP('reservations');setResTab('${pend?'pending':(refs?'refunds':'pending')}')">${AI_.bell}${n?`<span class="n">${n>99?'99+':n}</span>`:''}</button>`;
+  $('adm-top').innerHTML=`<div class="greet">${greet}, <b>${esc(adminUser.name.split(' ')[0])}</b></div>${bell}<div class="upill"><div class="av">${esc(ini(adminUser.name))}</div><div><b>${esc(adminUser.name)}</b><small>${owner?'Owner':'Staff'}</small></div></div>`;
+  const mb=$('mb-r');if(mb)mb.innerHTML=bell+`<div class="av" title="${esc(adminUser.name)}">${esc(ini(adminUser.name))}</div>`;
+}
+function revenueChart(){
+  const days=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);days.push(dstr(d))}
+  const vals=days.map(d=>PAYMENTS.filter(p=>p.date===d).reduce((a,p)=>a+p.amount,0));
+  const W=640,H=210,L=44,R=12,T=24,B=30,max=Math.max(100,...vals),step=Math.pow(10,Math.floor(Math.log10(max))),top=Math.ceil(max/step)*step;
+  const x=i=>L+i*(W-L-R)/6,y=v=>T+(H-T-B)*(1-v/top);
+  const pts=vals.map((v,i)=>[x(i),y(v)]);
+  let d=`M${pts[0][0]},${pts[0][1]}`;for(let i=0;i<pts.length-1;i++){const p0=pts[i-1]||pts[i],p1=pts[i],p2=pts[i+1],p3=pts[i+2]||p2;const c1=[p1[0]+(p2[0]-p0[0])/6,p1[1]+(p2[1]-p0[1])/6],c2=[p2[0]-(p3[0]-p1[0])/6,p2[1]-(p3[1]-p1[1])/6];d+=` C${c1[0].toFixed(1)},${Math.min(y(0),c1[1]).toFixed(1)} ${c2[0].toFixed(1)},${Math.min(y(0),c2[1]).toFixed(1)} ${p2[0]},${p2[1]}`}
+  const grid=[0,.25,.5,.75,1].map(f=>{const v=top*f,yy=y(v);return `<line class="gl" x1="${L}" x2="${W-R}" y1="${yy}" y2="${yy}"/><text class="ax" x="${L-8}" y="${yy+4}" text-anchor="end">${v>=1000?(v/1000)+'k':v}</text>`}).join('');
+  const lab=days.map((dd,i)=>`<text class="ax ${i===6?'on':''}" x="${x(i)}" y="${H-8}" text-anchor="middle">${i===6?'Today':fmtDate(dd)}</text>`).join('');
+  const tx=x(6),ty=y(vals[6]),tip=peso(vals[6]),tw=tip.length*7+16;
+  $('dash-chart').innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Revenue for the last 7 days: ${days.map((dd,i)=>fmtDate(dd)+' '+peso(vals[i])).join(', ')}">
+    ${grid}<rect x="${tx-18}" y="${T}" width="36" height="${H-T-B}" rx="8" fill="var(--a-soft)"/>
+    <path d="${d} L${x(6)},${y(0)} L${x(0)},${y(0)} Z" fill="rgba(239,169,69,.12)"/><path d="${d}" fill="none" stroke="var(--p)" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="${tx}" cy="${ty}" r="5" fill="#fff" stroke="var(--pt)" stroke-width="3"/>
+    <g class="tip"><rect x="${tx-tw/2}" y="${Math.max(0,ty-34)}" width="${tw}" height="22" rx="6"/><text x="${tx}" y="${Math.max(0,ty-34)+15}" text-anchor="middle">${tip}</text></g>${lab}</svg>`;
+}
+function renderFleet(){
+  const n=SC.length||1,a=SC.filter(s=>s.status==='available').length,r=SC.filter(s=>s.status==='rented').length,m=SC.filter(s=>s.status==='maintenance').length;
+  $('dash-fleet').innerHTML=`<div class="fleet"><div class="top">Let's Ride <small>${SC.length} scooters</small></div>
+    <div class="big">${a} <span>available now</span></div>
+    <div class="bar" role="img" aria-label="${a} available, ${r} rented, ${m} in maintenance"><i class="a" style="width:${a/n*100}%"></i><i class="r" style="width:${r/n*100}%"></i><i class="m" style="width:${m/n*100}%"></i></div>
+    <div class="leg"><span><i style="background:#4ade80"></i>${a} available</span><span><i style="background:var(--p)"></i>${r} rented</span><span><i style="background:#9ca3af"></i>${m} maintenance</span></div>
+    <div class="iot"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 12l-5 -5l1.5 -1.5a3.536 3.536 0 1 1 5 5l-1.5 1.5z"/><path d="M18.5 5.5l2.5 -2.5"/><path d="M7 12l5 5l-1.5 1.5a3.536 3.536 0 1 1 -5 -5l1.5 -1.5z"/><path d="M3 21l2.5 -2.5"/><path d="M10 11l-2 2"/><path d="M13 14l-2 2"/></svg> IoT timers synced</div></div>`;
+}
+function renderUpcoming(){
+  const now=todayStr()+' '+new Date().toTimeString().slice(0,5);
+  const up=RESERVATIONS.filter(r=>['pending','confirmed'].includes(r.status)&&(r.date+' '+r.time)>=now).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)).slice(0,5);
+  $('dash-up').innerHTML=up.length?`<div class="ulist">${up.map(r=>`<div class="ui" role="button" tabindex="0" onclick="showAP('reservations');setResTab('${r.status}')"><div class="av">${esc(ini(r.holder.name))}</div><div class="t"><b>${esc(r.holder.name)}</b><small>${r.date===todayStr()?'Today':fmtDate(r.date)} at ${fmt12(r.time)} · ${r.riders.length} scooter${r.riders.length>1?'s':''}</small></div><div class="amt">${peso(r.total)}<small style="color:${r.status==='pending'?'var(--am)':'var(--gn)'}">${r.status==='pending'?'Pending':'Confirmed'}</small></div></div>`).join('')}</div>`
+    :`<div class="card empty" style="padding:18px;font-size:13px">No upcoming reservations.</div>`;
+}
+
 const tabsHtml=(items,cur,fn)=>items.map(([k,l])=>`<button class="tab ${cur===k?'on':''}" onclick="${fn}('${k}')">${l}</button>`).join('');
 function imgBox(src,label){return src?`<img class="idimg" src="${src}" alt="${esc(label)}" onerror="this.outerHTML='<div class=&quot;idph&quot;><span>This image is no longer available. It may have been deleted under the data-retention rules.</span></div>'">`:`<div class="idph"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg><div>${esc(label)}</div><small>Sample record — no image on file</small></div>`}
 
@@ -65,7 +108,9 @@ function renderDashboard(){
   const rev=PAYMENTS.filter(p=>p.date===todayStr()).reduce((s,p)=>s+p.amount,0);
   const pend=RESERVATIONS.filter(r=>r.status==='pending').length;
   const due=adminUser.role==='owner'?RESERVATIONS.filter(r=>r.refund&&r.refund.status==='pending'):[],refs=due.length,refAmt=due.reduce((a,r)=>a+r.fee,0);
-  $('dash-stats').innerHTML=`<div class="stat"><div class="l">Active Rentals</div><div class="v">${act}</div></div><div class="stat"><div class="l">Available Scooters</div><div class="v">${av}</div><div class="s">of ${SC.length} units</div></div><div class="stat"><div class="l">Today's Revenue</div><div class="v">${peso(rev)}</div></div><div class="stat"><div class="l">Pending Reservations</div><div class="v">${pend}</div><div class="s" style="color:var(--am)">Awaiting verification</div></div>`+(refs?`<button class="stat stat-btn" onclick="showAP('reservations');setResTab('refunds')"><div class="l">Refunds to Send</div><div class="v">${refs}</div><div class="s" style="color:var(--rd)">${peso(refAmt)} to return by GCash →</div></button>`:'');
+  const st=(ic,l,v,s,cls)=>`<div class="stat ${cls||''}"><div class="ic">${ic}</div><div><div class="l">${l}</div><div class="v">${v}</div>${s?`<div class="s">${s}</div>`:''}</div></div>`;
+  $('dash-stats').innerHTML=st(`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg>`,"Today's Revenue",peso(rev),'','dark')+st(`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M9 2h6"/></svg>`,'Active Rentals',act,'')+st(`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M9 17h6l-2-9h3"/><path d="M6 14l3-7"/></svg>`,'Available Scooters',av,'of '+SC.length+' units')+st(`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>`,'Pending Reservations',pend,'Awaiting verification')+(refs?`<button class="stat stat-btn" onclick="showAP('reservations');setResTab('refunds')"><div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></div><div><div class="l">Refunds to Send</div><div class="v">${refs}</div><div class="s" style="color:var(--rd)">${peso(refAmt)} to return by GCash →</div></div></button>`:'');
+  revenueChart();renderFleet();renderUpcoming();
   $('dash-rows').innerHTML=activeRows(false);
 }
 
