@@ -86,7 +86,7 @@ function resCard(r){
   let act='';
   if(r.status==='pending')act+=`<button class="btn-xs ic-gn" onclick="confirmRes('${r.ref}')">Confirm</button><button class="btn-xs ic-dl" onclick="rejectRes('${r.ref}')">Reject</button>`;
   if(r.status==='confirmed')act+=`<button class="btn-xs ic-or" onclick="startFromRes('${r.ref}')">▶ Start Rental</button>`;
-  if(r.refund&&r.refund.status==='pending'&&adminUser.role==='owner')act+=`<button class="btn-xs ic-gn" onclick="markRefunded('${r.ref}')">💸 Mark as Refunded</button>`;
+  if(r.refund&&r.refund.status==='pending'&&adminUser.role==='owner')act+=`<button class="btn-xs ic-gn" onclick="markRefunded('${r.ref}')"><svg class="ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/></svg> Mark as Refunded</button>`;
   act+=`<button class="btn-xs ic-ed" onclick="openReceipt('${r.ref}')">View Receipt</button>`;
   const live=discs.filter(x=>x.idData);
   if(live.length)act+=`<button class="btn-xs ic-or" onclick="openIds('${r.ref}')">View ID${live.length>1?' ('+live.length+')':''}</button>`;
@@ -97,7 +97,7 @@ function resCard(r){
   ${r.refund&&r.refund.status==='pending'?`<div class="hint" style="margin-top:4px"><span class="sp sp-w">Refund pending</span> ${peso(r.fee)} to send back by GCash${adminUser.role==='owner'?'':' — the owner marks it once sent'}</div>`:''}
   ${(r.status==='rejected'||(r.status==='expired'&&r.rejectReason))&&(!r.refund||r.refund.status==='none')?`<div class="hint" style="margin-top:4px"><span class="sp sp-m">No refund</span> no valid payment was received</div>`:''}
   ${r.refund&&r.refund.status==='refunded'?`<div class="hint" style="margin-top:4px"><span class="sp sp-a">Refunded ✓</span> ${esc(r.refund.at)}${r.refund.by?' · by '+esc(r.refund.by):''}${r.refund.ref?' · GCash ref '+esc(r.refund.ref):''}</div>`:''}
-  ${discs.some(x=>x.idDeleted)?`<div class="hint" style="margin-top:4px">🔒 ID photo${discs.length>1?'s':''} permanently deleted${discs[0].idDeleted?' on '+esc(discs[0].idDeleted):''}${discs[0].checkedBy?' · checked by '+esc(discs[0].checkedBy):''}${discs.every(x=>x.verified)?' · marked verified':''}</div>`:''}</div>
+  ${discs.some(x=>x.idDeleted)?`<div class="hint" style="margin-top:4px"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg> ID photo${discs.length>1?'s':''} permanently deleted${discs[0].idDeleted?' on '+esc(discs[0].idDeleted):''}${discs[0].checkedBy?' · checked by '+esc(discs[0].checkedBy):''}${discs.every(x=>x.verified)?' · marked verified':''}</div>`:''}</div>
   <div class="acts">${act}</div></div>`;
 }
 function openReceipt(ref){const r=resBy(ref);$('rc-title').textContent='GCash Receipt — '+r.holder.name;$('rc-meta').textContent='Reference: '+r.ref+' · Fee '+peso(r.fee);$('rc-body').innerHTML=imgBox(r.receipt,'GCash receipt');openM('receiptModal')}

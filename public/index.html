@@ -355,6 +355,44 @@ h1.pt{font:800 19px var(--font);margin-bottom:3px}
 @media(max-width:520px){.pfoot{flex-direction:column;align-items:center}.pfoot .pf-links::before{content:none}}
 .n-rd{background:var(--rdl);border:1px solid var(--rdb);color:#7f1d1d}
 .stat-btn{text-align:left;cursor:pointer;border:1px solid var(--rdb);font:inherit}.stat-btn:hover{background:var(--rdl)}
+/* ── design pass (ui-ux-pro-max: Soft UI Evolution, brand orange kept) ── */
+:root{--sh:0 1px 2px rgba(17,24,39,.04),0 2px 8px rgba(17,24,39,.05);--sh-h:0 2px 4px rgba(17,24,39,.05),0 10px 24px rgba(17,24,39,.08);--ease:cubic-bezier(.2,.7,.2,1)}
+body{font-size:15px;line-height:1.5}
+.sub{font-size:14px;line-height:1.55}
+.how span{font-size:14px;line-height:1.6}
+.how b{font-size:15px}
+.faq p,.mycard .meta,.visit>div{font-size:14px}
+.btn{transition:background-color .2s var(--ease),border-color .2s var(--ease),box-shadow .2s var(--ease),transform .2s var(--ease)}
+.btn-p:hover{box-shadow:0 4px 14px rgba(239,169,69,.35)}
+.btn:active{transform:translateY(1px)}
+.ico{display:inline-block;vertical-align:-3px;flex-shrink:0}
+.btn .ico{margin-right:6px}
+.qrthumb span .ico{vertical-align:-2px;margin-right:4px}
+.card,.mycard,.pkg-opt,.faq details,.visit>div{border-radius:12px}
+.mycard{transition:box-shadow .2s var(--ease),transform .2s var(--ease)}
+.mycard:hover{box-shadow:var(--sh-h)}
+.faq details{transition:border-color .2s var(--ease),box-shadow .2s var(--ease)}
+.faq details:hover{border-color:rgba(239,169,69,.6)}
+.faq details[open]{box-shadow:var(--sh)}
+summary,label.consent,.chip,.pkg-opt[role=radio],.upz{cursor:pointer}
+/* landing hero */
+.lp-hero{padding:22px 20px;border-radius:16px;background:linear-gradient(135deg,#fff 0%,var(--pl) 100%);border:1px solid rgba(239,169,69,.35);box-shadow:var(--sh)}
+.lp-t{font:800 24px/1.2 var(--font);margin:0 0 8px;letter-spacing:-.01em}
+.lp-s{font-size:15px;color:#374151;line-height:1.55;margin:0}
+.lp-cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.lp-trust{list-style:none;margin:16px 0 0;padding:14px 0 0;border-top:1px dashed rgba(239,169,69,.45);display:grid;gap:8px}
+.lp-trust li{display:flex;align-items:center;gap:8px;font-size:13.5px;color:#374151}
+.lp-trust .ico{color:var(--pt)}
+@media(min-width:600px){.lp-trust{grid-template-columns:repeat(3,minmax(0,1fr))}.lp-t{font-size:28px}}
+@media(max-width:520px){.lp-cta .btn{flex:1 1 100%}}
+.lp-strip{display:none}
+/* loading placeholders */
+.skel{pointer-events:none;min-height:96px;display:flex;flex-direction:column;gap:10px}
+.skel i{display:block;height:12px;border-radius:6px;background:linear-gradient(90deg,#eef0f3 25%,#f7f8fa 50%,#eef0f3 75%);background-size:200% 100%;animation:shim 1.2s linear infinite}
+.skel i:nth-child(1){width:55%;height:14px}.skel i:nth-child(2){width:35%}.skel i:nth-child(3){width:80%;height:30px}
+@keyframes shim{to{background-position:-200% 0}}
+/* phones: 16px inputs stop iOS from zooming into fields */
+@media(max-width:640px){.inp{font-size:16px}body{font-size:15px}}
 </style>
 </head>
 <body>
@@ -409,9 +447,9 @@ h1.pt{font:800 19px var(--font);margin-bottom:3px}
         <div style="background:var(--pl);border:1px solid rgba(239,169,69,.3);border-radius:var(--r2);padding:14px;margin-bottom:14px;text-align:center"><div style="font-size:9.5px;font-weight:700;color:var(--pt);text-transform:uppercase;letter-spacing:.6px">Your Reservation Reference No.</div><div style="font:800 22px var(--font);letter-spacing:2px;margin-top:4px" id="sum-ref"></div></div>
         <div class="card pad qrpay" style="margin-bottom:14px">
           <div style="font-size:10px;font-weight:700;color:var(--gr);text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px">Pay the Reservation Fee via GCash</div>
-          <button type="button" class="qrthumb" onclick="openQr()" aria-label="Enlarge the GCash QR code"><img src="/img/gcash-qr-code.png" alt="Let's Ride GCash QR code" loading="lazy" decoding="async" width="616" height="615"><span>🔍 Tap to enlarge</span></button>
+          <button type="button" class="qrthumb" onclick="openQr()" aria-label="Enlarge the GCash QR code"><img src="/img/gcash-qr-code.png" alt="Let's Ride GCash QR code" loading="lazy" decoding="async" width="616" height="615"><span><svg class="ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg> Tap to enlarge</span></button>
           <div style="font-size:12.5px;color:var(--gr);line-height:1.65;margin-top:12px">Send exactly <b id="sum-fee2" style="color:var(--dk)"></b> and type <b id="sum-ref2" style="color:var(--dk)"></b> in the GCash message/note.</div>
-          <button type="button" class="btn btn-s btn-sm" style="margin-top:10px" onclick="saveQr()">⬇ Save QR to Phone</button>
+          <button type="button" class="btn btn-s btn-sm" style="margin-top:10px" onclick="saveQr()"><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Save QR to Phone</button>
         </div>
         <div class="note n-or"><b>Reservation fee:</b> secures your slot and is deducted from your total. Refunded in full if we reject or can't confirm your booking; not refunded for cancellations or no-shows. <button type="button" class="plink" onclick="openPolicies()">Booking Policies</button></div>
         <div class="foot"><button class="btn btn-o" onclick="goStep(2)">← Back</button><button class="btn btn-p" onclick="goStep(4)">I Have Paid →</button></div>
@@ -435,7 +473,7 @@ h1.pt{font:800 19px var(--font);margin-bottom:3px}
           <h2 style="font-size:22px;margin-bottom:8px">Reservation Submitted!</h2>
           <div style="font-size:13px;color:var(--gr);line-height:1.7;max-width:380px;margin:0 auto">Your booking is now <b style="color:var(--am)">Pending verification</b>. Our team will review your GCash receipt and confirm your booking within 30 minutes <b>by email</b>.</div>
           <div style="background:var(--pl);border:1px solid rgba(239,169,69,.3);border-radius:var(--r2);padding:14px 20px;margin:20px auto 0;max-width:300px"><div style="font-size:9.5px;font-weight:700;color:var(--pt);text-transform:uppercase">Reference Number</div><div style="font:800 24px var(--font);letter-spacing:2px;margin-top:4px" id="done-ref"></div></div>
-          <div class="done-b"><button class="btn btn-s" onclick="icsLast()">📅 Add to Calendar</button><button class="btn btn-s" onclick="showPage('myres')">View My Bookings</button></div>
+          <div class="done-b"><button class="btn btn-s" onclick="icsLast()"><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg> Add to Calendar</button><button class="btn btn-s" onclick="showPage('myres')">View My Bookings</button></div>
           <button class="btn btn-p" style="margin-top:14px;padding:12px 32px" onclick="resetBooking()">Book Another Ride</button>
         </div>
       </div>
@@ -451,8 +489,17 @@ h1.pt{font:800 19px var(--font);margin-bottom:3px}
 
   <!-- HOW -->
   <section class="page active" id="pg-howto"><div class="inner" style="max-width:620px">
-    <h1 class="pt">How to Book Online</h1><p class="sub" style="margin-bottom:26px">E-scooter rides at Ayala Malls Fairview Terraces. Skip the line — reserve online in minutes, or walk in at our counter.</p>
-    <div class="lp-strip"><span>Rides from <b id="lp-from">₱125</b> · discounts for Seniors, PWDs &amp; Students</span><button class="btn btn-p" onclick="showPage('book')">Book a Ride</button></div>
+    <div class="lp-hero">
+      <h1 class="lp-t">E-scooter rides at Fairview Terraces</h1>
+      <p class="lp-s">Reserve online in minutes and skip the line — or walk in at our counter. Rides from <b id="lp-from">₱125</b>.</p>
+      <div class="lp-cta"><button class="btn btn-p" onclick="showPage('book')">Book a Ride</button><button class="btn btn-s" onclick="showPage('packages')">See packages</button></div>
+      <ul class="lp-trust">
+        <li><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4l-7.2 7.2a2 2 0 01-2.8 0L2 12V2h10l8.6 8.6a2 2 0 010 2.8z"/><circle cx="7" cy="7" r="1.5"/></svg><span>Discounts for Seniors, PWDs &amp; Students</span></li>
+        <li><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>Reserve with a ₱100 GCash fee</span></li>
+        <li><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><polyline points="22 6 12 13 2 6"/></svg><span>Confirmation by email, ~30 min</span></li>
+      </ul>
+    </div>
+    <h2 class="sec-h" style="margin-top:28px">How to book online</h2><p class="sub" style="margin-bottom:22px">Six quick steps from choosing a ride to getting your confirmation.</p>
     <div class="how"><i>1</i><div><b>Register or Sign In</b><span>Create a free account or sign in. Your account is the contact for the whole booking — we send every update to your email.</span></div></div>
     <div class="how"><i>2</i><div><b>Choose Package, Date & Time</b><span>Select from our ride packages and how many scooters you need.</span></div></div>
     <div class="how"><i>3</i><div><b>Fill in Rider Details</b><span>Add an optional name for each rider and pick a discount for anyone who qualifies. Senior Citizens, PWDs and Students upload a valid ID.</span></div></div>
@@ -484,7 +531,7 @@ h1.pt{font:800 19px var(--font);margin-bottom:3px}
   <!-- MY BOOKINGS -->
   <section class="page" id="pg-myres"><div class="inner" style="max-width:720px">
     <h1 class="pt">My Bookings</h1><p class="sub">Check the status of your reservations. To change one, tap <b>Move to another date/time</b> or <b>Cancel booking</b> on it — you can do this any time before your ride starts.</p>
-    <div id="my-list"><div class="card empty">Loading…</div></div>
+    <div id="my-list" aria-busy="true"><div class="mycard skel"><i></i><i></i><i></i></div><div class="mycard skel"><i></i><i></i><i></i></div></div>
   </div></section>
 
   <footer class="pfoot" role="contentinfo"><span>© Let's Ride Scooter Rental · Fairview Terraces</span><span class="pf-links"><button type="button" class="plink" style="color:var(--gr)" onclick="openPolicies()">Booking Policies</button> · <button type="button" class="plink" style="color:var(--gr)" onclick="openPrivacy()">Privacy Notice</button></span></footer>
@@ -701,11 +748,11 @@ h1.pt{font:800 19px var(--font);margin-bottom:3px}
   <div class="stack"><div class="g2"><div class="fg"><label class="fl">Transaction Month</label><select class="inp" id="ex-month" onchange="exPreview()"></select></div><div class="fg"><label class="fl">Year</label><input class="inp" type="number" id="ex-year" min="2001" max="2099" oninput="exPreview()"></div></div>
   <div class="fg"><label class="fl">SAP Lease Out Number (optional)</label><input class="inp" id="ex-sap" placeholder="Enter your SAP lease out number"></div>
   <div class="note n-or" id="ex-prev"></div><div class="hint">Includes every payment recorded in the selected month, regardless of the filters on this page.</div>
-  <div style="display:flex;gap:10px;justify-content:flex-end"><button class="btn btn-s" onclick="closeM('exportModal')">Cancel</button><button class="btn btn-p" onclick="doExport()">⬇ Download Excel</button></div></div></div></div>
+  <div style="display:flex;gap:10px;justify-content:flex-end"><button class="btn btn-s" onclick="closeM('exportModal')">Cancel</button><button class="btn btn-p" onclick="doExport()"><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Download Excel</button></div></div></div></div>
 <div class="qrview" id="qrView" onclick="if(event.target===this)closeQr()">
   <button class="qx" onclick="closeQr()" aria-label="Close">✕</button>
   <img src="/img/gcash-qr.png" alt="Let's Ride GCash QR code — full size" loading="lazy" decoding="async" width="1050" height="2048">
-  <div class="qbar"><button class="btn btn-p" onclick="saveQr()">⬇ Save QR Image</button><small>Then open GCash → <b>Pay QR</b> → <b>Upload QR</b> and pick the saved image.<br>On iPhone you can also press and hold the image → <b>Save to Photos</b>.</small></div>
+  <div class="qbar"><button class="btn btn-p" onclick="saveQr()"><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Save QR Image</button><small>Then open GCash → <b>Pay QR</b> → <b>Upload QR</b> and pick the saved image.<br>On iPhone you can also press and hold the image → <b>Save to Photos</b>.</small></div>
 </div>
 <div class="modal" id="rschModal" role="dialog" aria-modal="true" aria-labelledby="rsch-title"><div class="mbox"><button class="mx" aria-label="Close" onclick="closeM('rschModal')">✕</button>
   <div class="mt" id="rsch-title">Move booking</div><div class="ms" id="rsch-sub"></div>
@@ -887,13 +934,14 @@ let MYRES=[],rsRef=null,lastBooked=null;
 const MYST={pending:['sp-w','Pending verification'],confirmed:['sp-a','Confirmed'],started:['sp-d','Ride started'],rejected:['sp-l','Not confirmed'],expired:['sp-x','Expired'],cancelled:['sp-x','Cancelled']};
 const changeable=r=>['pending','confirmed'].includes(r.status)&&(r.date>todayStr()||(r.date===todayStr()&&r.time>nowHM()));
 async function loadMyRes(){
-  const box=$('my-list');
+  const box=$('my-list');if(!MYRES.length){box.setAttribute('aria-busy','true');box.innerHTML='<div class="mycard skel"><i></i><i></i><i></i></div><div class="mycard skel"><i></i><i></i><i></i></div>'}
   try{MYRES=(await api('/api/my/reservations')).reservations||[]}catch(e){box.innerHTML=`<div class="card empty">${esc(e.message)}</div>`;return}
-  if(!MYRES.length){box.innerHTML=`<div class="card empty">You have no bookings yet. <button type="button" class="plink" onclick="showPage('book')">Book a ride</button></div>`;return}
+  if(!MYRES.length){box.removeAttribute('aria-busy');box.innerHTML=`<div class="card empty">You have no bookings yet. <button type="button" class="plink" onclick="showPage('book')">Book a ride</button></div>`;return}
+  box.removeAttribute('aria-busy');
   box.innerHTML=MYRES.map(r=>{const st=MYST[r.status]||['sp-x',r.status],c=changeable(r);
     return `<div class="mycard"><div class="top"><div><h3>${esc(r.pkgName)}</h3><div class="meta">${fmtDate(r.date)} · ${fmt12(r.time)} · ${r.pax} scooter${r.pax>1?'s':''}</div></div><span class="sp ${st[0]}">${st[1]}</span></div>
       <div class="meta">Ref <b>${esc(r.ref)}</b> · Total ${peso(r.total)} · ${(r.status==='rejected'||(r.status==='expired'&&r.rejectReason))&&(!r.refund||r.refund.status==='none')?'Fee: no valid payment received':'Fee paid '+peso(r.fee)}${['pending','confirmed','started'].includes(r.status)?' · Balance '+peso(r.balance):''}<br>Riders: ${r.riders.map(x=>esc(x.name)+(x.disc?' ('+esc(DISC_LABEL[x.disc]||x.disc)+')':'')).join(', ')}</div>
-      ${c?`<div class="acts"><button class="btn btn-p" onclick="openResched('${r.ref}')">Move to another date/time</button><button class="btn btn-o mx-cancel" onclick="cancelMy('${r.ref}')">Cancel booking</button><button class="btn btn-s" onclick="icsFor('${r.ref}')">📅 Add to Calendar</button></div>`
+      ${c?`<div class="acts"><button class="btn btn-p" onclick="openResched('${r.ref}')">Move to another date/time</button><button class="btn btn-o mx-cancel" onclick="cancelMy('${r.ref}')">Cancel booking</button><button class="btn btn-s" onclick="icsFor('${r.ref}')"><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg> Add to Calendar</button></div>`
         :(r.rejectReason?'':`<div class="why">${whyLocked(r)}</div>`)}${refundBox(r)}</div>`}).join('');
 }
 function refundBox(r){
@@ -1041,7 +1089,7 @@ async function verifyOtp(){
   try{
     const d=await api('/api/auth/register/verify',{method:'POST',body:{email:otpEmail,code}});
     clearInterval(otpTimer);['rg-pass','rg-conf','otp-code'].forEach(i=>$(i).value='');
-    closeM('authModal');await onSignedIn(d.user,true);toast('Email verified — welcome, '+d.user.first+'! 🎉');
+    closeM('authModal');await onSignedIn(d.user,true);toast('Email verified — welcome, '+d.user.first+'!');
   }catch(e){setErr('otp-code',true,e.message);$('otp-code').select()}
   finally{otpBusy=false;b.disabled=false}
 }
@@ -1093,10 +1141,11 @@ async function saveQr(){
 }
 
 /* packages render */
-function renderBookPackages(){
+const PKG_SKEL='<div class="pkg-opt skel" aria-hidden="true"><i></i><i></i><i></i></div>'.repeat(4);
+function renderBookPackages(){if(!PACKAGES.length){$('bk-pkgs').innerHTML=PKG_SKEL;$('bk-pkgs').setAttribute('aria-busy','true');return}$('bk-pkgs').removeAttribute('aria-busy');
   $('bk-pkgs').setAttribute('role','radiogroup');$('bk-pkgs').setAttribute('aria-label','Ride package');$('bk-pkgs').innerHTML=PACKAGES.map(p=>`<div class="pkg-opt ${p.key===bk.pkgKey?'sel':''}" role="radio" tabindex="0" aria-checked="${p.key===bk.pkgKey}" onclick="selPkg('${p.key}')">${p.popular?'<span class="pop">Most Popular</span>':''}<div class="pn">${esc(p.name)}</div><div class="pd">${durLabel(p.mins)}</div><div class="prow"><div class="pbox"><span>Regular</span><b>${peso(p.reg)}</b></div><div class="pbox"><span>Discounted</span><b>${peso(p.disc)}</b></div></div></div>`).join('');
 }
-function renderPublicPackages(){renderPolicies();{const lf=$('lp-from'),mn=Math.min(...PACKAGES.map(p=>p.reg));if(lf&&isFinite(mn))lf.textContent=peso(mn)}
+function renderPublicPackages(){renderPolicies();if(!PACKAGES.length){$('pub-pkgs').innerHTML=PKG_SKEL;$('pub-pkgs').setAttribute('aria-busy','true');return}$('pub-pkgs').removeAttribute('aria-busy');{const lf=$('lp-from'),mn=Math.min(...PACKAGES.map(p=>p.reg));if(lf&&isFinite(mn))lf.textContent=peso(mn)}
   $('pub-pkgs').innerHTML=PACKAGES.map(p=>`<div class="pkg-opt pkg-card ${p.popular?'sel':''}">${p.popular?'<span class="pop">Most Popular</span>':''}<div class="pn">${esc(p.name)}</div><div class="pd">${durLabel(p.mins)}</div><div class="prow"><div class="pbox"><span>Regular</span><b>${peso(p.reg)}</b></div><div class="pbox"><span>Discounted</span><b>${peso(p.disc)}</b></div></div><button class="btn btn-p" style="width:100%;margin-top:12px" aria-label="Book ${esc(p.name)}" onclick="selPkg('${p.key}');showPage('book')">Book Now</button></div>`).join('');
   const vc=$('visit-contact');if(vc&&CONTACT)vc.innerHTML='<a class="plink" href="mailto:'+esc(CONTACT)+'">'+esc(CONTACT).replace('@','@<wbr>')+'</a><br>or visit our counter at Fairview Terraces';
   const fo=$('faq-ot');if(fo){const{r30,r60}=otRates();fo.innerHTML='Under 15 minutes late is free. 15–44 minutes late adds '+peso(r30)+', 45–60 minutes adds '+peso(r60)+', and each extra hour adds '+peso(r60)+'. See our <button type="button" class="plink" onclick="openPolicies()">Booking Policies</button>.'}
