@@ -28,6 +28,13 @@ const mysql = require('mysql2/promise');
     console.log('  + added reservation statuses expired/cancelled');
   }
   await addColumn('reservations', 'reminder_sent_at', 'DATETIME NULL');
+  await addColumn('reservations', 'reject_reason', 'VARCHAR(500) NULL');
+  await addColumn('reservations', 'refund_status', "ENUM('none','pending','refunded') NOT NULL DEFAULT 'none'");
+  await addColumn('reservations', 'refund_ref', 'VARCHAR(60) NULL');
+  await addColumn('reservations', 'refunded_at', 'DATETIME NULL');
+  await addColumn('reservations', 'refunded_by', 'VARCHAR(120) NULL');
+  // bookings rejected or expired before this update are owed a refund too
+  await conn.query("UPDATE reservations SET refund_status='pending' WHERE status IN ('rejected','expired') AND refund_status='none'");
   const [ty] = await conn.query("SELECT column_type AS t FROM information_schema.columns WHERE table_schema=? AND table_name='payments' AND column_name='type'", [name]);
   if (ty.length && !/Overtime/.test(ty[0].t)) {
     await conn.query("ALTER TABLE payments MODIFY COLUMN type ENUM('Regular','Discounted','Reservation Fee','Overtime') NOT NULL");

@@ -23,7 +23,7 @@ async function runRetention() {
     const [rs] = await c.query("SELECT id FROM reservations WHERE status='pending' AND res_date < ? FOR UPDATE", [today]);
     if (!rs.length) return;
     const ids = rs.map((r) => r.id);
-    await c.query("UPDATE reservations SET status='expired' WHERE id IN (?)", [ids]);
+    await c.query("UPDATE reservations SET status='expired', refund_status='pending', reject_reason='We were not able to confirm your booking before its date.' WHERE id IN (?)", [ids]);
     out.expired = ids.length;
     const [files] = await c.query('SELECT id, id_file FROM reservation_riders WHERE reservation_id IN (?) AND id_file IS NOT NULL', [ids]);
     for (const f of files) {

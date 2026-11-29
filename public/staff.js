@@ -74,9 +74,9 @@ const resBy=ref=>RESERVATIONS.find(r=>r.ref===ref);
 function setResTab(k){resCur=k;renderReservations()}
 function renderReservations(){
   const n=s=>RESERVATIONS.filter(r=>r.status===s).length;
-  $('res-tabs').innerHTML=tabsHtml([['pending','Pending ('+n('pending')+')'],['confirmed','Confirmed ('+n('confirmed')+')'],['rejected','Rejected ('+n('rejected')+')'],['expired','Expired ('+n('expired')+')'],['cancelled','Cancelled ('+n('cancelled')+')'],['all','All ('+RESERVATIONS.length+')']],resCur,'setResTab');
-  const list=RESERVATIONS.filter(r=>resCur==='all'||r.status===resCur);
-  $('res-list').innerHTML=list.length?list.map(resCard).join(''):`<div class="card empty">No ${resCur==='all'?'':resCur+' '}reservations.</div>`;
+  $('res-tabs').innerHTML=tabsHtml([['pending','Pending ('+n('pending')+')'],['confirmed','Confirmed ('+n('confirmed')+')'],['rejected','Rejected ('+n('rejected')+')'],['expired','Expired ('+n('expired')+')'],['cancelled','Cancelled ('+n('cancelled')+')'],['refunds','Refunds to send ('+RESERVATIONS.filter(r=>r.refund&&r.refund.status==='pending').length+')'],['all','All ('+RESERVATIONS.length+')']],resCur,'setResTab');
+  const list=RESERVATIONS.filter(r=>resCur==='all'||(resCur==='refunds'?r.refund&&r.refund.status==='pending':r.status===resCur));
+  $('res-list').innerHTML=list.length?list.map(resCard).join(''):`<div class="card empty">${resCur==='refunds'?'No refunds waiting to be sent.':'No '+(resCur==='all'?'':resCur+' ')+'reservations.'}</div>`;
 }
 function resCard(r){
   const pn=r.pkgName||(pkgBy(r.pkgKey)||{}).name||r.pkgKey;
@@ -85,12 +85,16 @@ function resCard(r){
   let act='';
   if(r.status==='pending')act+=`<button class="btn-xs ic-gn" onclick="confirmRes('${r.ref}')">Confirm</button><button class="btn-xs ic-dl" onclick="rejectRes('${r.ref}')">Reject</button>`;
   if(r.status==='confirmed')act+=`<button class="btn-xs ic-or" onclick="startFromRes('${r.ref}')">▶ Start Rental</button>`;
+  if(r.refund&&r.refund.status==='pending'&&adminUser.role==='owner')act+=`<button class="btn-xs ic-gn" onclick="markRefunded('${r.ref}')">💸 Mark as Refunded</button>`;
   act+=`<button class="btn-xs ic-ed" onclick="openReceipt('${r.ref}')">View Receipt</button>`;
   const live=discs.filter(x=>x.idData);
   if(live.length)act+=`<button class="btn-xs ic-or" onclick="openIds('${r.ref}')">View ID${live.length>1?' ('+live.length+')':''}</button>`;
   return`<div class="card rcard"><div class="rb"><b>${esc(r.holder.name)}</b> <span class="sp ${st[0]}" style="margin-left:6px">${st[1]}</span>
   <p>${esc(pn)} · ${fmtDate(r.date)} · ${fmt12(r.time)} · ${r.riders.length} scooter${r.riders.length>1?'s':''}<br>Res. Fee: ${peso(r.fee)} · Balance: ${peso(r.balance)}${r.riders.length>1?'<br>Riders: '+r.riders.map(x=>esc(x.name)).join(', '):''}</p>
   <div class="rf">Ref: ${r.ref}${discs.map(x=>`<span class="sp sp-w">${DISC[x.disc]}${x.verified?' ✓':''}</span>`).join('')}</div>
+  ${r.rejectReason&&r.status==='rejected'?`<div class="hint" style="margin-top:4px;color:#7f1d1d"><b>Reason sent:</b> ${esc(r.rejectReason)}</div>`:''}
+  ${r.refund&&r.refund.status==='pending'?`<div class="hint" style="margin-top:4px"><span class="sp sp-w">Refund pending</span> ${peso(r.fee)} to send back by GCash${adminUser.role==='owner'?'':' — the owner marks it once sent'}</div>`:''}
+  ${r.refund&&r.refund.status==='refunded'?`<div class="hint" style="margin-top:4px"><span class="sp sp-a">Refunded ✓</span> ${esc(r.refund.at)}${r.refund.by?' · by '+esc(r.refund.by):''}${r.refund.ref?' · GCash ref '+esc(r.refund.ref):''}</div>`:''}
   ${discs.some(x=>x.idDeleted)?`<div class="hint" style="margin-top:4px">🔒 ID photo${discs.length>1?'s':''} permanently deleted${discs[0].idDeleted?' on '+esc(discs[0].idDeleted):''}${discs[0].checkedBy?' · checked by '+esc(discs[0].checkedBy):''}${discs.every(x=>x.verified)?' · marked verified':''}</div>`:''}</div>
   <div class="acts">${act}</div></div>`;
 }
@@ -428,7 +432,18 @@ function confirmRes(ref){
   const del=hasId?' The uploaded ID photo(s) will be permanently deleted for the customer\'s privacy, so check them first.':'';
   askConfirm('Confirm reservation',(unv?`${unv} discount ID(s) have not been marked as verified. Confirm ${ref} anyway?`:`Confirm reservation ${ref}? A confirmation email is sent to the customer.`)+del,'Confirm',()=>act(()=>api('/api/reservations/'+ref+'/confirm',{method:'POST'}),'Reservation confirmed ✓ — email sent to the customer'));
 }
-function rejectRes(ref){const r=resBy(ref);askConfirm('Reject reservation',`Reject reservation ${ref}? The customer is notified by email.`+(r.riders.some(x=>x.idData)?' The uploaded ID photo(s) will be permanently deleted.':''),'Reject',()=>act(()=>api('/api/reservations/'+ref+'/reject',{method:'POST'}),'Reservation rejected'),true)}
+let rejRef=null,refRef=null;
+function rejectRes(ref){const r=resBy(ref);rejRef=ref;
+  $('rej-sub').textContent=`${r.holder.name} · ${ref} · fee ${peso(r.fee)}`;$('rej-reason').value='';setErr('rej-reason',false);
+  document.querySelectorAll('#rej-chips .chip').forEach(c=>c.classList.remove('on'));
+  $('rej-id').textContent=r.riders.some(x=>x.idData)?'The uploaded ID photo(s) will be permanently deleted.':'';openM('rejModal')}
+function pickReason(b){document.querySelectorAll('#rej-chips .chip').forEach(c=>c.classList.toggle('on',c===b));$('rej-reason').value=b.textContent;setErr('rej-reason',false);$('rej-reason').focus()}
+async function saveReject(){const reason=$('rej-reason').value.trim();if(!setErr('rej-reason',reason.length<5))return;
+  const b=$('rej-btn');if(b.disabled)return;setBusy(b,true,'Rejecting…');
+  try{if(await act(()=>api('/api/reservations/'+rejRef+'/reject',{method:'POST',body:{reason}}),'Reservation rejected — the customer was emailed the reason'))closeM('rejModal')}finally{setBusy(b,false)}}
+function markRefunded(ref){const r=resBy(ref);refRef=ref;$('ref-sub').textContent=`Send ${peso(r.fee)} to ${r.holder.name} (${r.holder.phone||'GCash number on their receipt'}) · ${ref}`;$('ref-gref').value='';openM('refModal')}
+async function saveRefund(){const b=$('ref-btn');if(b.disabled)return;setBusy(b,true,'Saving…');
+  try{if(await act(()=>api('/api/reservations/'+refRef+'/refunded',{method:'POST',body:{gcashRef:$('ref-gref').value.trim()}}),'Refund marked as sent — the customer was emailed'))closeM('refModal')}finally{setBusy(b,false)}}
 async function verifyId(ref,i){if(await act(()=>api('/api/reservations/'+ref+'/riders/'+i+'/verify',{method:'POST'})))openIds(ref)}
 async function saveRenter(){
   const f=$('nr-first').value.trim(),l=$('nr-last').value.trim(),ph=$('nr-phone').value,em=$('nr-email').value.trim().toLowerCase(),pw=$('nr-pass').value;

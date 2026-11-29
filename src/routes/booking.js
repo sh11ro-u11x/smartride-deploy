@@ -26,14 +26,14 @@ router.get('/availability', asyncH(async (req, res) => {
 
 // Customer: their own reservations (newest first)
 router.get('/my/reservations', customer, asyncH(async (req, res) => {
-  const rows = await q(`SELECT r.*, DATE_FORMAT(r.res_date,'%Y-%m-%d') AS d, TIME_FORMAT(r.res_time,'%H:%i') AS t, p.minutes
+  const rows = await q(`SELECT r.*, DATE_FORMAT(r.res_date,'%Y-%m-%d') AS d, TIME_FORMAT(r.res_time,'%H:%i') AS t, p.minutes, DATE_FORMAT(r.refunded_at,'%b %e, %Y %l:%i %p') AS refunded_label
                           FROM reservations r LEFT JOIN packages p ON p.id=r.package_id
                          WHERE r.user_id=? ORDER BY r.res_date DESC, r.res_time DESC LIMIT 100`, [req.user.id]);
   const ids = rows.map((r) => r.id);
   const riders = ids.length ? await q('SELECT reservation_id, name, discount_type FROM reservation_riders WHERE reservation_id IN (?) ORDER BY id', [ids]) : [];
   res.json({ reservations: rows.map((r) => ({
     ref: r.ref, status: r.status, pkgName: r.package_name, minutes: Number(r.minutes || 0), date: r.d, time: r.t, pax: r.pax,
-    total: r.total, fee: r.fee, balance: r.balance,
+    total: r.total, fee: r.fee, balance: r.balance, rejectReason: r.reject_reason || '', refund: shape.refundOf(r),
     riders: riders.filter((x) => x.reservation_id === r.id).map((x) => ({ name: x.name, disc: x.discount_type || '' })),
   })) });
 }));

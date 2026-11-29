@@ -116,6 +116,11 @@ CREATE TABLE IF NOT EXISTS reservations (
   status ENUM('pending','confirmed','rejected','started','expired','cancelled') NOT NULL DEFAULT 'pending',   -- expired = never answered before its date
   receipt_file VARCHAR(80) NULL,
   reminder_sent_at DATETIME NULL,                   -- morning-of reminder email
+  reject_reason VARCHAR(500) NULL,                  -- why staff rejected it (shown to the customer)
+  refund_status ENUM('none','pending','refunded') NOT NULL DEFAULT 'none',
+  refund_ref VARCHAR(60) NULL,                      -- GCash reference number of the refund
+  refunded_at DATETIME NULL,
+  refunded_by VARCHAR(120) NULL,
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   KEY idx_res_status (status),
   KEY idx_res_user (user_id),

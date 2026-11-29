@@ -493,6 +493,12 @@ When staff end a rental after its timer ran out, the system adds the overtime fe
 
 The End Rental window shows the fee before ending and lets staff pick Cash or GCash. The rates follow the package prices, so if the owner changes the 30-min or 1-hour package price, the overtime rate changes too. Rentals with no timer (Endless Ride) never get an overtime fee.
 
+## Rejections and refunds
+- **Reject** asks staff for a reason (pick a common one or type a message). The customer gets it by email and sees it in **My Bookings**.
+- A rejected booking — or one that expired because nobody answered it — is marked **Refund pending**. It appears in **Reservations → Refunds to send**.
+- After sending the money back by GCash, the **owner** clicks **💸 Mark as Refunded** (optionally entering the GCash reference number). The customer is emailed and My Bookings changes to **Refunded ✓**. Staff accounts can see refund status but only the owner can mark it.
+- The Booking Policies and FAQ tell customers refunds usually take 24–48 hours.
+
 ## Customer features
 - **My Bookings** (shown after a customer signs in): status of each reservation, reference number, totals, and — before the ride starts — **Add to Calendar**, **Move** (checks free scooters for the new time) and **Cancel** (fee not refunded, ID photos deleted). Staff get an email about each move or cancellation (`NOTIFY_EMAIL`) and see cancelled bookings in Reservations → Cancelled.
 - **How It Works** page also has **Visit Us** (location, hours, contact email from `CONTACT_EMAIL`) and an **FAQ**. Edit these in `public/index.html` (search for `id="visit"` and `class="faq"`).

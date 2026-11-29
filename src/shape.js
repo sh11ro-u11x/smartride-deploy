@@ -16,6 +16,8 @@ const payment = (p) => ({
 });
 const maint = (m) => ({ id: codeM(m.id), unit: m.unit, issue: m.issue, tech: m.technician, priority: m.priority, status: m.status, reported: m.rep });
 
+// refund details shared by the staff screens and the customer's My Bookings
+const refundOf = (r) => ({ status: r.refund_status || 'none', ref: r.refund_ref || '', at: r.refunded_label || '', by: r.refunded_by || '' });
 function reservation(r, riders) {
   return {
     ref: r.ref, status: r.status, holder: { name: r.first_name + ' ' + r.last_name, phone: r.uphone, email: r.uemail },
@@ -27,6 +29,7 @@ function reservation(r, riders) {
     })),
     total: r.total, fee: r.fee, balance: r.balance,
     receipt: r.receipt_file ? '/api/files/receipts/' + r.receipt_file : '', created: Number(r.created_ms),
+    rejectReason: r.reject_reason || '', refund: refundOf(r),
   };
 }
 
@@ -34,7 +37,7 @@ function reservation(r, riders) {
 async function loadForMail(reservationId) {
   const rows = await q(
     `SELECT r.*, u.first_name, u.last_name, u.email AS uemail,
-            DATE_FORMAT(r.res_date,'%a, %b %e, %Y') AS dlabel, TIME_FORMAT(r.res_time,'%H:%i') AS t
+            DATE_FORMAT(r.res_date,'%a, %b %e, %Y') AS dlabel, TIME_FORMAT(r.res_time,'%H:%i') AS t, DATE_FORMAT(r.refunded_at,'%b %e, %Y %l:%i %p') AS refunded_label
      FROM reservations r JOIN users u ON u.id=r.user_id WHERE r.id=?`, [reservationId]);
   const r = rows[0];
   if (!r) return null;
@@ -43,6 +46,7 @@ async function loadForMail(reservationId) {
     ref: r.ref, holderName: r.first_name + ' ' + r.last_name, holderEmail: r.uemail, pkgName: r.package_name,
     dateLabel: r.dlabel, timeLabel: fmt12(r.t), total: r.total, fee: r.fee, balance: r.balance,
     riders: riders.map((x) => ({ name: x.name, disc: x.discount_type || '' })),
+    rejectReason: r.reject_reason || '', refund: refundOf(r),
   };
 }
 
@@ -51,4 +55,4 @@ const RENTAL_SQL = `SELECT r.*, s.unit, rs.ref AS res_ref,
   UNIX_TIMESTAMP(r.started_at)*1000 AS started_ms, UNIX_TIMESTAMP(r.ends_at)*1000 AS ends_ms
   FROM rentals r JOIN scooters s ON s.id=r.scooter_id LEFT JOIN reservations rs ON rs.id=r.reservation_id`;
 
-module.exports = { pkg, scooter, rental, payment, maint, reservation, loadForMail, RENTAL_SQL, addMins };
+module.exports = { refundOf, pkg, scooter, rental, payment, maint, reservation, loadForMail, RENTAL_SQL, addMins };

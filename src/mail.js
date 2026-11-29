@@ -53,7 +53,8 @@ async function sendReset(to, name, link) {
 const COPY = {
   received: ['We received your reservation', 'Thank you! Your payment receipt is now <b>pending verification</b>. We will review it and send you another email once your reservation is confirmed — usually within 30 minutes.'],
   confirmed: ['Your reservation is confirmed ✓', 'Great news — your reservation is <b>confirmed</b>. Please arrive on time at Fairview Terraces and present your reference number. The balance is payable on arrival. Riders who claimed a discount should bring the same valid ID they uploaded.'],
-  rejected: ['We could not confirm your reservation', 'Unfortunately we could not verify your payment or documents, so this reservation was <b>not confirmed</b>. Your reservation fee will be <b>refunded in full</b> to the GCash number you paid from. Please check your receipt and ID photo and book again, or visit our counter for help.'],
+  rejected: ['We could not confirm your reservation', 'Unfortunately this reservation was <b>not confirmed</b>. Your reservation fee will be <b>refunded in full</b> to the GCash number you paid from. Refunds usually take <b>24–48 hours</b> to complete, and we will email you once it has been sent.'],
+  refunded: ['Your refund has been sent', 'We have sent your reservation fee back to the GCash number you paid from. It should already show in your GCash transaction history.'],
   cancelled: ['Your reservation was cancelled', 'As you requested, this reservation has been <b>cancelled</b> and the scooters were released. As stated in our Booking Policies, the reservation fee for a cancellation is not refunded.'],
   rescheduled: ['Your reservation was moved', 'Your reservation now has the <b>new date and time</b> shown below. Everything else stays the same.'],
   reminder: ['Your ride is today 🛴', 'Just a reminder that your scooter ride is <b>today</b>. Please arrive a few minutes early at our counter in Fairview Terraces and show your reference number. The balance is payable on arrival.'],
@@ -62,8 +63,10 @@ async function sendReservation(kind, r) {
   const [title, lead] = COPY[kind];
   const idNote = ['confirmed', 'rejected', 'cancelled'].includes(kind) && r.riders.some((x) => x.disc)
     ? '<p style="font-size:13px;line-height:1.6;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:10px 12px">🔒 <b>Your privacy:</b> the valid ID photo you uploaded was used only to check your discount and has now been <b>permanently deleted</b> from our system.</p>' : '';
-  const html = shell(title, `<p style="font-size:14px;line-height:1.6">Hi ${esc(r.holderName)},<br>${lead}</p>${idNote}${detailsTable(r)}<p style="font-size:12px;color:#6b7280;line-height:1.6">Reservation fees secure your slot and are deducted from the final rental payment. They are refunded if we reject or can't confirm your booking, and are not refunded for cancellations or no-shows.</p>`);
-  const text = `Hi ${r.holderName},\n${title}\nReference: ${r.ref}\n${r.pkgName} · ${r.dateLabel} at ${r.timeLabel} · ${r.riders.length} scooter(s)\nTotal ${peso(r.total)} · Fee paid ${peso(r.fee)} · Balance ${peso(r.balance)}`;
+  const why = kind === 'rejected' && r.rejectReason ? `<p style="font-size:13px;line-height:1.6;background:#fef2f2;border:1px solid #fecaca;border-radius:8px;padding:10px 12px"><b>Reason:</b> ${esc(r.rejectReason)}</p>` : '';
+  const rf = kind === 'refunded' ? `<p style="font-size:13px;line-height:1.6;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:10px 12px"><b>Refunded:</b> ${peso(r.fee)}${r.refund && r.refund.ref ? ` · GCash reference <b>${esc(r.refund.ref)}</b>` : ''}</p>` : '';
+  const html = shell(title, `<p style="font-size:14px;line-height:1.6">Hi ${esc(r.holderName)},<br>${lead}</p>${why}${rf}${idNote}${detailsTable(r)}<p style="font-size:12px;color:#6b7280;line-height:1.6">Reservation fees secure your slot and are deducted from the final rental payment. They are refunded if we reject or can't confirm your booking, and are not refunded for cancellations or no-shows.</p>`);
+  const text = `Hi ${r.holderName},\n${title}${kind === 'rejected' && r.rejectReason ? '\nReason: ' + r.rejectReason : ''}\nReference: ${r.ref}\n${r.pkgName} · ${r.dateLabel} at ${r.timeLabel} · ${r.riders.length} scooter(s)\nTotal ${peso(r.total)} · Fee paid ${peso(r.fee)} · Balance ${peso(r.balance)}`;
   return send(r.holderEmail, `${title} — ${r.ref}`, html, text);
 }
 async function notifyStaff(r) {

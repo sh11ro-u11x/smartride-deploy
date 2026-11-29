@@ -30,7 +30,7 @@ router.get('/admin/bootstrap', staff, asyncH(async (req, res) => {
     q(`${shape.RENTAL_SQL} WHERE r.status='active' OR r.id > (SELECT CAST(COALESCE(MAX(id),0) AS SIGNED)-200 FROM rentals) ORDER BY r.id`),
     q(`SELECT m.*, s.unit, DATE_FORMAT(m.reported_at,'%b %e, %Y') AS rep FROM maintenance_logs m JOIN scooters s ON s.id=m.scooter_id ORDER BY m.id DESC LIMIT 300`),
     q(`SELECT r.*, u.first_name, u.last_name, u.phone AS uphone, u.email AS uemail,
-         DATE_FORMAT(r.res_date,'%Y-%m-%d') AS d, TIME_FORMAT(r.res_time,'%H:%i') AS t, UNIX_TIMESTAMP(r.created_at)*1000 AS created_ms
+         DATE_FORMAT(r.res_date,'%Y-%m-%d') AS d, TIME_FORMAT(r.res_time,'%H:%i') AS t, UNIX_TIMESTAMP(r.created_at)*1000 AS created_ms, DATE_FORMAT(r.refunded_at,'%b %e, %Y %l:%i %p') AS refunded_label
        FROM reservations r JOIN users u ON u.id=r.user_id ORDER BY r.id DESC LIMIT 300`),
     q(`SELECT p.*, DATE_FORMAT(paid_at,'%Y-%m-%d') AS d, DATE_FORMAT(paid_at,'%l:%i %p') AS t FROM payments p ORDER BY p.id DESC LIMIT 3000`),
     isOwner ? q(`SELECT h.*, p.name, DATE_FORMAT(h.changed_at,'%b %e, %Y') AS d FROM price_history h JOIN packages p ON p.id=h.package_id ORDER BY h.id DESC LIMIT 100`) : Promise.resolve([]),
@@ -50,14 +50,15 @@ router.get('/admin/bootstrap', staff, asyncH(async (req, res) => {
 }));
 
 /* ───────── reservations ───────── */
-async function decide(ref, to, checker) {
+async function decide(ref, to, checker, reason) {
   const info = await tx(async (c) => {
     const [rows] = await c.query(
       `SELECT r.*, u.first_name, u.last_name FROM reservations r JOIN users u ON u.id=r.user_id WHERE r.ref=? FOR UPDATE`, [ref]);
     const r = rows[0];
     if (!r) throw new HttpError(404, 'Reservation not found.');
     if (r.status !== 'pending') throw new HttpError(409, 'Only pending reservations can be confirmed or rejected.');
-    await c.query('UPDATE reservations SET status=? WHERE id=?', [to, r.id]);
+    if (to === 'rejected') await c.query("UPDATE reservations SET status='rejected', reject_reason=?, refund_status='pending' WHERE id=?", [reason, r.id]);
+    else await c.query('UPDATE reservations SET status=? WHERE id=?', [to, r.id]);
     // Privacy (RA 10173): the valid-ID photos were only needed to check the discount, so they are
     // permanently deleted now. Only a record of who checked them and when is kept.
     const [ids] = await c.query('SELECT id, id_file FROM reservation_riders WHERE reservation_id=? AND id_file IS NOT NULL', [r.id]);
@@ -75,7 +76,27 @@ async function decide(ref, to, checker) {
   try { const m = await shape.loadForMail(info.id); if (m) await mail.sendReservation(to, m); } catch (e) { console.error('[mail]', e.message); }
 }
 router.post('/reservations/:ref/confirm', staff, asyncH(async (req, res) => { await decide(req.params.ref, 'confirmed', req.user.first_name + ' ' + req.user.last_name); res.json({ ok: true }); }));
-router.post('/reservations/:ref/reject', staff, asyncH(async (req, res) => { await decide(req.params.ref, 'rejected', req.user.first_name + ' ' + req.user.last_name); res.json({ ok: true }); }));
+router.post('/reservations/:ref/reject', staff, asyncH(async (req, res) => {
+  const reason = str((req.body || {}).reason, 500);
+  if (reason.length < 5) throw new HttpError(400, 'Please tell the customer why the reservation was rejected.');
+  await decide(req.params.ref, 'rejected', req.user.first_name + ' ' + req.user.last_name, reason);
+  res.json({ ok: true });
+}));
+
+// Owner: the reservation fee was sent back to the customer's GCash
+router.post('/reservations/:ref/refunded', owner, asyncH(async (req, res) => {
+  const gref = str((req.body || {}).gcashRef, 60);
+  const id = await tx(async (c) => {
+    const [[r]] = await c.query('SELECT id, status, refund_status FROM reservations WHERE ref=? FOR UPDATE', [req.params.ref]);
+    if (!r) throw new HttpError(404, 'Reservation not found.');
+    if (r.refund_status !== 'pending') throw new HttpError(409, r.refund_status === 'refunded' ? 'This refund was already marked as sent.' : 'This reservation has no refund to send.');
+    await c.query("UPDATE reservations SET refund_status='refunded', refund_ref=?, refunded_at=NOW(), refunded_by=? WHERE id=?",
+      [gref || null, req.user.first_name + ' ' + req.user.last_name, r.id]);
+    return r.id;
+  });
+  try { const m = await shape.loadForMail(id); if (m) await mail.sendReservation('refunded', m); } catch (e) { console.error('[mail]', e.message); }
+  res.json({ ok: true });
+}));
 
 router.post('/reservations/:ref/riders/:i/verify', staff, asyncH(async (req, res) => {
   const rows = await q('SELECT rr.id, rr.id_verified, rr.discount_type, rr.id_file, r.status FROM reservation_riders rr JOIN reservations r ON r.id=rr.reservation_id WHERE r.ref=? ORDER BY rr.id', [req.params.ref]);

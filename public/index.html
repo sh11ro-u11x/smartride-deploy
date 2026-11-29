@@ -333,6 +333,10 @@ table.dt{width:100%;border-collapse:collapse;font-size:12.5px;min-width:680px}
 .mycard .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .mycard .acts .btn{padding:9px 14px;font-size:13px}
 .sp-x{background:#f3f4f6;color:#4b5563}
+.mycard .rj{margin-top:10px;font-size:12.5px;line-height:1.55;background:var(--rdl);border:1px solid var(--rdb);border-radius:var(--r);padding:8px 10px;color:#7f1d1d}
+.rf-st{margin-top:8px;display:flex;gap:8px;align-items:flex-start;font-size:12.5px;line-height:1.55;color:#374151;background:var(--aml);border:1px solid #fde68a;border-radius:var(--r);padding:8px 10px}
+.rf-st.done{background:var(--gnl);border-color:var(--gnb)}.rf-st .sp{flex-shrink:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.chip{border:1px solid var(--bd);background:var(--wh);border-radius:99px;padding:6px 10px;font-size:12px;text-align:left;cursor:pointer}.chip.on,.chip:hover{border-color:var(--p);background:var(--pl)}
 .mycard .why{margin-top:10px;font-size:12.5px;color:var(--gr);background:var(--bg);border-radius:var(--r);padding:8px 10px}
 .mx-cancel{color:var(--rd)!important;border-color:var(--rdb)!important}
 @media(max-width:520px){.mycard .acts .btn{flex:1 1 100%}}
@@ -454,7 +458,7 @@ table.dt{width:100%;border-collapse:collapse;font-size:12.5px;min-width:680px}
     <div class="faq">
       <details><summary>Do I need to book online?</summary><p>No — walk-ins are welcome while scooters are free. Booking online holds your scooters for your chosen date and time.</p></details>
       <details><summary>How much is the reservation fee?</summary><p>₱100 per scooter, paid by GCash when you book. It is deducted from your total, and you pay the balance at our counter.</p></details>
-      <details><summary>Can I get a refund?</summary><p>If we reject your booking or don't confirm it before your date, your fee is refunded in full to the GCash number you paid from. The fee is not refunded for cancellations or no-shows. See our <button type="button" class="plink" onclick="openPolicies()">Booking Policies</button>.</p></details>
+      <details><summary>Can I get a refund?</summary><p>If we reject your booking or don't confirm it before your date, your fee is refunded in full to the GCash number you paid from, usually within 24–48 hours. You can follow it in My Bookings. The fee is not refunded for cancellations or no-shows. See our <button type="button" class="plink" onclick="openPolicies()">Booking Policies</button>.</p></details>
       <details><summary>Who can get the discounted rate?</summary><p>Senior Citizens, PWDs and Students. Pick the discount for that rider when booking and upload a photo of a valid ID. Bring the same ID when you pick up your scooter.</p></details>
       <details><summary>What if I return the scooter late?</summary><p id="faq-ot">Under 15 minutes late is free. After that, overtime is added — see the table in our Booking Policies.</p></details>
       <details><summary>How do I pay the balance?</summary><p>At our counter when you pick up your scooter, by cash or GCash.</p></details>
@@ -633,6 +637,21 @@ table.dt{width:100%;border-collapse:collapse;font-size:12.5px;min-width:680px}
 
 <div class="modal" id="receiptModal"><div class="mbox"><button class="mx" onclick="closeM('receiptModal')">✕</button><div class="mt" id="rc-title">GCash Receipt</div><div class="ms" id="rc-meta"></div><div id="rc-body"></div><button class="btn btn-s" style="margin-top:16px;width:100%" onclick="closeM('receiptModal')">Close</button></div></div>
 <div class="modal" id="idModal"><div class="mbox"><button class="mx" onclick="closeM('idModal')">✕</button><div class="mt" id="id-title">Valid ID</div><div class="ms" id="id-meta"></div><div id="id-body"></div><div class="note n-or" style="margin-top:4px;font-size:11.5px">Check: ID matches the rider's name · ID is valid and not expired · ID type matches the discount category.</div><button class="btn btn-s" style="margin-top:14px;width:100%" onclick="closeM('idModal')">Close</button></div></div>
+<div class="modal" id="rejModal" role="dialog" aria-modal="true" aria-labelledby="rej-title"><div class="mbox"><button class="mx" aria-label="Close" onclick="closeM('rejModal')">✕</button>
+  <div class="mt" id="rej-title">Reject reservation</div><div class="ms" id="rej-sub"></div>
+  <div class="fg"><label class="fl">Reason shown to the customer <span class="req">*</span></label>
+    <div class="chips" id="rej-chips"><button type="button" class="chip" onclick="pickReason(this)">The GCash receipt is unclear or can't be verified.</button><button type="button" class="chip" onclick="pickReason(this)">The amount paid doesn't match the reservation fee.</button><button type="button" class="chip" onclick="pickReason(this)">The valid ID is unclear, expired, or doesn't match the rider's name.</button><button type="button" class="chip" onclick="pickReason(this)">No scooters are available at the requested time.</button><button type="button" class="chip" onclick="pickReason(this)">The same payment was already used for another booking.</button></div>
+    <textarea class="inp" id="rej-reason" rows="3" maxlength="500" placeholder="Pick a reason above or type your own message to the customer"></textarea>
+    <div class="em" id="e-rej-reason">Please tell the customer why (at least 5 characters).</div></div>
+  <div class="note n-or" style="margin-top:4px">The customer is emailed this reason. Their reservation fee is marked <b>refund pending</b> and will appear under <b>Refunds</b> until the owner sends it back. <span id="rej-id"></span></div>
+  <div style="display:flex;gap:10px;margin-top:16px"><button class="btn btn-o" style="flex:1" onclick="closeM('rejModal')">Cancel</button><button class="btn btn-d" style="flex:1" id="rej-btn" onclick="saveReject()">Reject &amp; notify</button></div>
+</div></div>
+<div class="modal" id="refModal" role="dialog" aria-modal="true" aria-labelledby="ref-title"><div class="mbox"><button class="mx" aria-label="Close" onclick="closeM('refModal')">✕</button>
+  <div class="mt" id="ref-title">Mark refund as sent</div><div class="ms" id="ref-sub"></div>
+  <div class="fg"><label class="fl">GCash reference no. of the refund <span style="text-transform:none;letter-spacing:0;font-weight:500">(optional)</span></label><input class="inp" id="ref-gref" maxlength="60" inputmode="numeric" placeholder="e.g. 1012345678901"><div class="hint">Shown to the customer so they can find it in their GCash history.</div></div>
+  <div class="note n-or">Only click this after you have sent the money back. The customer is emailed and their booking will show <b>Refunded</b>.</div>
+  <div style="display:flex;gap:10px;margin-top:16px"><button class="btn btn-o" style="flex:1" onclick="closeM('refModal')">Not yet</button><button class="btn btn-p" style="flex:1" id="ref-btn" onclick="saveRefund()">Yes, I've sent it</button></div>
+</div></div>
 <div class="modal" id="confirmModal"><div class="mbox"><div class="mt" id="cf-title">Confirm</div><div class="ms" id="cf-msg" style="margin-bottom:20px"></div><div style="display:flex;gap:10px;justify-content:flex-end"><button class="btn btn-s" onclick="closeM('confirmModal')">Cancel</button><button class="btn btn-p" id="cf-ok" onclick="doConfirm()">Confirm</button></div></div></div>
 <div class="modal" id="endModal"><div class="mbox"><button class="mx" onclick="closeM('endModal')">✕</button><div class="mt">End Rental</div><div class="ms" id="end-sub"></div><div id="end-sum" style="background:var(--bg);border-radius:var(--r);padding:12px 14px;margin-bottom:14px"></div><div class="note n-am" style="margin-bottom:16px">Ending the rental stops the LCD timer and marks the scooter as Available.</div><div style="display:flex;gap:10px;justify-content:flex-end"><button class="btn btn-s" onclick="closeM('endModal')">Cancel</button><button class="btn btn-d" onclick="confirmEnd()">End Rental & Stop Timer</button></div></div></div>
 <div class="modal" id="timerModal"><div class="mbox">
@@ -679,7 +698,7 @@ table.dt{width:100%;border-collapse:collapse;font-size:12.5px;min-width:680px}
   <div class="ms">Please read before you reserve. These rules apply to online bookings and walk-ins.</div>
   <div class="pnote">
     <h4>Reservation fee</h4><p>₱100 per scooter, paid by GCash when you book. It secures your slot and is deducted from your total; you pay the balance at our counter.</p>
-    <h4>Refunds</h4><ul style="margin:6px 0 0 18px;padding:0;line-height:1.6"><li><b>We reject your booking, or don't confirm it before your date:</b> your ₱100 per scooter is refunded in full to the GCash number you paid from.</li><li><b>You cancel, or don't show up:</b> the reservation fee is not refunded.</li></ul>
+    <h4>Refunds</h4><ul style="margin:6px 0 0 18px;padding:0;line-height:1.6"><li><b>We reject your booking, or don't confirm it before your date:</b> your ₱100 per scooter is refunded in full to the GCash number you paid from, usually within <b>24–48 hours</b>. You can follow the refund in My Bookings, and we email you when it has been sent.</li><li><b>You cancel, or don't show up:</b> the reservation fee is not refunded.</li></ul>
     <h4>Overtime</h4><p>Your ride time starts when you receive your scooter. If you return it late, we add:</p>
     <div class="tw"><table class="pol-t"><thead><tr><th>Minutes late</th><th>Added charge</th></tr></thead><tbody id="pol-ot"></tbody></table></div>
     <p style="margin-top:8px">Overtime is charged at the regular rate for all riders. Endless Ride has no time limit, so it has no overtime.</p>
@@ -841,7 +860,7 @@ new MutationObserver(()=>linkLabels()).observe(document.body,{childList:true,sub
 linkLabels();
 /* ═════════ MY BOOKINGS ═════════ */
 let MYRES=[],rsRef=null,lastBooked=null;
-const MYST={pending:['sp-w','Waiting for confirmation'],confirmed:['sp-a','Confirmed'],started:['sp-d','Ride started'],rejected:['sp-l','Not confirmed · fee refunded'],expired:['sp-x','Expired · fee refunded'],cancelled:['sp-x','Cancelled']};
+const MYST={pending:['sp-w','Waiting for confirmation'],confirmed:['sp-a','Confirmed'],started:['sp-d','Ride started'],rejected:['sp-l','Not confirmed'],expired:['sp-x','Expired'],cancelled:['sp-x','Cancelled']};
 const changeable=r=>['pending','confirmed'].includes(r.status)&&(r.date>todayStr()||(r.date===todayStr()&&r.time>nowHM()));
 async function loadMyRes(){
   const box=$('my-list');
@@ -849,13 +868,21 @@ async function loadMyRes(){
   if(!MYRES.length){box.innerHTML=`<div class="card empty">You have no bookings yet. <button type="button" class="plink" onclick="showPage('book')">Book a ride</button></div>`;return}
   box.innerHTML=MYRES.map(r=>{const st=MYST[r.status]||['sp-x',r.status],c=changeable(r);
     return `<div class="mycard"><div class="top"><div><h3>${esc(r.pkgName)}</h3><div class="meta">${fmtDate(r.date)} · ${fmt12(r.time)} · ${r.pax} scooter${r.pax>1?'s':''}</div></div><span class="sp ${st[0]}">${st[1]}</span></div>
-      <div class="meta">Ref <b>${esc(r.ref)}</b> · Total ${peso(r.total)} · Fee paid ${peso(r.fee)} · Balance ${peso(r.balance)}<br>Riders: ${r.riders.map(x=>esc(x.name)+(x.disc?' ('+esc(DISC_LABEL[x.disc]||x.disc)+')':'')).join(', ')}</div>
+      <div class="meta">Ref <b>${esc(r.ref)}</b> · Total ${peso(r.total)} · Fee paid ${peso(r.fee)}${['pending','confirmed','started'].includes(r.status)?' · Balance '+peso(r.balance):''}<br>Riders: ${r.riders.map(x=>esc(x.name)+(x.disc?' ('+esc(DISC_LABEL[x.disc]||x.disc)+')':'')).join(', ')}</div>
       ${c?`<div class="acts"><button class="btn btn-p" onclick="openResched('${r.ref}')">Move to another date/time</button><button class="btn btn-o mx-cancel" onclick="cancelMy('${r.ref}')">Cancel booking</button><button class="btn btn-s" onclick="icsFor('${r.ref}')">📅 Add to Calendar</button></div>`
-        :`<div class="why">${whyLocked(r)}</div>`}</div>`}).join('');
+        :(r.rejectReason?'':`<div class="why">${whyLocked(r)}</div>`)}${refundBox(r)}</div>`}).join('');
+}
+function refundBox(r){
+  const f=r.refund||{};if(!f.status||f.status==='none')return '';
+  const why=r.rejectReason?`<div class="rj"><b>${r.status==='expired'?'What happened':'Why it wasn’t confirmed'}:</b> ${esc(r.rejectReason)}</div>`:'';
+  const steps=f.status==='refunded'
+    ?`<div class="rf-st done"><span class="sp sp-a">Refunded ✓</span><span>${peso(r.fee)} was sent back to your GCash${f.at?' on '+esc(f.at):''}${f.ref?' · GCash ref <b>'+esc(f.ref)+'</b>':''}.</span></div>`
+    :`<div class="rf-st"><span class="sp sp-w">Refund pending</span><span>We'll send ${peso(r.fee)} back to the GCash number you paid from. Refunds usually take <b>24–48 hours</b>; this changes to <b>Refunded</b> and we email you once it's sent.</span></div>`;
+  return why+steps;
 }
 function whyLocked(r){
   if(['pending','confirmed'].includes(r.status))return 'This booking’s start time has passed, so it can no longer be moved or cancelled online. Please visit our counter for help.';
-  return {started:'Your ride has started — enjoy!',rejected:'We couldn’t confirm this booking. Your reservation fee will be refunded to the GCash number you paid from.',expired:'We didn’t confirm this booking before its date. Your reservation fee will be refunded to the GCash number you paid from.',cancelled:'You cancelled this booking.'}[r.status]||'';
+  return {started:'Your ride has started — enjoy!',rejected:'We couldn’t confirm this booking.',expired:'We didn’t confirm this booking before its date.',cancelled:'You cancelled this booking.'}[r.status]||'';
 }
 const DISC_LABEL={senior:'Senior Citizen',pwd:'PWD',student:'Student'};
 function cancelMy(ref){const r=MYRES.find(x=>x.ref===ref);if(!r)return;
