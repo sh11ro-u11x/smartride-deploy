@@ -485,6 +485,9 @@ cd /var/www/smartride && git pull && npm ci --omit=dev && pm2 restart smartride
 
 ---
 
+## Home page hero and page backgrounds
+The How It Works page opens with a dark navy hero: a glowing orange arc, the headline with highlighted words, an "Open now / Opens 11 AM" badge (Manila time), a Book a Ride button and a scrolling strip of key facts. While you are at the top of the home page the header turns see-through with the white logo; it becomes solid again once you scroll. The other public pages (Packages, FAQs, Book a Ride, My Bookings) show a faded, blurred black-and-white photo of the counter behind the content (public/img/bg-mall.jpg). To use a different photo, replace that file with another wide JPG of the same name. The moving strip stops for visitors who turn on "reduce motion".
+
 ## Dark and light mode
 The moon/sun button sits next to Sign In on the public site, and in the top bar of the staff and owner dashboard (next to the phone menu on small screens). The first visit follows the device's own setting; once someone taps the button, their choice is saved in that browser and kept across pages and visits. In dark mode the logo switches to a white version (letsride-logo-white.png and scooter-logo-white.png in public/img) so the navy parts stay visible. The Let's Ride orange stays the same in both modes, and text on orange buttons and cards stays dark so it is easy to read. No database changes are needed.
 
