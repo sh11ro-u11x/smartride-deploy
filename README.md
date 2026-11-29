@@ -485,6 +485,9 @@ cd /var/www/smartride && git pull && npm ci --omit=dev && pm2 restart smartride
 
 ---
 
+## Dark and light mode
+The moon/sun button sits next to Sign In on the public site, and in the top bar of the staff and owner dashboard (next to the phone menu on small screens). The first visit follows the device's own setting; once someone taps the button, their choice is saved in that browser and kept across pages and visits. In dark mode the logo switches to a white version (letsride-logo-white.png and scooter-logo-white.png in public/img) so the navy parts stay visible. The Let's Ride orange stays the same in both modes, and text on orange buttons and cards stays dark so it is easy to read. No database changes are needed.
+
 ## Overtime fees
 When staff end a rental after its timer ran out, the system adds the overtime fee automatically. It goes into **Payments** (type *Overtime*) and into the revenue, the dashboard, AI Analytics and the Excel export.
 - Less than 15 min late: grace period, no fee

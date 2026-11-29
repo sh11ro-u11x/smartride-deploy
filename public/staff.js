@@ -19,6 +19,7 @@ function buildSidebar(){
   $('sidebar').innerHTML=`<div class="sb-logo"><img class="slogo" src="/img/scooter-logo.png" alt=""><div><div class="bname">SmartRide</div><div class="btag" style="display:block">Management</div></div></div>`
   +NAV.filter(n=>!n[2]||owner).map(n=>`<div class="nav-i" data-ap="${n[0]}" onclick="showAP('${n[0]}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[n[0]]}</svg>${n[1]}</div>`).join('')
   +`<div class="sb-bot"><div class="nav-i" role="button" tabindex="0" onclick="adminLogout()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>Log Out</div></div>`;
+  if(typeof themeLogos==='function')themeLogos();
 }
 function toggleSb(open){$('sidebar').classList.toggle('open',open);$('sbOv').classList.toggle('open',open)}
 function showAP(id){
@@ -36,7 +37,8 @@ function renderTopbar(){
   if(!adminUser)return;const {pend,refs,n}=alertsCount(),owner=adminUser.role==='owner';
   const h=new Date().getHours(),greet=h<12?'Good morning':h<18?'Good afternoon':'Good evening';
   $('adm-top').innerHTML=`<div class="greet">${greet}, <b>${esc(adminUser.name.split(' ')[0])}</b></div><div class="upill"><div class="av">${esc(ini(adminUser.name))}</div><div><b>${esc(adminUser.name)}</b><small>${owner?'Owner':'Staff'}</small></div></div>`;
-  const mb=$('mb-r');if(mb)mb.innerHTML=`<div class="av" title="${esc(adminUser.name)}">${esc(ini(adminUser.name))}</div>`;
+  $('adm-top').querySelector('.upill').insertAdjacentHTML('beforebegin',thmBtn());
+  const mb=$('mb-r');if(mb)mb.innerHTML=thmBtn()+`<div class="av" title="${esc(adminUser.name)}">${esc(ini(adminUser.name))}</div>`;
 }
 function revenueChart(){
   const days=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);days.push(dstr(d))}
@@ -51,7 +53,7 @@ function revenueChart(){
   $('dash-chart').innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Revenue for the last 7 days: ${days.map((dd,i)=>fmtDate(dd)+' '+peso(vals[i])).join(', ')}">
     ${grid}<rect x="${tx-18}" y="${T}" width="36" height="${H-T-B}" rx="8" fill="var(--a-soft)"/>
     <path d="${d} L${x(6)},${y(0)} L${x(0)},${y(0)} Z" fill="rgba(239,169,69,.12)"/><path d="${d}" fill="none" stroke="var(--p)" stroke-width="3" stroke-linecap="round"/>
-    <circle cx="${tx}" cy="${ty}" r="5" fill="#fff" stroke="var(--pt)" stroke-width="3"/>
+    <circle cx="${tx}" cy="${ty}" r="5" fill="var(--wh)" stroke="var(--pt)" stroke-width="3"/>
     <g class="tip"><rect x="${tx-tw/2}" y="${Math.max(0,ty-34)}" width="${tw}" height="22" rx="6"/><text x="${tx}" y="${Math.max(0,ty-34)+15}" text-anchor="middle">${tip}</text></g>${lab}</svg>`;
 }
 function renderFleet(){
@@ -59,7 +61,7 @@ function renderFleet(){
   $('dash-fleet').innerHTML=`<div class="fleet"><div class="top">Let's Ride <small>${SC.length} scooters</small></div>
     <div class="big">${a} <span>available now</span></div>
     <div class="bar" role="img" aria-label="${a} available, ${r} rented, ${m} in maintenance"><i class="a" style="width:${a/n*100}%"></i><i class="r" style="width:${r/n*100}%"></i><i class="m" style="width:${m/n*100}%"></i></div>
-    <div class="leg"><span><i style="background:#16a34a"></i>${a} available</span><span><i style="background:#9a5800"></i>${r} rented</span><span><i style="background:#6b7280"></i>${m} maintenance</span></div></div>`;
+    <div class="leg"><span><i style="background:#16a34a"></i>${a} available</span><span><i style="background:#7a4600"></i>${r} rented</span><span><i style="background:#4b5563"></i>${m} maintenance</span></div></div>`;
 }
 function renderUpcoming(){
   const now=todayStr()+' '+new Date().toTimeString().slice(0,5);
@@ -135,7 +137,7 @@ function resCard(r){
   <p>${esc(pn)} · ${fmtDate(r.date)} · ${fmt12(r.time)} · ${r.riders.length} scooter${r.riders.length>1?'s':''}<br>Res. Fee: ${peso(r.fee)} · Balance: ${peso(r.balance)}${r.riders.length>1?'<br>Riders: '+r.riders.map(x=>esc(x.name)).join(', '):''}</p>
   <div class="rf">Ref: ${r.ref}${discs.map(x=>`<span class="sp sp-w">${DISC[x.disc]}${x.verified?' ✓':''}</span>`).join('')}</div>
   ${r.gcash&&r.gcash.number?`<div class="hint" style="margin-top:4px">GCash ${esc(r.gcash.number)} · ${esc(r.gcash.name)} · Ref ${esc(r.gcash.ref)}</div>`:''}
-  ${r.rejectReason&&r.status==='rejected'?`<div class="hint" style="margin-top:4px;color:#7f1d1d"><b>Reason sent:</b> ${esc(r.rejectReason)}</div>`:''}
+  ${r.rejectReason&&r.status==='rejected'?`<div class="hint" style="margin-top:4px;color:var(--rd)"><b>Reason sent:</b> ${esc(r.rejectReason)}</div>`:''}
   ${r.refund&&r.refund.status==='pending'?`<div class="hint" style="margin-top:4px"><span class="sp sp-w">Refund pending</span> ${peso(r.fee)} to send back by GCash${adminUser.role==='owner'?'':' — the owner marks it once sent'}</div>`:''}
   ${(r.status==='rejected'||(r.status==='expired'&&r.rejectReason))&&(!r.refund||r.refund.status==='none')?`<div class="hint" style="margin-top:4px"><span class="sp sp-m">No refund</span> no valid payment was received</div>`:''}
   ${r.refund&&r.refund.status==='refunded'?`<div class="hint" style="margin-top:4px"><span class="sp sp-a">Refunded ✓</span> ${esc(r.refund.at)}${r.refund.by?' · by '+esc(r.refund.by):''}${r.refund.ref?' · GCash ref '+esc(r.refund.ref):''}</div>`:''}
@@ -262,7 +264,7 @@ function askEnd(rid){
   $('end-sub').textContent=`End the rental for ${r.unit}?`;
   const late=r.endsAt==null?0:Math.max(0,Math.floor((Date.now()-r.endsAt)/60000)),fee=otFee(late);
   $('end-sum').innerHTML=[['Scooter',r.unit+' · '+scooter(r.unit).color],['Renter',r.renter],['Package',r.pkgName],['Time In',r.startLabel],['Timer',r.endsAt==null?'Open (no timer)':(t.done?'Overtime '+t.text:'Remaining '+t.text)]].map(([a,b])=>`<div class="sumrow" style="padding:5px 0;border:none"><span>${a}</span><span>${esc(b)}</span></div>`).join('')
-    +(fee>0?`<div class="sumrow" style="padding:8px 0 4px;border:none;border-top:1px dashed #e5e7eb;margin-top:4px"><span style="color:var(--rd);font-weight:700">Overtime Fee (${late} min late)</span><span style="color:var(--rd);font:800 16px var(--font)">${peso(fee)}</span></div><div class="radios" style="margin-top:6px"><label><input type="radio" name="end-m" value="cash" checked onchange="endPay()"> Cash</label><label><input type="radio" name="end-m" value="gcash" onchange="endPay()"> GCash</label></div>
+    +(fee>0?`<div class="sumrow" style="padding:8px 0 4px;border:none;border-top:1px dashed var(--bd);margin-top:4px"><span style="color:var(--rd);font-weight:700">Overtime Fee (${late} min late)</span><span style="color:var(--rd);font:800 16px var(--font)">${peso(fee)}</span></div><div class="radios" style="margin-top:6px"><label><input type="radio" name="end-m" value="cash" checked onchange="endPay()"> Cash</label><label><input type="radio" name="end-m" value="gcash" onchange="endPay()"> GCash</label></div>
       <div class="end-gc hidden" id="end-gc"><div class="upz" role="button" tabindex="0" aria-label="Upload overtime GCash receipt" onclick="$('end-file').click()"><b>Upload GCash receipt</b><span>Required for GCash payments</span></div><div id="end-prev"></div><input type="file" id="end-file" accept="image/*" class="hidden" onchange="endFile(this)"><div class="em" id="e-end-file">Please attach the customer's GCash receipt.</div>
         <div class="fg" style="margin:10px 0 0"><label class="fl" for="end-ref">GCash reference no. <span class="req">*</span></label><input class="inp" id="end-ref" inputmode="numeric" maxlength="24" placeholder="From the receipt"><div class="em" id="e-end-ref">Enter the reference number from the receipt.</div></div></div>`
       :(r.endsAt!=null&&late>0?`<div class="hint" style="margin-top:6px">${late} min late — within the 15-minute grace period, no overtime fee.</div>`:''));
@@ -453,7 +455,7 @@ function renderAnalytics(){
   const ring=(n,l,col)=>`<div style="text-align:center"><div class="ring" style="border-color:${col};color:${col}">${n}</div><div class="hint">${l}</div></div>`;
   $('an-fleet').innerHTML=ring(c('available'),'Available','#16a34a')+ring(c('rented'),'Rented','#EFA945')+ring(c('maintenance'),'Maintenance','#6b7280');
   const TP=todayPays(),g=TP.filter(p=>p.method==='GCash').reduce((s,p)=>s+p.amount,0),ca=TP.filter(p=>p.method==='Cash').reduce((s,p)=>s+p.amount,0),t=(g+ca)||1;
-  $('an-split').innerHTML=ring(peso(g),'GCash '+Math.round(g/t*100)+'%','#2563eb')+ring(peso(ca),'Cash '+Math.round(ca/t*100)+'%','#6b7280');
+  $('an-split').innerHTML=ring(peso(g),'GCash '+Math.round(g/t*100)+'%','var(--bl)')+ring(peso(ca),'Cash '+Math.round(ca/t*100)+'%','var(--gr)');
   const by={};TP.forEach(p=>by[p.customer]=(by[p.customer]||0)+p.amount);
   $('an-top').innerHTML=Object.entries(by).sort((a,b)=>b[1]-a[1]).slice(0,4).map(([n,v])=>`<div style="display:flex;justify-content:space-between;background:var(--bg);border-radius:7px;padding:8px 10px;font-size:12.5px"><span>${esc(n)}</span><b>${peso(v)}</b></div>`).join('');
   const rev=TP.reduce((s,p)=>s+p.amount,0);
