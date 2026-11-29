@@ -667,7 +667,7 @@ summary,label.consent,.chip,.pkg-opt[role=radio],.upz{cursor:pointer}
 @keyframes hxm{to{transform:translateX(-50%)}}
 @keyframes hxGlow{from{opacity:0;transform:translate(-50%,60px)}to{opacity:1;transform:translateX(-50%)}}
 @keyframes hxUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-#pg-howto.active{animation:none}
+#pg-home.active{animation:none}
 /* header sits on the hero while at the top of the home page */
 .topbar{transition:background-color .25s ease,border-color .25s ease}
 body.on-hero .topbar{background:transparent;border-bottom-color:transparent}
@@ -682,19 +682,30 @@ body.on-hero #authArea .btn-s{background:rgba(255,255,255,.06);border-color:rgba
 body.on-hero .chip-u{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.18);color:#fff}
 /* faded photo behind the other pages */
 #bgph{position:fixed;inset:0;z-index:-1;pointer-events:none;background:url(/img/bg-mall.jpg) center 40%/cover no-repeat;opacity:0;transition:opacity .4s ease;-webkit-mask-image:linear-gradient(180deg,#000 0%,rgba(0,0,0,.55) 55%,rgba(0,0,0,.25) 100%);mask-image:linear-gradient(180deg,#000 0%,rgba(0,0,0,.55) 55%,rgba(0,0,0,.25) 100%)}
-body:not([data-pg=howto]) #bgph{opacity:.12}
-[data-theme=dark] body:not([data-pg=howto]) #bgph{opacity:.1}
+body:not([data-pg=home]) #bgph{opacity:.12}
+[data-theme=dark] body:not([data-pg=home]) #bgph{opacity:.1}
+
+/* Home page = hero only, filling the screen */
+#pg-home .hx{min-height:calc(100svh - 64px);display:flex;flex-direction:column}
+@media(min-width:720px){#pg-home .hx{min-height:100svh}}
+#pg-home .hx-in{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center}
+#pg-home .hx-in>*{max-width:100%}
+.pg-h1{font-size:26px;margin:4px 0 6px}
+.mobnav button{white-space:nowrap}
+@media(max-width:480px){#pg-home .hx-cta{width:100%}}
+@media(max-width:380px){.mobnav button{font-size:10.5px;padding-left:2px;padding-right:2px}}
 </style>
 </head>
-<body data-pg="howto">
+<body data-pg="home">
 
 <!-- ═══════════ PUBLIC SITE ═══════════ -->
 <div id="site">
   <div id="bgph" aria-hidden="true"></div>
   <header class="topbar">
-    <div class="brand" role="link" tabindex="0" aria-label="Let's Ride home" onclick="showPage('howto')" title="Let's Ride Scooter Rental"><img class="blogo" src="/img/letsride-logo.png" alt="Let's Ride Scooter Rental"></div>
+    <div class="brand" role="link" tabindex="0" aria-label="Let's Ride home" onclick="showPage('home')" title="Let's Ride Scooter Rental"><img class="blogo" src="/img/letsride-logo.png" alt="Let's Ride Scooter Rental"></div>
     <nav class="tnav">
-      <button data-pg="howto" class="on" onclick="showPage('howto')">How It Works</button>
+      <button data-pg="home" class="on" onclick="showPage('home')">Home</button>
+      <button data-pg="howto" onclick="showPage('howto')">How It Works</button>
       <button data-pg="packages" onclick="showPage('packages')">Packages</button>
       <button data-pg="faq" onclick="showPage('faq')">FAQs</button>
       <button data-pg="book" onclick="showPage('book')">Book a Ride</button>
@@ -790,22 +801,25 @@ body:not([data-pg=howto]) #bgph{opacity:.12}
   </div></section>
 
   <!-- HOW -->
-  <section class="page active" id="pg-howto"><div class="hx" id="hx">
+  <section class="page active" id="pg-home"><div class="hx" id="hx">
     <div class="hx-glow" aria-hidden="true"></div>
     <div class="hx-in">
       <p class="hx-badge"><b id="hx-open"><i></i>Open now</b><span>11 AM – 8 PM · Fairview Terraces</span></p>
       <h1 class="hx-t"><span class="hl">Ride</span> Fairview Terraces <br class="hx-br">on an <span class="hl">e-scooter.</span></h1>
-      <p class="hx-s">Reserve online in about two minutes and skip the line, or walk in at our counter. Rides from <b id="lp-from">₱125</b>.</p>
+      <p class="hx-s">Reserve online in about two minutes and skip the line, or walk in at our counter. Rides start at&nbsp;<b id="lp-from">₱125</b>.</p>
       <div class="hx-cta">
         <button type="button" class="hx-book" onclick="showPage('book')"><span class="hx-av"><img src="/img/scooter-logo-white.png" alt="" width="26" height="23"></span><span>Book a Ride</span><span class="hx-ar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>
         <button type="button" class="hx-ghost" onclick="showPage('packages')">See packages</button>
       </div>
     </div>
-    <div class="hx-strip"><div class="hx-track"><div class="hx-set"><span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8v4l3 2"/><circle cx="12" cy="12" r="9"/></svg>Open daily, 11:00 AM – 8:00 PM</span><span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 8v-3a1 1 0 0 0-1-1H6a2 2 0 0 0 0 4h12a1 1 0 0 1 1 1v3m0 4v3a1 1 0 0 1-1 1H6a2 2 0 0 1-2-2V6"/><path d="M20 12v4h-4a2 2 0 0 1 0-4h4"/></svg>₱100 per scooter by GCash</span><span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/></svg>Discounts for Seniors, PWDs & Students</span><span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M3 7l9 6 9-6"/></svg>Confirmation by email, ~30 min</span><span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="10" r="3"/><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/></svg>Ayala Malls Fairview Terraces</span><span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>Walk-ins welcome</span></div><div class="hx-set" aria-hidden="true"><span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8v4l3 2"/><circle cx="12" cy="12" r="9"/></svg>Open daily, 11:00 AM – 8:00 PM</span><span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 8v-3a1 1 0 0 0-1-1H6a2 2 0 0 0 0 4h12a1 1 0 0 1 1 1v3m0 4v3a1 1 0 0 1-1 1H6a2 2 0 0 1-2-2V6"/><path d="M20 12v4h-4a2 2 0 0 1 0-4h4"/></svg>₱100 per scooter by GCash</span><span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/></svg>Discounts for Seniors, PWDs & Students</span><span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M3 7l9 6 9-6"/></svg>Confirmation by email, ~30 min</span><span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="10" r="3"/><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/></svg>Ayala Malls Fairview Terraces</span><span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>Walk-ins welcome</span></div></div></div>
+    <div class="hx-strip"><div class="hx-track"><div class="hx-set"><span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8v4l3 2"/><circle cx="12" cy="12" r="9"/></svg>Open daily, 11:00 AM – 8:00 PM</span><span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/></svg>Discounts for Seniors, PWDs & Students</span><span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="10" r="3"/><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/></svg>Ayala Malls Fairview Terraces</span><span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>Walk-ins welcome</span></div><div class="hx-set" aria-hidden="true"><span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8v4l3 2"/><circle cx="12" cy="12" r="9"/></svg>Open daily, 11:00 AM – 8:00 PM</span><span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/></svg>Discounts for Seniors, PWDs & Students</span><span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="10" r="3"/><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/></svg>Ayala Malls Fairview Terraces</span><span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>Walk-ins welcome</span></div></div></div>
   </div>
-  <div class="inner" style="max-width:620px">
+  </section>
+
+  <!-- HOW -->
+  <section class="page" id="pg-howto"><div class="inner" style="max-width:620px">
     
-    <h2 class="sec-h" style="margin-top:8px">How to book online</h2><p class="sub" style="margin-bottom:22px">Six quick steps from choosing a ride to getting your confirmation.</p>
+    <h1 class="sec-h pg-h1">How It Works</h1><p class="sub" style="margin-bottom:22px">Six quick steps from choosing a ride to getting your confirmation.</p>
     <div class="how"><i>1</i><div><b>Register or Sign In</b><span>Create a free account or sign in. Your account is the contact for the whole booking — we send every update to your email.</span></div></div>
     <div class="how"><i>2</i><div><b>Choose Package, Date & Time</b><span>Select from our ride packages and how many scooters you need.</span></div></div>
     <div class="how"><i>3</i><div><b>Fill in Rider Details</b><span>Add an optional name for each rider and pick a discount for anyone who qualifies. Senior Citizens, PWDs and Students upload a valid ID.</span></div></div>
@@ -860,11 +874,12 @@ body:not([data-pg=howto]) #bgph{opacity:.12}
   <footer class="pfoot" role="contentinfo"><span>© Let's Ride Scooter Rental · Fairview Terraces</span><span class="pf-links"><button type="button" class="plink" style="color:var(--gr)" onclick="openPolicies()">Booking Policies</button> · <button type="button" class="plink" style="color:var(--gr)" onclick="openPrivacy()">Privacy Notice</button></span></footer>
 
   <nav class="mobnav">
-    <button data-pg="howto" class="on" onclick="showPage('howto')"><svg class="hi hi-home" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="roof" d="M5 12l-2 0l9 -9l9 9l-2 0"/><path class="house" d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7"/><path class="door" d="M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6"/></svg>How It Works</button>
+    <button data-pg="home" class="on" onclick="showPage('home')"><svg class="hi hi-home" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="roof" d="M5 12l-2 0l9 -9l9 9l-2 0"/><path class="house" d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7"/><path class="door" d="M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6"/></svg>Home</button>
+    <button data-pg="howto" onclick="showPage('howto')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2"/><circle cx="4.5" cy="12" r="1.2"/><circle cx="4.5" cy="18" r="1.2"/></svg>How To</button>
     <button data-pg="packages" onclick="showPage('packages')"><svg class="hi hi-dash" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect class="r1" width="7" height="9" x="3" y="3" rx="1"/><rect class="r2" width="7" height="5" x="14" y="3" rx="1"/><rect class="r3" width="7" height="9" x="14" y="12" rx="1"/><rect class="r4" width="7" height="5" x="3" y="16" rx="1"/></svg>Packages</button>
     <button data-pg="faq" onclick="showPage('faq')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>FAQs</button>
     <button data-pg="book" onclick="showPage('book')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="12" y1="13" x2="12" y2="19"/><line x1="9" y1="16" x2="15" y2="16"/></svg>Book</button>
-    <button data-pg="myres" class="hidden" id="mnav-myres" onclick="showPage('myres')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="13" y2="16"/></svg>My Bookings</button>
+    <button data-pg="myres" class="hidden" id="mnav-myres" onclick="showPage('myres')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="13" y2="16"/></svg>Bookings</button>
   </nav>
 </div>
 
@@ -1370,11 +1385,11 @@ async function act(fn,okMsg){
 let currentUser=null,adminUser=null,afterLogin=null;
 let bk={pkgKey:'',pax:1,riders:[],ref:null,receipt:'',receiptName:''};
 
-const PAGES=['book','packages','howto','faq','myres'];
+const PAGES=['home','book','packages','howto','faq','myres'];
 function showPage(id,fromHistory){
-  if(!PAGES.includes(id)){id='howto';if(location.hash)history.replaceState(null,'',location.pathname+location.search)}
+  if(!PAGES.includes(id)){id='home';if(location.hash)history.replaceState(null,'',location.pathname+location.search)}
   if(id==='myres'&&!currentUser){afterLogin=()=>showPage('myres');toast('Please sign in to see your bookings.','info');openAuth('login');return}
-  if(!fromHistory&&location.hash!=='#'+id)history.pushState({pg:id},'',(id==='howto'?location.pathname+location.search:'#'+id));
+  if(!fromHistory&&location.hash!=='#'+id)history.pushState({pg:id},'',(id==='home'?location.pathname+location.search:'#'+id));
   document.querySelectorAll('#site .page').forEach(p=>p.classList.toggle('active',p.id==='pg-'+id));
   if(id==='myres')loadMyRes();
   document.querySelectorAll('[data-pg]').forEach(b=>b.classList.toggle('on',b.dataset.pg===id));
@@ -1382,7 +1397,7 @@ function showPage(id,fromHistory){
   if(id==='book')loadPublic().then(()=>{renderBookPackages();refreshPax()}).catch(()=>{});
   window.scrollTo(0,0);heroTop();
 }
-window.addEventListener('popstate',()=>showPage((location.hash||'#howto').slice(1),true));
+window.addEventListener('popstate',()=>showPage((location.hash||'#home').slice(1),true));
 
 /* theme */
 const THM_SVG='<svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
@@ -1394,14 +1409,14 @@ function toggleTheme(){const t=curTheme()==='dark'?'light':'dark';document.docum
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',e=>{let t=null;try{t=localStorage.getItem('sr-theme')}catch(_){}if(!t){document.documentElement.setAttribute('data-theme',e.matches?'dark':'light');syncThemeBtns();themeLogos()}})}catch(e){}
 
 /* home hero */
-function heroTop(){const on=document.body.dataset.pg==='howto'&&!$('site').classList.contains('hidden')&&window.scrollY<24;if(document.body.classList.contains('on-hero')!==on){document.body.classList.toggle('on-hero',on);themeLogos()}}
+function heroTop(){const on=document.body.dataset.pg==='home'&&!$('site').classList.contains('hidden')&&window.scrollY<24;if(document.body.classList.contains('on-hero')!==on){document.body.classList.toggle('on-hero',on);themeLogos()}}
 let heroRaf=0;window.addEventListener('scroll',()=>{if(!heroRaf)heroRaf=requestAnimationFrame(()=>{heroRaf=0;heroTop()})},{passive:true});
 function heroOpen(){const b=$('hx-open');if(!b)return;const t=nowHM(),open=t>='11:00'&&t<'20:00';b.lastChild.textContent=open?'Open now':'Opens 11 AM';b.classList.toggle('shut',!open)}
 heroOpen();setInterval(heroOpen,60000);
 heroTop();themeLogos();
 function updateAuth(){
   ['nav-myres','mnav-myres'].forEach(i=>{const b=$(i);if(b)b.classList.toggle('hidden',!currentUser)});
-  if(!currentUser&&$('pg-myres').classList.contains('active'))showPage('howto');
+  if(!currentUser&&$('pg-myres').classList.contains('active'))showPage('home');
   const a=$('authArea');
   if(currentUser){const ini=currentUser.name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
     a.innerHTML=thmBtn()+`<div class="chip-u"><div class="av">${esc(ini)}</div>${esc(currentUser.name.split(' ')[0])}</div><button class="btn btn-s btn-sm" onclick="customerLogout()">Log Out</button>`}
@@ -1672,7 +1687,7 @@ function syncTimeLimits(){const pk=curPkg(),last=latestStart(pk.mins),t=$('bk-ti
 
 /* ═════════ INIT ═════════ */
 renderBookPackages();renderPublicPackages();initBookInputs();updateAuth();refreshPax();goStep(1);
-if(location.hash&&location.hash!=='#howto'&&location.hash.slice(1)!=='myres')showPage(location.hash.slice(1),true);
+if(location.hash&&location.hash!=='#home'&&location.hash.slice(1)!=='myres')showPage(location.hash.slice(1),true);
 (async function init(){
   try{await loadPublic();renderBookPackages();renderPublicPackages();refreshPax()}catch(e){toast(e.message,'err')}
   try{const d=await api('/api/auth/me');if(d.user)await onSignedIn(d.user,true)}catch(e){}
