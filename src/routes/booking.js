@@ -24,6 +24,65 @@ router.get('/availability', asyncH(async (req, res) => {
   res.json(await freeScooters(pool, date, time, p ? p.minutes : 60));
 }));
 
+// Customer: their own reservations (newest first)
+router.get('/my/reservations', customer, asyncH(async (req, res) => {
+  const rows = await q(`SELECT r.*, DATE_FORMAT(r.res_date,'%Y-%m-%d') AS d, TIME_FORMAT(r.res_time,'%H:%i') AS t, p.minutes
+                          FROM reservations r LEFT JOIN packages p ON p.id=r.package_id
+                         WHERE r.user_id=? ORDER BY r.res_date DESC, r.res_time DESC LIMIT 100`, [req.user.id]);
+  const ids = rows.map((r) => r.id);
+  const riders = ids.length ? await q('SELECT reservation_id, name, discount_type FROM reservation_riders WHERE reservation_id IN (?) ORDER BY id', [ids]) : [];
+  res.json({ reservations: rows.map((r) => ({
+    ref: r.ref, status: r.status, pkgName: r.package_name, minutes: Number(r.minutes || 0), date: r.d, time: r.t, pax: r.pax,
+    total: r.total, fee: r.fee, balance: r.balance,
+    riders: riders.filter((x) => x.reservation_id === r.id).map((x) => ({ name: x.name, disc: x.discount_type || '' })),
+  })) });
+}));
+
+// a customer may change a booking only while it is pending/confirmed and before its start time
+async function ownChangeable(c, ref, userId) {
+  const [[r]] = await c.query(`SELECT r.*, DATE_FORMAT(r.res_date,'%Y-%m-%d') AS d, TIME_FORMAT(r.res_time,'%H:%i') AS t
+                                 FROM reservations r WHERE r.ref=? AND r.user_id=? FOR UPDATE`, [ref, userId]);
+  if (!r) throw new HttpError(404, 'Reservation not found.');
+  if (!['pending', 'confirmed'].includes(r.status)) throw new HttpError(409, 'Only pending or confirmed reservations can be changed.');
+  if (r.d < todayStr() || (r.d === todayStr() && r.t <= nowHM())) throw new HttpError(409, 'This reservation has already started. Please visit our counter for help.');
+  return r;
+}
+
+router.post('/my/reservations/:ref/cancel', customer, asyncH(async (req, res) => {
+  const id = await tx(async (c) => {
+    const r = await ownChangeable(c, String(req.params.ref), req.user.id);
+    await c.query("UPDATE reservations SET status='cancelled' WHERE id=?", [r.id]);
+    const [ids] = await c.query('SELECT id, id_file FROM reservation_riders WHERE reservation_id=? AND id_file IS NOT NULL', [r.id]);
+    for (const x of ids) {   // RA 10173: the ID photo is no longer needed
+      await c.query("DELETE FROM files WHERE name=? AND kind='ids'", [x.id_file]);
+      await c.query("UPDATE reservation_riders SET id_file=NULL, id_deleted_at=NOW(), id_checked_by='System (cancelled by customer)' WHERE id=?", [x.id]);
+    }
+    return r.id;
+  });
+  const m = await shape.loadForMail(id);
+  if (m) await Promise.all([mail.sendReservation('cancelled', m).catch(() => {}), mail.notifyStaffChange(m, 'cancelled').catch(() => {})]);
+  res.json({ ok: true });
+}));
+
+router.post('/my/reservations/:ref/reschedule', customer, asyncH(async (req, res) => {
+  const d = req.body || {}, date = String(d.date || ''), time = String(d.time || '');
+  if (!validDate(date) || date < todayStr()) throw new HttpError(400, 'Please choose today or a future date.');
+  if (!/^\d{2}:\d{2}$/.test(time) || time < '11:00' || time > '20:00') throw new HttpError(400, 'Please choose a time between 11:00 AM and 8:00 PM.');
+  if (date === todayStr() && time <= nowHM()) throw new HttpError(400, 'That time has already passed. Please choose a later time.');
+  const id = await tx(async (c) => {
+    await c.query('SELECT n FROM ref_seq WHERE id = 1 FOR UPDATE');
+    const r = await ownChangeable(c, String(req.params.ref), req.user.id);
+    const [[p]] = await c.query('SELECT minutes FROM packages WHERE id=?', [r.package_id]);
+    const { free } = await freeScooters(c, date, time, p ? p.minutes : 60, r.id);
+    if (r.pax > free) throw new HttpError(409, free ? `Only ${free} scooter${free === 1 ? ' is' : 's are'} free at that time. Please pick another time.` : 'All scooters are booked at that time. Please pick another time.');
+    await c.query('UPDATE reservations SET res_date=?, res_time=?, reminder_sent_at=NULL WHERE id=?', [date, time + ':00', r.id]);
+    return r.id;
+  });
+  const m = await shape.loadForMail(id);
+  if (m) await Promise.all([mail.sendReservation('rescheduled', m).catch(() => {}), mail.notifyStaffChange(m, 'rescheduled').catch(() => {})]);
+  res.json({ ok: true });
+}));
+
 // Customer: get a reference number to put in the GCash note before paying
 router.post('/reservations/ref', customer, asyncH(async (req, res) => {
   const ref = await tx(async (c) => {

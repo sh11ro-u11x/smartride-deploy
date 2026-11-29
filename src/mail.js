@@ -53,13 +53,16 @@ async function sendReset(to, name, link) {
 const COPY = {
   received: ['We received your reservation', 'Thank you! Your payment receipt is now <b>pending verification</b>. We will review it and send you another email once your reservation is confirmed — usually within 30 minutes.'],
   confirmed: ['Your reservation is confirmed ✓', 'Great news — your reservation is <b>confirmed</b>. Please arrive on time at Fairview Terraces and present your reference number. The balance is payable on arrival. Riders who claimed a discount should bring the same valid ID they uploaded.'],
-  rejected: ['We could not confirm your reservation', 'Unfortunately we could not verify your payment or documents, so this reservation was <b>not confirmed</b>. Please check your receipt and ID photo and book again, or visit our counter for help. Reservation fees are non-refundable as stated in our policy.'],
+  rejected: ['We could not confirm your reservation', 'Unfortunately we could not verify your payment or documents, so this reservation was <b>not confirmed</b>. Your reservation fee will be <b>refunded in full</b> to the GCash number you paid from. Please check your receipt and ID photo and book again, or visit our counter for help.'],
+  cancelled: ['Your reservation was cancelled', 'As you requested, this reservation has been <b>cancelled</b> and the scooters were released. As stated in our Booking Policies, the reservation fee for a cancellation is not refunded.'],
+  rescheduled: ['Your reservation was moved', 'Your reservation now has the <b>new date and time</b> shown below. Everything else stays the same.'],
+  reminder: ['Your ride is today 🛴', 'Just a reminder that your scooter ride is <b>today</b>. Please arrive a few minutes early at our counter in Fairview Terraces and show your reference number. The balance is payable on arrival.'],
 };
 async function sendReservation(kind, r) {
   const [title, lead] = COPY[kind];
-  const idNote = kind !== 'received' && r.riders.some((x) => x.disc)
+  const idNote = ['confirmed', 'rejected', 'cancelled'].includes(kind) && r.riders.some((x) => x.disc)
     ? '<p style="font-size:13px;line-height:1.6;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:10px 12px">🔒 <b>Your privacy:</b> the valid ID photo you uploaded was used only to check your discount and has now been <b>permanently deleted</b> from our system.</p>' : '';
-  const html = shell(title, `<p style="font-size:14px;line-height:1.6">Hi ${esc(r.holderName)},<br>${lead}</p>${idNote}${detailsTable(r)}<p style="font-size:12px;color:#6b7280;line-height:1.6">Reservation fees secure your slot, are deducted from the final rental payment, and are non-refundable for cancellations or no-shows.</p>`);
+  const html = shell(title, `<p style="font-size:14px;line-height:1.6">Hi ${esc(r.holderName)},<br>${lead}</p>${idNote}${detailsTable(r)}<p style="font-size:12px;color:#6b7280;line-height:1.6">Reservation fees secure your slot and are deducted from the final rental payment. They are refunded if we reject or can't confirm your booking, and are not refunded for cancellations or no-shows.</p>`);
   const text = `Hi ${r.holderName},\n${title}\nReference: ${r.ref}\n${r.pkgName} · ${r.dateLabel} at ${r.timeLabel} · ${r.riders.length} scooter(s)\nTotal ${peso(r.total)} · Fee paid ${peso(r.fee)} · Balance ${peso(r.balance)}`;
   return send(r.holderEmail, `${title} — ${r.ref}`, html, text);
 }
@@ -69,10 +72,16 @@ async function notifyStaff(r) {
   const html = shell('New reservation to verify', `<p style="font-size:14px">${esc(r.holderName)} just submitted a reservation. Open the Reservations page to check the receipt${r.riders.some((x) => x.disc) ? ' and discount ID(s)' : ''}.</p>${detailsTable(r)}`);
   return send(to, `New reservation ${r.ref} — ${r.holderName}`, html, `New reservation ${r.ref} from ${r.holderName}. Please verify it in the management system.`);
 }
+async function notifyStaffChange(r, what) {
+  const to = process.env.NOTIFY_EMAIL;
+  if (!to) return false;
+  const html = shell(`Reservation ${what}`, `<p style="font-size:14px">${esc(r.holderName)} ${what} reservation ${esc(r.ref)} from their account.</p>${detailsTable(r)}`);
+  return send(to, `Reservation ${r.ref} ${what} — ${r.holderName}`, html, `${r.holderName} ${what} reservation ${r.ref}.`);
+}
 async function sendOtp(to, name, code) {
   const html = shell('Verify your email', `<p style="font-size:14px;line-height:1.6">Hi ${esc(name)},<br>Use this code to finish creating your Let's Ride account:</p>
 <p style="margin:20px 0;text-align:center"><span style="display:inline-block;font-family:'Courier New',monospace;font-size:32px;font-weight:bold;letter-spacing:10px;background:#fdf3e3;border:1px solid #f3d7a6;border-radius:10px;padding:14px 22px;color:#1a1a1a">${esc(code)}</span></p>
 <p style="font-size:12px;color:#6b7280;line-height:1.6">The code expires in <b>10 minutes</b>. If you didn't try to sign up, you can ignore this email — no account will be created.</p>`);
   return send(to, `${code} is your Let's Ride verification code`, html, `Hi ${name},\nYour Let's Ride verification code is ${code}. It expires in 10 minutes.\nIf you didn't sign up, ignore this email.`);
 }
-module.exports = { sendReset, sendReservation, notifyStaff, sendOtp };
+module.exports = { sendReset, sendReservation, notifyStaff, notifyStaffChange, sendOtp };

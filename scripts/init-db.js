@@ -23,10 +23,11 @@ const mysql = require('mysql2/promise');
   await addColumn('reservation_riders', 'id_deleted_at', 'DATETIME NULL');
   await addColumn('rentals', 'overtime_fee', 'INT UNSIGNED NOT NULL DEFAULT 0');
   const [st] = await conn.query("SELECT column_type AS t FROM information_schema.columns WHERE table_schema=? AND table_name='reservations' AND column_name='status'", [name]);
-  if (st.length && !/expired/.test(st[0].t)) {
-    await conn.query("ALTER TABLE reservations MODIFY COLUMN status ENUM('pending','confirmed','rejected','started','expired') NOT NULL DEFAULT 'pending'");
-    console.log('  + added reservation status expired');
+  if (st.length && !/cancelled/.test(st[0].t)) {
+    await conn.query("ALTER TABLE reservations MODIFY COLUMN status ENUM('pending','confirmed','rejected','started','expired','cancelled') NOT NULL DEFAULT 'pending'");
+    console.log('  + added reservation statuses expired/cancelled');
   }
+  await addColumn('reservations', 'reminder_sent_at', 'DATETIME NULL');
   const [ty] = await conn.query("SELECT column_type AS t FROM information_schema.columns WHERE table_schema=? AND table_name='payments' AND column_name='type'", [name]);
   if (ty.length && !/Overtime/.test(ty[0].t)) {
     await conn.query("ALTER TABLE payments MODIFY COLUMN type ENUM('Regular','Discounted','Reservation Fee','Overtime') NOT NULL");

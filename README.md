@@ -493,19 +493,26 @@ When staff end a rental after its timer ran out, the system adds the overtime fe
 
 The End Rental window shows the fee before ending and lets staff pick Cash or GCash. The rates follow the package prices, so if the owner changes the 30-min or 1-hour package price, the overtime rate changes too. Rentals with no timer (Endless Ride) never get an overtime fee.
 
+## Customer features
+- **My Bookings** (shown after a customer signs in): status of each reservation, reference number, totals, and — before the ride starts — **Add to Calendar**, **Move** (checks free scooters for the new time) and **Cancel** (fee not refunded, ID photos deleted). Staff get an email about each move or cancellation (`NOTIFY_EMAIL`) and see cancelled bookings in Reservations → Cancelled.
+- **How It Works** page also has **Visit Us** (location, hours, contact email from `CONTACT_EMAIL`) and an **FAQ**. Edit these in `public/index.html` (search for `id="visit"` and `class="faq"`).
+- **Link previews:** when the site link is shared on Facebook or Messenger it shows `public/img/og-image.png`. If your site address changes from `smartride-deploy.vercel.app`, update the `og:image` line at the top of `public/index.html`.
+- **Staff screens load separately:** their code is in `public/staff.js` and downloads only when a staff or owner account signs in, so the customer page is about a third of its old size. If you edit `staff.js`, change the `?v=` number in `STAFF_JS` in `index.html` so browsers fetch the new copy.
+
 ## Booking Policies and availability
 - **Booking Policies** (footer link, Register form, Packages, How It Works, receipt step) is one text in `public/index.html` → `id="policyModal"`. The overtime amounts are filled in automatically from the 30-minute and 1-hour package prices. **Have the owner confirm the refund rules** before launch: refunded when staff reject or don't confirm in time; not refunded for cancellations or no-shows.
 - **Availability per time slot:** the booking form asks the server how many scooters are free for the chosen date, time and package (`src/availability.js`). It subtracts reservations (pending and confirmed) that overlap in time, scooters under maintenance, and — for today — rentals still out. Endless Ride counts until the end of the day. The server checks again when the booking is submitted, so two people can't take the same last scooters.
 - **Past times:** for today, only times after the current Philippine time can be booked.
 
 ## Automatic data cleanup (retention)
-Runs once a day at about 1:00 AM (Vercel Cron, needs `CRON_SECRET`) and also whenever staff open the dashboard, so it works on your laptop too. Code: `src/retention.js`.
+Runs once a day at about 8:00 AM Philippine time (Vercel Cron, needs `CRON_SECRET`) and also whenever staff open the dashboard, so it works on your laptop too. Code: `src/retention.js`.
 | What | When |
 |---|---|
 | Pending reservations nobody answered | Marked **Expired** the day after the reservation date; their ID photos are deleted |
 | Riders' phone numbers and emails on reservations | Erased 1 year after the reservation date (name, date and package stay) |
 | Payments, GCash receipts, rentals, reservations | Kept for 5 years as the Tax Code requires (Sec. 235, as amended by RA 11976), deleted after the 6th full year |
 | Unused sign-up codes and password-reset links | Deleted once expired |
+| Confirmed bookings for today | A reminder email is sent to the customer (once per booking; again if they move it) |
 
 ## Starting fresh (reset revenue and reservations to 0)
 Deletes **all** reservations, rentals, payments and uploaded receipts/IDs. Accounts, packages, scooters and maintenance logs stay. Reference numbers start again at 0001. **This cannot be undone.**

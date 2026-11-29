@@ -8,6 +8,9 @@
 // Runs once a day (Vercel Cron → /api/cron/retention) and also when staff open the dashboard.
 const { q, tx } = require('./db');
 const { todayStr, yearNow } = require('./util');
+const { nowHM } = require('./availability');
+const mail = require('./mail');
+const shape = require('./shape');
 
 let lastRun = 0;
 
@@ -51,6 +54,16 @@ async function runRetention() {
   // 4. leftover one-time codes
   await q('DELETE FROM pending_registrations WHERE expires_at < NOW()').catch(() => {});
   await q('DELETE FROM password_resets WHERE expires_at < NOW()').catch(() => {});
+
+  // 5. reminder email on the day of the ride (confirmed bookings that haven't started yet)
+  const due = await q("SELECT id FROM reservations WHERE status='confirmed' AND res_date=? AND TIME_FORMAT(res_time,'%H:%i') > ? AND reminder_sent_at IS NULL", [today, nowHM()]);
+  out.reminders = 0;
+  for (const r of due) {
+    const claimed = await q('UPDATE reservations SET reminder_sent_at=NOW() WHERE id=? AND reminder_sent_at IS NULL', [r.id]);
+    if (!claimed.affectedRows) continue;
+    const m = await shape.loadForMail(r.id);
+    if (m && await mail.sendReservation('reminder', m).catch(() => false)) out.reminders++;
+  }
 
   lastRun = Date.now();
   return out;

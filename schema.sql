@@ -113,8 +113,9 @@ CREATE TABLE IF NOT EXISTS reservations (
   total INT UNSIGNED NOT NULL,
   fee INT UNSIGNED NOT NULL,
   balance INT UNSIGNED NOT NULL,
-  status ENUM('pending','confirmed','rejected','started','expired') NOT NULL DEFAULT 'pending',   -- expired = never answered before its date
+  status ENUM('pending','confirmed','rejected','started','expired','cancelled') NOT NULL DEFAULT 'pending',   -- expired = never answered before its date
   receipt_file VARCHAR(80) NULL,
+  reminder_sent_at DATETIME NULL,                   -- morning-of reminder email
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   KEY idx_res_status (status),
   KEY idx_res_user (user_id),
