@@ -94,6 +94,7 @@ function resCard(r){
   <div class="rf">Ref: ${r.ref}${discs.map(x=>`<span class="sp sp-w">${DISC[x.disc]}${x.verified?' ✓':''}</span>`).join('')}</div>
   ${r.rejectReason&&r.status==='rejected'?`<div class="hint" style="margin-top:4px;color:#7f1d1d"><b>Reason sent:</b> ${esc(r.rejectReason)}</div>`:''}
   ${r.refund&&r.refund.status==='pending'?`<div class="hint" style="margin-top:4px"><span class="sp sp-w">Refund pending</span> ${peso(r.fee)} to send back by GCash${adminUser.role==='owner'?'':' — the owner marks it once sent'}</div>`:''}
+  ${r.status==='rejected'&&(!r.refund||r.refund.status==='none')?`<div class="hint" style="margin-top:4px"><span class="sp sp-m">No refund</span> no valid payment was received</div>`:''}
   ${r.refund&&r.refund.status==='refunded'?`<div class="hint" style="margin-top:4px"><span class="sp sp-a">Refunded ✓</span> ${esc(r.refund.at)}${r.refund.by?' · by '+esc(r.refund.by):''}${r.refund.ref?' · GCash ref '+esc(r.refund.ref):''}</div>`:''}
   ${discs.some(x=>x.idDeleted)?`<div class="hint" style="margin-top:4px">🔒 ID photo${discs.length>1?'s':''} permanently deleted${discs[0].idDeleted?' on '+esc(discs[0].idDeleted):''}${discs[0].checkedBy?' · checked by '+esc(discs[0].checkedBy):''}${discs.every(x=>x.verified)?' · marked verified':''}</div>`:''}</div>
   <div class="acts">${act}</div></div>`;
@@ -436,11 +437,14 @@ let rejRef=null,refRef=null;
 function rejectRes(ref){const r=resBy(ref);rejRef=ref;
   $('rej-sub').textContent=`${r.holder.name} · ${ref} · fee ${peso(r.fee)}`;$('rej-reason').value='';setErr('rej-reason',false);
   document.querySelectorAll('#rej-chips .chip').forEach(c=>c.classList.remove('on'));
+  document.querySelectorAll('input[name=rej-rf]').forEach(x=>x.checked=false);setErr('rej-rf',false);rejRefundNote();
   $('rej-id').textContent=r.riders.some(x=>x.idData)?'The uploaded ID photo(s) will be permanently deleted.':'';openM('rejModal')}
-function pickReason(b){document.querySelectorAll('#rej-chips .chip').forEach(c=>c.classList.toggle('on',c===b));$('rej-reason').value=b.textContent;setErr('rej-reason',false);$('rej-reason').focus()}
-async function saveReject(){const reason=$('rej-reason').value.trim();if(!setErr('rej-reason',reason.length<5))return;
+function rejRefundNote(){const v=(document.querySelector('input[name=rej-rf]:checked')||{}).value;setErr('rej-rf',false);
+  $('rej-note').firstChild.textContent=v==='yes'?'The customer is emailed this reason. Their fee goes to Refunds to send until the owner returns it. ':v==='no'?'The customer is emailed this reason and told no refund is due because no valid payment was received. ':'The customer is emailed this reason. '}
+function pickReason(b){document.querySelectorAll('#rej-chips .chip').forEach(c=>c.classList.toggle('on',c===b));const rf=document.querySelector('input[name=rej-rf][value='+b.dataset.refund+']');if(rf){rf.checked=true;rejRefundNote()}$('rej-reason').value=b.textContent;setErr('rej-reason',false);$('rej-reason').focus()}
+async function saveReject(){const reason=$('rej-reason').value.trim(),rv=(document.querySelector('input[name=rej-rf]:checked')||{}).value;const okR=setErr('rej-reason',reason.length<5),okF=setErr('rej-rf',!rv);if(!okR||!okF)return;
   const b=$('rej-btn');if(b.disabled)return;setBusy(b,true,'Rejecting…');
-  try{if(await act(()=>api('/api/reservations/'+rejRef+'/reject',{method:'POST',body:{reason}}),'Reservation rejected — the customer was emailed the reason'))closeM('rejModal')}finally{setBusy(b,false)}}
+  try{if(await act(()=>api('/api/reservations/'+rejRef+'/reject',{method:'POST',body:{reason,refund:rv==='yes'}}),'Reservation rejected — the customer was emailed the reason'))closeM('rejModal')}finally{setBusy(b,false)}}
 function markRefunded(ref){const r=resBy(ref);refRef=ref;$('ref-sub').textContent=`Send ${peso(r.fee)} to ${r.holder.name} (${r.holder.phone||'GCash number on their receipt'}) · ${ref}`;$('ref-gref').value='';openM('refModal')}
 async function saveRefund(){const b=$('ref-btn');if(b.disabled)return;setBusy(b,true,'Saving…');
   try{if(await act(()=>api('/api/reservations/'+refRef+'/refunded',{method:'POST',body:{gcashRef:$('ref-gref').value.trim()}}),'Refund marked as sent — the customer was emailed'))closeM('refModal')}finally{setBusy(b,false)}}

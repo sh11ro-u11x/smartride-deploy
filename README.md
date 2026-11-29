@@ -495,7 +495,8 @@ The End Rental window shows the fee before ending and lets staff pick Cash or GC
 
 ## Rejections and refunds
 - **Reject** asks staff for a reason (pick a common one or type a message). The customer gets it by email and sees it in **My Bookings**.
-- A rejected booking — or one that expired because nobody answered it — is marked **Refund pending**. It appears in **Reservations → Refunds to send**.
+- When rejecting, staff also choose whether to **refund the fee**. Picking an invalid or reused GCash receipt sets it to **No** automatically (no valid payment was received, so nothing is refunded); other reasons set it to **Yes**. Staff can change the choice.
+- A rejection with a refund — or a booking that expired because nobody answered it — is marked **Refund pending** and appears in **Reservations → Refunds to send**.
 - After sending the money back by GCash, the **owner** clicks **💸 Mark as Refunded** (optionally entering the GCash reference number). The customer is emailed and My Bookings changes to **Refunded ✓**. Staff accounts can see refund status but only the owner can mark it.
 - The Booking Policies and FAQ tell customers refunds usually take 24–48 hours.
 

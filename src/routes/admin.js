@@ -50,14 +50,14 @@ router.get('/admin/bootstrap', staff, asyncH(async (req, res) => {
 }));
 
 /* ───────── reservations ───────── */
-async function decide(ref, to, checker, reason) {
+async function decide(ref, to, checker, reason, refund) {
   const info = await tx(async (c) => {
     const [rows] = await c.query(
       `SELECT r.*, u.first_name, u.last_name FROM reservations r JOIN users u ON u.id=r.user_id WHERE r.ref=? FOR UPDATE`, [ref]);
     const r = rows[0];
     if (!r) throw new HttpError(404, 'Reservation not found.');
     if (r.status !== 'pending') throw new HttpError(409, 'Only pending reservations can be confirmed or rejected.');
-    if (to === 'rejected') await c.query("UPDATE reservations SET status='rejected', reject_reason=?, refund_status='pending' WHERE id=?", [reason, r.id]);
+    if (to === 'rejected') await c.query('UPDATE reservations SET status=?, reject_reason=?, refund_status=? WHERE id=?', ['rejected', reason, refund ? 'pending' : 'none', r.id]);
     else await c.query('UPDATE reservations SET status=? WHERE id=?', [to, r.id]);
     // Privacy (RA 10173): the valid-ID photos were only needed to check the discount, so they are
     // permanently deleted now. Only a record of who checked them and when is kept.
@@ -79,7 +79,9 @@ router.post('/reservations/:ref/confirm', staff, asyncH(async (req, res) => { aw
 router.post('/reservations/:ref/reject', staff, asyncH(async (req, res) => {
   const reason = str((req.body || {}).reason, 500);
   if (reason.length < 5) throw new HttpError(400, 'Please tell the customer why the reservation was rejected.');
-  await decide(req.params.ref, 'rejected', req.user.first_name + ' ' + req.user.last_name, reason);
+  const refund = (req.body || {}).refund;
+  if (typeof refund !== 'boolean') throw new HttpError(400, 'Please choose whether the reservation fee will be refunded.');
+  await decide(req.params.ref, 'rejected', req.user.first_name + ' ' + req.user.last_name, reason, refund);
   res.json({ ok: true });
 }));
 

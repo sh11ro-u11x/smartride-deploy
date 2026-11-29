@@ -60,7 +60,10 @@ const COPY = {
   reminder: ['Your ride is today 🛴', 'Just a reminder that your scooter ride is <b>today</b>. Please arrive a few minutes early at our counter in Fairview Terraces and show your reference number. The balance is payable on arrival.'],
 };
 async function sendReservation(kind, r) {
-  const [title, lead] = COPY[kind];
+  let [title, lead] = COPY[kind];
+  if (kind === 'rejected' && !(r.refund && r.refund.status === 'pending')) {
+    lead = 'Unfortunately this reservation was <b>not confirmed</b> because we could not verify a valid GCash payment for it, so <b>no refund is due</b>. If you did pay, reply at our counter or contact us with your GCash reference number and we will check again.';
+  }
   const idNote = ['confirmed', 'rejected', 'cancelled'].includes(kind) && r.riders.some((x) => x.disc)
     ? '<p style="font-size:13px;line-height:1.6;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:10px 12px">🔒 <b>Your privacy:</b> the valid ID photo you uploaded was used only to check your discount and has now been <b>permanently deleted</b> from our system.</p>' : '';
   const why = kind === 'rejected' && r.rejectReason ? `<p style="font-size:13px;line-height:1.6;background:#fef2f2;border:1px solid #fecaca;border-radius:8px;padding:10px 12px"><b>Reason:</b> ${esc(r.rejectReason)}</p>` : '';
