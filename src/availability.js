@@ -1,0 +1,37 @@
+// How many scooters are free for a booking on a given date, start time and package.
+//   free = usable fleet (not deleted, not under maintenance)
+//          − rentals still out at that time (today only)
+//          − the most reservations (pending or confirmed) riding at the same moment during the booking
+// Endless rides (minutes = 0) are counted until the end of the day.
+const { todayStr } = require('./util');
+
+const DAY_END = 24 * 60;
+const toMin = (hm) => { const [h, m] = String(hm).split(':').map(Number); return h * 60 + m; };
+
+// Philippine time right now as "HH:MM"
+const nowHM = () => new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Manila', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date());
+
+async function freeScooters(c, date, time, minutes) {
+  const [[{ fleet }]] = await c.query("SELECT COUNT(*) AS fleet FROM scooters WHERE deleted_at IS NULL AND status<>'maintenance'");
+  let out = 0;
+  if (date === todayStr()) {
+    const [[r]] = await c.query("SELECT COUNT(*) AS n FROM rentals WHERE status='active' AND (ends_at IS NULL OR ends_at > ?)", [`${date} ${time}:00`]);
+    out = Number(r.n);
+  }
+  const start = toMin(time), end = minutes ? start + Number(minutes) : DAY_END;
+  const [rows] = await c.query(
+    `SELECT r.pax, TIME_FORMAT(r.res_time,'%H:%i') AS t, p.minutes
+       FROM reservations r JOIN packages p ON p.id=r.package_id
+      WHERE r.res_date=? AND r.status IN ('pending','confirmed')`, [date]);
+  const iv = rows.map((x) => { const s = toMin(x.t); return { s, e: x.minutes ? s + Number(x.minutes) : DAY_END, n: Number(x.pax) }; })
+    .filter((x) => x.s < end && start < x.e);
+  // busiest moment inside the booking: check the start and every overlapping reservation's start
+  let peak = 0;
+  for (const p of [start, ...iv.map((x) => x.s).filter((s) => s > start)]) {
+    const n = iv.reduce((a, x) => a + (x.s <= p && p < x.e ? x.n : 0), 0);
+    if (n > peak) peak = n;
+  }
+  return { free: Math.max(0, Number(fleet) - out - peak), fleet: Number(fleet) };
+}
+
+module.exports = { freeScooters, nowHM, toMin };

@@ -8,7 +8,7 @@
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap');
 *{box-sizing:border-box;margin:0;padding:0}
-:root{--p:#EFA945;--pd:#d4922e;--pl:#fdf3e3;--pp:#fff8ee;--dk:#1a1a1a;--gr:#6b7280;--gr2:#9ca3af;--gr3:#d1d5db;--bg:#f9f9f9;--wh:#fff;--bd:#e5e7eb;--rd:#ef4444;--rdl:#fef2f2;--rdb:#fecaca;--gn:#16a34a;--gnl:#dcfce7;--gnb:#bbf7d0;--bl:#2563eb;--bll:#eff6ff;--am:#d97706;--aml:#fffbeb;--font:'Sora',sans-serif;--font2:'DM Sans',sans-serif;--r:8px;--r2:12px;--r3:16px;--sh:0 1px 3px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.07)}
+:root{--pt:#9a5800;--p:#EFA945;--pd:#d4922e;--pl:#fdf3e3;--pp:#fff8ee;--dk:#1a1a1a;--gr:#6b7280;--gr2:#6b7280;--gr3:#d1d5db;--bg:#f9f9f9;--wh:#fff;--bd:#e5e7eb;--rd:#ef4444;--rdl:#fef2f2;--rdb:#fecaca;--gn:#16a34a;--gnl:#dcfce7;--gnb:#bbf7d0;--bl:#2563eb;--bll:#eff6ff;--am:#d97706;--aml:#fffbeb;--font:'Sora',sans-serif;--font2:'DM Sans',sans-serif;--r:8px;--r2:12px;--r3:16px;--sh:0 1px 3px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.07)}
 html{-webkit-tap-highlight-color:transparent}
 body{font-family:var(--font2);background:var(--bg);color:var(--dk);font-size:14px;min-height:100vh}
 button{font-family:var(--font);cursor:pointer}
@@ -17,22 +17,22 @@ h1{font:800 20px var(--font)}h2{font:800 19px var(--font);margin-bottom:3px}
 .sub{font-size:13px;color:var(--gr);margin-bottom:18px}
 .muted{color:var(--gr)}.req{color:var(--rd)}
 .btn{padding:10px 20px;border-radius:var(--r);font-size:13.5px;font-weight:700;border:1.5px solid transparent;transition:.13s}
-.btn-p{background:var(--p);color:#fff}.btn-p:hover{background:var(--pd)}
-.btn-o{background:transparent;color:var(--pd);border-color:var(--p)}
+.btn-p{background:var(--p);color:var(--dk)}.btn-p:hover{background:var(--pd)}
+.btn-o{background:transparent;color:var(--pt);border-color:var(--p)}
 .btn-s{background:var(--wh);color:var(--dk);border-color:var(--bd)}.btn-s:hover{background:var(--bg)}
 .btn-d{background:var(--rd);color:#fff}
 .btn-sm{padding:7px 13px;font-size:12px}
 .btn:disabled{opacity:.5;cursor:not-allowed}
 .btn-xs{padding:6px 11px;font-size:11px;border-radius:6px;font-weight:600;border:none}
 .btn-xs:hover{opacity:.8}
-.ic-ed{background:var(--bll);color:var(--bl)}.ic-dl{background:var(--rdl);color:var(--rd)}.ic-gn{background:var(--gnl);color:var(--gn)}.ic-or{background:var(--pl);color:var(--pd)}.ic-gr{background:#f3f4f6;color:#4b5563}
+.ic-ed{background:var(--bll);color:var(--bl)}.ic-dl{background:var(--rdl);color:var(--rd)}.ic-gn{background:var(--gnl);color:var(--gn)}.ic-or{background:var(--pl);color:var(--pt)}.ic-gr{background:#f3f4f6;color:#4b5563}
 .fl{display:block;font-size:10px;font-weight:700;color:var(--gr);text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px}
 .fg{display:flex;flex-direction:column;margin-bottom:0}
 .inp{width:100%;padding:11px 13px;border:1.5px solid var(--bd);border-radius:var(--r);font-size:14px;font-family:var(--font2);background:var(--wh);outline:none;color:var(--dk);transition:.13s;-webkit-appearance:none;appearance:none}
 select.inp{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%236b7280' stroke-width='2'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:32px}
 .inp:focus{border-color:var(--p);box-shadow:0 0 0 3px rgba(239,169,69,.14)}
 .inp.err{border-color:var(--rd);background-color:var(--rdl)}
-.inp[readonly],.inp:disabled{background-color:var(--bg);color:var(--pd);font-weight:600;cursor:default}
+.inp[readonly],.inp:disabled{background-color:var(--bg);color:var(--pt);font-weight:600;cursor:default}
 textarea.inp{resize:none;height:64px}
 .em{font-size:11px;color:var(--rd);margin-top:4px;display:none}.em.show{display:block}
 .hint{font-size:10.5px;color:var(--gr2);margin-top:4px}
@@ -42,12 +42,12 @@ textarea.inp{resize:none;height:64px}
 .card{background:var(--wh);border:1px solid var(--bd);border-radius:var(--r2);box-shadow:var(--sh)}
 .pad{padding:18px 16px}@media(min-width:540px){.pad{padding:22px 24px}}
 .note{border-radius:var(--r);padding:11px 14px;font-size:12px;line-height:1.6}
-.n-or{background:var(--pl);border:1px solid rgba(239,169,69,.3);color:var(--pd)}
+.n-or{background:var(--pl);border:1px solid rgba(239,169,69,.3);color:var(--pt)}
 .n-bl{background:var(--bll);border:1px solid #bfdbfe;color:#1d4ed8}
 .n-rd{background:var(--rdl);border:1px solid var(--rdb);color:var(--rd)}
 .n-am{background:var(--aml);border:1px solid #fde68a;color:var(--am)}
 .sp{display:inline-block;padding:3px 10px;border-radius:99px;font-size:11px;font-weight:600;white-space:nowrap}
-.sp-a{background:var(--gnl);color:var(--gn)}.sp-w{background:var(--aml);color:var(--am)}.sp-l{background:var(--rdl);color:var(--rd)}.sp-d{background:#f3f4f6;color:#6b7280}.sp-o{background:var(--pl);color:var(--pd)}.sp-m{background:#e5e7eb;color:#4b5563}
+.sp-a{background:var(--gnl);color:var(--gn)}.sp-w{background:var(--aml);color:var(--am)}.sp-l{background:var(--rdl);color:var(--rd)}.sp-d{background:#f3f4f6;color:#6b7280}.sp-o{background:var(--pl);color:var(--pt)}.sp-m{background:#e5e7eb;color:#4b5563}
 .empty{text-align:center;color:var(--gr2);padding:26px 12px;font-size:13px}
 /* PUBLIC */
 #site{min-height:100vh;padding-bottom:64px}
@@ -65,14 +65,14 @@ textarea.inp{resize:none;height:64px}
 .tnav{display:none;margin:0 auto;gap:2px}
 @media(min-width:720px){.tnav{display:flex}}
 .tnav button{border:none;background:none;padding:7px 14px;border-radius:7px;font-size:12.5px;font-weight:500;color:var(--gr)}
-.tnav button:hover{background:var(--bg)}.tnav button.on{color:var(--p);font-weight:700}
+.tnav button:hover{background:var(--bg)}.tnav button.on{color:var(--pt);font-weight:700}
 .authA{margin-left:auto;display:flex;align-items:center;gap:8px}
 .chip-u{display:flex;align-items:center;gap:7px;background:var(--pl);border:1px solid rgba(239,169,69,.3);border-radius:9px;padding:4px 11px 4px 4px;font-size:12.5px;font-weight:600}
-.av{width:28px;height:28px;border-radius:50%;background:var(--p);color:#fff;display:flex;align-items:center;justify-content:center;font:700 10.5px var(--font);flex-shrink:0}
+.av{width:28px;height:28px;border-radius:50%;background:var(--p);color:var(--dk);display:flex;align-items:center;justify-content:center;font:700 10.5px var(--font);flex-shrink:0}
 .mobnav{position:fixed;bottom:0;left:0;right:0;z-index:60;display:flex;background:var(--wh);border-top:1px solid var(--bd);padding-bottom:env(safe-area-inset-bottom)}
 @media(min-width:720px){.mobnav{display:none}}
 .mobnav button{flex:1;border:none;background:none;padding:8px 4px 10px;font-size:9.5px;font-weight:600;color:var(--gr);display:flex;flex-direction:column;align-items:center;gap:3px}
-.mobnav button.on{color:var(--p)}.mobnav svg{width:20px;height:20px}
+.mobnav button.on{color:var(--pt)}.mobnav svg{width:20px;height:20px}
 .page{display:none}.page.active{display:block}
 .inner{max-width:820px;margin:0 auto;padding:20px 16px 48px}
 @media(min-width:640px){.inner{padding:28px 32px 56px}}
@@ -80,20 +80,20 @@ textarea.inp{resize:none;height:64px}
 @media(min-width:600px){.steps{padding:14px 32px}}
 .sn{display:flex;align-items:center;gap:6px;white-space:nowrap}
 .sc{width:26px;height:26px;border-radius:50%;border:2px solid var(--bd);background:var(--wh);display:flex;align-items:center;justify-content:center;font:700 10.5px var(--font);color:var(--gr);flex-shrink:0}
-.sn.done .sc{background:var(--gn);border-color:var(--gn);color:#fff}.sn.active .sc{background:var(--p);border-color:var(--p);color:#fff}
+.sn.done .sc{background:var(--gn);border-color:var(--gn);color:#fff}.sn.active .sc{background:var(--p);border-color:var(--p);color:var(--dk)}
 .sl{font-size:11px;font-weight:600;color:var(--gr);display:none}
 @media(min-width:560px){.sl{display:inline}}
-.sn.active .sl{color:var(--p)}.sn.done .sl{color:var(--gn)}
+.sn.active .sl{color:var(--pt)}.sn.done .sl{color:var(--gn)}
 .sline{flex:1;min-width:12px;height:2px;background:var(--bd);margin:0 6px;border-radius:99px}.sline.done{background:var(--gn)}
 .bstep{display:none}.bstep.active{display:block}
-.pkg-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.pkg-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-bottom:16px}
 .pkg-opt{border:2px solid var(--bd);border-radius:var(--r2);padding:13px 14px;cursor:pointer;background:var(--wh);transition:.15s}
 .pkg-opt:hover{border-color:var(--p);background:var(--pp)}.pkg-opt.sel{border-color:var(--p);background:var(--pl)}
 .pn{font:700 13.5px var(--font)}.pd{font-size:11px;color:var(--gr)}
-.pop{background:var(--p);color:#fff;font-size:8.5px;padding:1px 6px;border-radius:99px;margin-left:4px}
+.pop{background:var(--p);color:var(--dk);font-size:10px;font-weight:700;padding:1px 6px;border-radius:99px;margin-left:4px}
 .prow{display:flex;gap:7px;margin-top:8px}
-.pbox{flex:1;background:var(--bg);border:1px solid var(--bd);border-radius:6px;padding:6px 8px;text-align:center}
-.pbox span{display:block;font-size:8px;font-weight:700;color:var(--gr2);text-transform:uppercase}.pbox b{font:800 15px var(--font)}
+.pbox{flex:1;min-width:0;background:var(--bg);border:1px solid var(--bd);border-radius:6px;padding:6px 8px;text-align:center}
+.pbox span{display:block;font-size:9.5px;letter-spacing:.2px;font-weight:700;color:var(--gr2);text-transform:uppercase}.pbox b{font:800 15px var(--font)}
 .stepper{display:flex;align-items:center;gap:12px}
 .stepper button{width:38px;height:38px;border-radius:9px;border:1.5px solid var(--bd);background:var(--wh);font-size:20px;font-weight:700;color:var(--dk)}
 .stepper button:disabled{opacity:.4}
@@ -101,7 +101,7 @@ textarea.inp{resize:none;height:64px}
 .foot{display:flex;gap:10px;margin-top:22px}.foot .btn{flex:1}
 @media(min-width:480px){.foot{justify-content:space-between}.foot .btn{flex:none}.foot .btn:only-child{flex:1}}
 .rider-hd{display:flex;align-items:center;gap:10px;font:700 14px var(--font);margin-bottom:14px}
-.rnum{width:26px;height:26px;border-radius:50%;background:var(--p);color:#fff;display:flex;align-items:center;justify-content:center;font:700 11px var(--font);flex-shrink:0}
+.rnum{width:26px;height:26px;border-radius:50%;background:var(--p);color:var(--dk);display:flex;align-items:center;justify-content:center;font:700 11px var(--font);flex-shrink:0}
 .upz{border:2px dashed rgba(239,169,69,.5);border-radius:var(--r2);padding:22px 16px;text-align:center;cursor:pointer;background:var(--pp)}
 .upz:hover{background:var(--pl);border-color:var(--p)}
 .upz b{display:block;font:700 14px var(--font);margin:6px 0 3px}.upz small{font-size:11.5px;color:var(--gr)}
@@ -115,12 +115,12 @@ textarea.inp{resize:none;height:64px}
 @media(min-width:720px){.pkg-page{grid-template-columns:repeat(4,1fr)}}
 .pcard{background:var(--wh);border:1px solid var(--bd);border-radius:var(--r2);overflow:hidden;box-shadow:var(--sh)}
 .pcard.hot{border:2px solid var(--p)}
-.pcard .ph{background:var(--p);padding:15px;color:#fff}.pcard.hot .ph{background:var(--pd)}
+.pcard .ph{background:var(--p);padding:15px;color:var(--dk)}.pcard.hot .ph{background:var(--pd)}.pcard .ph span{opacity:.85}
 .pcard .ph b{display:block;font:800 15px var(--font)}.pcard .ph span{font-size:11px;opacity:.85}
 .pcard .pb{padding:15px}.pcard .pb .pr{font:800 25px var(--font)}.pcard .pb p{font-size:11.5px;color:var(--gr);margin-bottom:12px}
 .how{display:flex;gap:16px;padding-bottom:22px;border-left:2px solid var(--p);margin-left:13px;padding-left:22px;position:relative}
 .how:last-child{padding-bottom:0}
-.how i{position:absolute;left:-13px;top:0;width:26px;height:26px;background:var(--p);border-radius:50%;display:flex;align-items:center;justify-content:center;font:700 11px var(--font);color:#fff;font-style:normal}
+.how i{position:absolute;left:-13px;top:0;width:26px;height:26px;background:var(--p);border-radius:50%;display:flex;align-items:center;justify-content:center;font:700 11px var(--font);color:var(--dk);font-style:normal}
 .how b{display:block;font:700 14px var(--font);margin-bottom:3px}.how span{font-size:13px;color:var(--gr);line-height:1.6}
 /* MODAL / TOAST */
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:flex-end;justify-content:center;z-index:1000;backdrop-filter:blur(3px)}
@@ -132,11 +132,11 @@ textarea.inp{resize:none;height:64px}
 .mt{font:800 18px var(--font);margin-bottom:4px;padding-right:30px}.ms{font-size:12px;color:var(--gr);margin-bottom:16px}
 .mtabs{display:flex;border-bottom:1px solid var(--bd);margin:-8px -8px 18px}
 .mtabs button{flex:1;padding:13px;font-size:13.5px;font-weight:600;border:none;background:none;color:var(--gr);border-bottom:2px solid transparent}
-.mtabs button.on{background:var(--pl);color:var(--pd);border-bottom-color:var(--p);font-weight:700}
+.mtabs button.on{background:var(--pl);color:var(--pt);border-bottom-color:var(--p);font-weight:700}
 .qrpay{text-align:center}
 .qrthumb{display:block;margin:0 auto;border:1.5px solid var(--bd);background:#fff;border-radius:12px;padding:10px;cursor:zoom-in;max-width:260px;width:100%}
 .qrthumb img{display:block;width:100%;height:auto;border-radius:6px}
-.qrthumb span{display:block;font:600 11.5px var(--font2);color:var(--pd);margin-top:8px}
+.qrthumb span{display:block;font:600 11.5px var(--font2);color:var(--pt);margin-top:8px}
 .qrthumb:hover{border-color:var(--p)}
 .qrview{position:fixed;inset:0;z-index:1200;background:rgba(0,0,0,.92);display:none;flex-direction:column;align-items:center;justify-content:center;padding:56px 12px 84px}
 .qrview.open{display:flex}
@@ -144,8 +144,8 @@ textarea.inp{resize:none;height:64px}
 .qrview .qx{position:absolute;top:12px;right:12px;width:40px;height:40px;border-radius:50%;border:none;background:rgba(255,255,255,.18);color:#fff;font-size:18px}
 .qrview .qbar{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 12px calc(14px + env(safe-area-inset-bottom))}
 .qrview .qbar small{color:rgba(255,255,255,.75);font-size:11.5px;text-align:center}
-.pn h4{font:700 13.5px var(--font);margin:14px 0 4px}.pn h4:first-child{margin-top:0}.pn p{font-size:13px;color:#374151;line-height:1.65}
-.plink{border:none;background:none;color:var(--pd);font-weight:700;text-decoration:underline;padding:0;font-size:inherit;cursor:pointer}
+.pnote{font:400 13px var(--font2);color:#374151;line-height:1.65}.pnote h4{font:700 13.5px var(--font);color:var(--dk);margin:14px 0 4px}.pnote h4:first-child{margin-top:0}.pnote p{font-size:13px;color:#374151;line-height:1.65}
+.plink{border:none;background:none;color:var(--pt);font-weight:700;text-decoration:underline;padding:0;font-size:inherit;cursor:pointer}
 .consent{display:flex;gap:10px;align-items:flex-start;margin-top:12px;padding:12px;border:1.5px solid var(--bd);border-radius:var(--r);background:var(--wh);font-size:12.5px;line-height:1.55;cursor:pointer}
 .consent input{margin-top:2px;width:18px;height:18px;accent-color:var(--p);flex-shrink:0}
 .consent.err{border-color:var(--rd);background:var(--rdl)}
@@ -153,7 +153,7 @@ textarea.inp{resize:none;height:64px}
 .toasts{position:fixed;bottom:76px;left:50%;transform:translateX(-50%);z-index:2000;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none;width:max-content;max-width:94vw}
 @media(min-width:720px){.toasts{bottom:28px}}
 .toast{background:var(--gn);color:#fff;padding:11px 18px;border-radius:10px;font:600 13px var(--font);box-shadow:0 6px 28px rgba(0,0,0,.2);text-align:center;animation:up .2s}
-.toast.err,.toast.alert{background:var(--rd)}.toast.info{background:var(--pd)}
+.toast.err,.toast.alert{background:var(--rd)}.toast.info{background:var(--pt)}
 @keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .bar{height:6px;background:#f3f4f6;border-radius:99px;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;width:0;border-radius:99px;transition:.3s}
 /* ADMIN */
@@ -162,7 +162,7 @@ textarea.inp{resize:none;height:64px}
 .sb-logo{display:flex;align-items:center;gap:9px;padding:0 6px 14px;border-bottom:1px solid #f0f0f0;margin-bottom:8px}
 .nav-i{display:flex;align-items:center;gap:9px;padding:9px 11px;border-radius:8px;font-size:13px;font-weight:500;color:var(--gr);cursor:pointer;user-select:none}
 .nav-i svg{width:16px;height:16px;flex-shrink:0}.nav-i:hover{background:var(--bg)}
-.nav-i.on{background:var(--pl);color:var(--pd);font-weight:700}
+.nav-i.on{background:var(--pl);color:var(--pt);font-weight:700}
 .sb-bot{margin-top:auto;padding-top:10px;border-top:1px solid #f0f0f0}
 .urow{display:flex;align-items:center;gap:8px;padding:6px}
 .urow b{display:block;font-size:12.5px}.urow small{font-size:10px;color:var(--gr2)}
@@ -176,7 +176,7 @@ textarea.inp{resize:none;height:64px}
 .aph{margin-bottom:16px}.aph p{font-size:12px;color:var(--gr);margin-top:2px}
 .tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:3px;margin-bottom:14px}
 .tab{padding:7px 14px;border-radius:8px;border:1.5px solid var(--bd);background:var(--wh);color:var(--gr);font-size:12.5px;font-weight:600;white-space:nowrap}
-.tab.on{background:var(--p);color:#fff;border-color:var(--p)}
+.tab.on{background:var(--p);color:var(--dk);border-color:var(--p)}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
 @media(max-width:820px){.stats{grid-template-columns:1fr 1fr}}
 .stat{background:var(--wh);border:1px solid var(--bd);border-radius:var(--r);padding:14px 16px}
@@ -197,16 +197,16 @@ table.dt{width:100%;border-collapse:collapse;font-size:12.5px;min-width:680px}
 .rcard{display:flex;gap:14px;align-items:center;padding:15px;margin-bottom:10px;flex-wrap:wrap}
 .rcard .rb{flex:1;min-width:220px}.rcard .rb b{font:700 13.5px var(--font)}
 .rcard .rb p{font-size:12px;color:var(--gr);margin-top:2px;line-height:1.5}
-.rcard .rb .rf{font-size:11px;font-weight:700;color:var(--p);margin-top:3px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.rcard .rb .rf{font-size:11px;font-weight:700;color:var(--pt);margin-top:3px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .seg{display:inline-flex;background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:3px;margin-bottom:14px}
-.seg button{border:none;background:none;padding:8px 18px;border-radius:8px;font-size:13px;font-weight:700;color:var(--gr)}.seg button.on{background:var(--p);color:#fff}
+.seg button{border:none;background:none;padding:8px 18px;border-radius:8px;font-size:13px;font-weight:700;color:var(--gr)}.seg button.on{background:var(--p);color:var(--dk)}
 .sb{border:1px solid var(--bd);border-radius:var(--r2);padding:14px;background:var(--bg)}
 .radios{display:flex;gap:8px}
 .radios label{flex:1;display:flex;align-items:center;gap:6px;padding:10px 12px;border:1.5px solid var(--bd);border-radius:var(--r);background:var(--wh);font-size:13px;cursor:pointer}
 .radios input{accent-color:var(--p)}
 .iot{background:var(--pl);border:1.5px solid rgba(239,169,69,.35);border-radius:var(--r2);padding:12px 14px}
 .iot .tp{background:var(--pp);border:2px solid rgba(239,169,69,.4);border-radius:8px;padding:8px 16px;font:800 22px 'Courier New',monospace;letter-spacing:2px;display:inline-block}
-.iotb{display:inline-flex;background:var(--pl);color:var(--pd);font-size:9.5px;font-weight:700;padding:3px 9px;border-radius:99px}
+.iotb{display:inline-flex;background:var(--pl);color:var(--pt);font-size:9.5px;font-weight:700;padding:3px 9px;border-radius:99px}
 /* scooters */
 .sc-grid{display:grid;grid-template-columns:repeat(auto-fill,224px);gap:12px;justify-content:start}
 @media(max-width:520px){.sc-grid{grid-template-columns:1fr}}
@@ -217,8 +217,8 @@ table.dt{width:100%;border-collapse:collapse;font-size:12.5px;min-width:680px}
 .tile-bd{padding:10px 12px;display:flex;flex-direction:column;gap:8px;background:var(--bg);flex:1}
 .tbox{background:var(--pl);border:1px solid rgba(239,169,69,.3);border-radius:8px;padding:7px;text-align:center}
 .tbox.off{background:var(--wh);border-color:var(--bd)}
-.tbox .l{font-size:8.5px;font-weight:700;color:var(--pd);text-transform:uppercase;letter-spacing:.4px}.tbox.off .l{color:var(--gr2)}
-.tbox .rn{font-size:10px;color:var(--pd);font-weight:600;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tbox .l{font-size:8.5px;font-weight:700;color:var(--pt);text-transform:uppercase;letter-spacing:.4px}.tbox.off .l{color:var(--gr2)}
+.tbox .rn{font-size:10px;color:var(--pt);font-weight:600;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mini2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .mini{background:var(--wh);border:1px solid var(--bd);border-radius:7px;padding:6px 8px}
 .mini .l{font-size:8.5px;font-weight:700;color:var(--gr2);text-transform:uppercase}.mini .v{font:800 15px var(--font)}
@@ -232,7 +232,7 @@ table.dt{width:100%;border-collapse:collapse;font-size:12.5px;min-width:680px}
 .chl{display:flex;justify-content:space-between;font-size:9.5px;color:var(--gr);padding-top:5px}
 .ring{width:74px;height:74px;border-radius:50%;border:9px solid;display:flex;align-items:center;justify-content:center;font:700 15px var(--font)}
 .aim{border-radius:10px;padding:9px 12px;font-size:12px;line-height:1.55;max-width:90%}
-.aim.bot{background:var(--bg);border:1px solid var(--bd);align-self:flex-start}.aim.usr{background:var(--p);color:#fff;align-self:flex-end}
+.aim.bot{background:var(--bg);border:1px solid var(--bd);align-self:flex-start}.aim.usr{background:var(--p);color:var(--dk);align-self:flex-end}
 .pkc{padding:16px;display:flex;flex-direction:column;gap:10px}
 .pbx{background:var(--bg);border:1px solid var(--bd);border-radius:var(--r);padding:8px 10px}
 .pbx span{font-size:9.5px;font-weight:700;color:var(--gr2);text-transform:uppercase}
@@ -247,6 +247,19 @@ table.dt{width:100%;border-collapse:collapse;font-size:12.5px;min-width:680px}
 .pf .inp{width:150px;padding:8px 10px;font-size:12.5px}
 .pf .sum{margin-left:auto;font-size:12px;color:var(--gr);align-self:center}
 ::-webkit-scrollbar{width:5px;height:5px}::-webkit-scrollbar-thumb{background:var(--gr3);border-radius:99px}
+.spin{display:inline-block;width:14px;height:14px;margin-right:8px;vertical-align:-2px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.btn.busy,button.busy{cursor:progress;opacity:.85}
+.pol-t{width:100%;border-collapse:collapse;margin-top:8px;font-size:13px}.pol-t th,.pol-t td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--bd)}.pol-t th{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--gr)}
+@media(max-width:640px){
+  #authArea .btn{min-height:44px;padding:10px 16px;font-size:13.5px}
+  .stepper button{width:44px;height:44px}
+  .btn-p,.btn-o,.btn-s{min-height:48px}
+  .btn-xs{min-height:40px}
+  .pfoot .plink{display:inline-block;padding:10px 4px}
+  .mobnav button{font-size:11px;min-height:56px}
+}
+[tabindex="0"]:focus-visible,.pkg-opt:focus-visible,.upz:focus-visible,button:focus-visible{outline:3px solid var(--pt);outline-offset:2px}
 </style>
 </head>
 <body>
@@ -290,20 +303,20 @@ table.dt{width:100%;border-collapse:collapse;font-size:12.5px;min-width:680px}
       <div class="bstep" id="bs2">
         <h2 id="b2-title">Your Details</h2><p class="sub" id="b2-sub"></p>
         <div id="riders"></div>
-        <div class="foot"><button class="btn btn-o" onclick="goStep(1)">← Back</button><button class="btn btn-p" onclick="step2Next()">Next: Summary →</button></div>
+        <div class="foot"><button class="btn btn-o" onclick="goStep(1)">← Back</button><button class="btn btn-p" id="s2-btn" onclick="step2Next()">Next: Summary →</button></div>
       </div>
       <!-- STEP 3 -->
       <div class="bstep" id="bs3">
         <h2>Reservation Summary</h2><p class="sub">Review your booking before proceeding to payment.</p>
         <div class="card pad" id="sum-body" style="margin-bottom:14px"></div>
-        <div style="background:var(--pl);border:1px solid rgba(239,169,69,.3);border-radius:var(--r2);padding:14px;margin-bottom:14px;text-align:center"><div style="font-size:9.5px;font-weight:700;color:var(--pd);text-transform:uppercase;letter-spacing:.6px">Your Reservation Reference No.</div><div style="font:800 22px var(--font);letter-spacing:2px;margin-top:4px" id="sum-ref"></div></div>
+        <div style="background:var(--pl);border:1px solid rgba(239,169,69,.3);border-radius:var(--r2);padding:14px;margin-bottom:14px;text-align:center"><div style="font-size:9.5px;font-weight:700;color:var(--pt);text-transform:uppercase;letter-spacing:.6px">Your Reservation Reference No.</div><div style="font:800 22px var(--font);letter-spacing:2px;margin-top:4px" id="sum-ref"></div></div>
         <div class="card pad qrpay" style="margin-bottom:14px">
           <div style="font-size:10px;font-weight:700;color:var(--gr);text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px">Pay the Reservation Fee via GCash</div>
           <button type="button" class="qrthumb" onclick="openQr()" aria-label="Enlarge the GCash QR code"><img src="/img/gcash-qr-code.png" alt="Let's Ride GCash QR code"><span>🔍 Tap to enlarge</span></button>
           <div style="font-size:12.5px;color:var(--gr);line-height:1.65;margin-top:12px">Send exactly <b id="sum-fee2" style="color:var(--dk)"></b> and type <b id="sum-ref2" style="color:var(--dk)"></b> in the GCash message/note.</div>
           <button type="button" class="btn btn-s btn-sm" style="margin-top:10px" onclick="saveQr()">⬇ Save QR to Phone</button>
         </div>
-        <div class="note n-or"><b>Policy:</b> Reservation fees secure your slot and are deducted from the final payment. Non-refundable for cancellations or no-shows.</div>
+        <div class="note n-or"><b>Reservation fee:</b> secures your slot and is deducted from your total. Refunded in full if we reject or can't confirm your booking; not refunded for cancellations or no-shows. <button type="button" class="plink" onclick="openPolicies()">Booking Policies</button></div>
         <div class="foot"><button class="btn btn-o" onclick="goStep(2)">← Back</button><button class="btn btn-p" onclick="goStep(4)">I Have Paid →</button></div>
       </div>
       <!-- STEP 4 -->
@@ -311,12 +324,12 @@ table.dt{width:100%;border-collapse:collapse;font-size:12.5px;min-width:680px}
         <h2>Upload GCash Receipt</h2><p class="sub">Upload your payment screenshot so our team can verify your reservation.</p>
         <div class="card pad">
           <div class="note n-bl" style="margin-bottom:14px">📌 Make sure your screenshot shows the <b>amount</b>, <b>recipient name</b>, and <b>reference number</b>.</div>
-          <div id="rc-zone" class="upz" onclick="$('rc-file').click()" style="padding:28px 16px"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#EFA945" stroke-width="1.5"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg><b>Tap to Upload Receipt</b><small>PNG, JPG or screenshot</small></div>
+          <div id="rc-zone" class="upz" role="button" tabindex="0" aria-label="Upload GCash receipt" onclick="$('rc-file').click()" style="padding:28px 16px"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#EFA945" stroke-width="1.5"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg><b>Tap to Upload Receipt</b><small>PNG, JPG or screenshot</small></div>
           <div id="rc-prev"></div>
           <input type="file" id="rc-file" accept="image/*" class="hidden" onchange="onReceipt(this)">
           <div class="em" id="e-rc" style="margin-top:8px">Please upload your GCash receipt to continue.</div>
         </div>
-        <div class="foot"><button class="btn btn-o" onclick="goStep(3)">← Back</button><button class="btn btn-p" onclick="submitRes()">Submit Reservation ✓</button></div>
+        <div class="foot"><button class="btn btn-o" onclick="goStep(3)">← Back</button><button class="btn btn-p" id="sub-btn" onclick="submitRes()">Submit Reservation ✓</button></div>
       </div>
       <!-- STEP 5 -->
       <div class="bstep" id="bs5">
@@ -324,7 +337,7 @@ table.dt{width:100%;border-collapse:collapse;font-size:12.5px;min-width:680px}
           <div style="width:72px;height:72px;background:var(--gnl);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 16px"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></div>
           <h2 style="font-size:22px;margin-bottom:8px">Reservation Submitted!</h2>
           <div style="font-size:13px;color:var(--gr);line-height:1.7;max-width:380px;margin:0 auto">Your payment is now <b style="color:var(--am)">Pending Verification</b>. Our team will review your GCash receipt and confirm your booking within 30 minutes <b>by email</b>.</div>
-          <div style="background:var(--pl);border:1px solid rgba(239,169,69,.3);border-radius:var(--r2);padding:14px 20px;margin:20px auto 0;max-width:300px"><div style="font-size:9.5px;font-weight:700;color:var(--pd);text-transform:uppercase">Reference Number</div><div style="font:800 24px var(--font);letter-spacing:2px;margin-top:4px" id="done-ref"></div></div>
+          <div style="background:var(--pl);border:1px solid rgba(239,169,69,.3);border-radius:var(--r2);padding:14px 20px;margin:20px auto 0;max-width:300px"><div style="font-size:9.5px;font-weight:700;color:var(--pt);text-transform:uppercase">Reference Number</div><div style="font:800 24px var(--font);letter-spacing:2px;margin-top:4px" id="done-ref"></div></div>
           <button class="btn btn-p" style="margin-top:22px;padding:12px 32px" onclick="resetBooking()">Book Another Ride</button>
         </div>
       </div>
@@ -335,7 +348,7 @@ table.dt{width:100%;border-collapse:collapse;font-size:12.5px;min-width:680px}
   <section class="page" id="pg-packages"><div class="inner">
     <h2>Our Ride Packages</h2><p class="sub">Discounts for Senior Citizens, PWDs, and Students with valid ID. Reservation fee: ₱100 per scooter.</p>
     <div class="pkg-page" id="pub-pkgs"></div>
-    <div class="note n-or"><b>Overtime Policy:</b> 15–30 min late: +30-min rate. 45 min–1 hr late: +1-hr rate. Reservation fees are non-refundable for no-shows or cancellations.</div>
+    <div class="note n-or" id="pol-short"></div>
   </div></section>
 
   <!-- HOW -->
@@ -344,13 +357,13 @@ table.dt{width:100%;border-collapse:collapse;font-size:12.5px;min-width:680px}
     <div class="how"><i>1</i><div><b>Register or Sign In</b><span>Create a free account or sign in. Your details will pre-fill every booking.</span></div></div>
     <div class="how"><i>2</i><div><b>Choose Package, Date & Time</b><span>Select from our ride packages and how many scooters you need.</span></div></div>
     <div class="how"><i>3</i><div><b>Fill in Rider Details</b><span>Confirm your details — one set per scooter. Senior Citizens, PWDs, and Students can pick a discount type and upload a valid ID.</span></div></div>
-    <div class="how"><i>4</i><div><b>Pay ₱100 Reservation Fee via GCash</b><span>Secures your slot per scooter. Deducted from your total. Non-refundable for no-shows.</span></div></div>
+    <div class="how"><i>4</i><div><b>Pay ₱100 Reservation Fee via GCash</b><span>Secures your slot per scooter and is deducted from your total. Refunded if we can't confirm your booking; not refunded for cancellations or no-shows. <button type="button" class="plink" onclick="openPolicies()">Booking Policies</button></span></div></div>
     <div class="how"><i>5</i><div><b>Upload GCash Receipt</b><span>Screenshot your GCash confirmation and upload it. Your booking will show as Pending Verification.</span></div></div>
     <div class="how"><i>✓</i><div><b>Receive Confirmation</b><span>We verify your payment and send your confirmation by email — within 30 minutes.</span></div></div>
     <button class="btn btn-p" style="margin-top:26px;width:100%" onclick="showPage('book')">Book a Ride Now →</button>
   </div></section>
 
-  <footer class="pfoot">© Let's Ride Scooter Rental · Fairview Terraces · <button type="button" class="plink" style="color:var(--gr)" onclick="openPrivacy()">Privacy Notice</button></footer>
+  <footer class="pfoot">© Let's Ride Scooter Rental · Fairview Terraces · <button type="button" class="plink" style="color:var(--gr)" onclick="openPolicies()">Booking Policies</button> · <button type="button" class="plink" style="color:var(--gr)" onclick="openPrivacy()">Privacy Notice</button></footer>
 
   <nav class="mobnav">
     <button data-pg="book" class="on" onclick="showPage('book')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>Book</button>
@@ -415,7 +428,7 @@ table.dt{width:100%;border-collapse:collapse;font-size:12.5px;min-width:680px}
         <div class="tabs" id="sc-tabs"></div>
         <div class="sc-grid" id="sc-grid"></div>
         <div id="maint-sec" class="card hidden" style="margin-top:20px">
-          <div class="ch"><b>Maintenance Log</b><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><select class="inp" style="width:auto;padding:7px 30px 7px 10px;font-size:12px" id="mt-filter" onchange="renderMaintLog()"><option value="all">All</option><option>Ongoing</option><option>Scheduled</option><option>Resolved</option></select><button class="btn btn-p btn-sm" onclick="openMaintModal(null,'')">Log Issue</button></div></div>
+          <div class="ch"><b>Maintenance Log</b><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><select class="inp" style="width:auto;padding:7px 30px 7px 10px;font-size:12px" id="mt-filter" aria-label="Filter maintenance by status" onchange="renderMaintLog()"><option value="all">All</option><option>Ongoing</option><option>Scheduled</option><option>Resolved</option></select><button class="btn btn-p btn-sm" onclick="openMaintModal(null,'')">Log Issue</button></div></div>
           <div class="tw"><table class="dt"><thead><tr><th>ID</th><th>Scooter</th><th>Issue</th><th>Reported</th><th>Technician</th><th>Priority</th><th>Status</th><th>Actions</th></tr></thead><tbody id="mt-rows"></tbody></table></div>
         </div>
       </section>
@@ -424,7 +437,7 @@ table.dt{width:100%;border-collapse:collapse;font-size:12.5px;min-width:680px}
       <section class="apage" id="ap-payments">
         <div class="aph"><h1>Payments</h1><p>All payment transactions.</p></div>
         <div class="tabs" id="pay-tabs"></div>
-        <div class="card"><div class="ch"><b>Payment Transactions</b><div style="display:flex;gap:8px"><input class="inp" style="width:170px;padding:7px 11px;font-size:12px" id="pay-q" placeholder="Search customer..." oninput="renderPayments()"><button class="btn btn-s btn-sm" onclick="openExport()">Export to Excel</button></div></div>
+        <div class="card"><div class="ch"><b>Payment Transactions</b><div style="display:flex;gap:8px"><input class="inp" style="width:170px;padding:7px 11px;font-size:12px" id="pay-q" aria-label="Search payments by customer" placeholder="Search customer..." oninput="renderPayments()"><button class="btn btn-s btn-sm" onclick="openExport()">Export to Excel</button></div></div>
         <div class="pf"><div class="fg"><label class="fl">From</label><input class="inp" type="date" id="pay-from" onchange="renderPayments()"></div><div class="fg"><label class="fl">To</label><input class="inp" type="date" id="pay-to" onchange="renderPayments()"></div><div class="acts" style="align-self:flex-end"><button class="btn btn-s btn-sm" onclick="setPayRange('today')">Today</button><button class="btn btn-s btn-sm" onclick="setPayRange('7')">Last 7 Days</button><button class="btn btn-s btn-sm" onclick="setPayRange('month')">This Month</button><button class="btn btn-s btn-sm" onclick="setPayRange('all')">Clear</button></div><div class="sum" id="pay-sum"></div></div>
         <div class="tw"><table class="dt"><thead><tr><th>Ref #</th><th>Customer</th><th>Date & Time</th><th>Package</th><th>Method</th><th>Amount</th><th>Type</th><th>Actions</th></tr></thead><tbody id="pay-rows"></tbody></table></div></div>
       </section>
@@ -442,7 +455,7 @@ table.dt{width:100%;border-collapse:collapse;font-size:12.5px;min-width:680px}
         <div id="an-ai" class="card pad hidden" style="max-width:720px">
           <div style="display:flex;align-items:center;gap:8px;padding-bottom:10px;border-bottom:1px solid var(--bd);margin-bottom:12px"><span class="iotb">AI</span><div><b style="font:700 13px var(--font)">SmartRide AI Assistant</b><div style="font-size:10.5px;color:var(--gr)">Powered by Claude Haiku 5.5 · uses totals only, no customer details</div></div></div>
           <div id="ai-msgs" style="display:flex;flex-direction:column;gap:8px;height:280px;overflow-y:auto;margin-bottom:10px"><div class="aim bot">Hello! Ask me about revenue, fleet, reservations, maintenance or packages.</div></div>
-          <div style="display:flex;gap:8px"><input class="inp" id="ai-in" placeholder="Ask about revenue, fleet, reservations…" onkeydown="if(event.key==='Enter')sendAi()"><button class="btn btn-p" onclick="sendAi()">Send</button></div>
+          <div style="display:flex;gap:8px"><input class="inp" id="ai-in" aria-label="Ask the analytics assistant" placeholder="Ask about revenue, fleet, reservations…" onkeydown="if(event.key==='Enter')sendAi()"><button class="btn btn-p" onclick="sendAi()">Send</button></div>
         </div>
         <div id="an-reports" class="hidden" style="display:none;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px"></div>
       </section>
@@ -462,32 +475,32 @@ table.dt{width:100%;border-collapse:collapse;font-size:12.5px;min-width:680px}
   <button class="mx" onclick="closeM('authModal')">✕</button>
   <div class="mtabs" id="au-tabs"><button id="tb-login" class="on" onclick="authTab('login')">Sign In</button><button id="tb-register" onclick="authTab('register')">Register</button></div>
   <div id="au-login">
-    <div class="mt">Welcome back!</div><div class="ms">Sign in to your SmartRide account.</div>
+    <div class="mt">Welcome back!</div><div class="ms">Sign in to your Let's Ride account.</div>
     <div class="stack">
       <div class="fg"><label class="fl">Email Address</label><input class="inp" type="email" id="lg-email" placeholder="juan@email.com" autocomplete="email"><div class="em" id="e-lg-email">Please enter a valid email.</div></div>
-      <div class="fg"><div style="display:flex;justify-content:space-between"><label class="fl">Password</label><button style="border:none;background:none;color:var(--p);font-size:12px;font-weight:700;margin-bottom:5px" onclick="authTab('forgot')">Forgot password?</button></div><input class="inp" type="password" id="lg-pass" placeholder="Enter your password" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()"><div class="em" id="e-lg-pass">Password is required.</div></div>
+      <div class="fg"><div style="display:flex;justify-content:space-between"><label class="fl">Password</label><button style="border:none;background:none;color:var(--pt);font-size:12px;font-weight:700;margin-bottom:5px" onclick="authTab('forgot')">Forgot password?</button></div><input class="inp" type="password" id="lg-pass" placeholder="Enter your password" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()"><div class="em" id="e-lg-pass">Password is required.</div></div>
       <div class="note n-rd hidden" id="lg-fail">Incorrect email or password. Please try again.</div>
-      <button class="btn btn-p" style="width:100%;padding:13px;font-size:15px" onclick="doLogin()">Sign In</button>
-      <div style="text-align:center;font-size:13px;color:var(--gr)">No account? <button style="border:none;background:none;color:var(--p);font-weight:700" onclick="authTab('register')">Register here</button></div>
+      <button class="btn btn-p" style="width:100%;padding:13px;font-size:15px" id="lg-btn" onclick="doLogin()">Sign In</button>
+      <div style="text-align:center;font-size:13px;color:var(--gr)">No account? <button style="border:none;background:none;color:var(--pt);font-weight:700" onclick="authTab('register')">Register here</button></div>
     </div>
   </div>
   <div id="au-register" class="hidden">
-    <div class="mt">Create your account</div><div class="ms">Join SmartRide and book scooter rides in seconds.</div>
+    <div class="mt">Create your account</div><div class="ms">Join Let's Ride and book scooter rides in seconds.</div>
     <div class="stack">
       <div class="g2"><div class="fg"><label class="fl">First Name <span class="req">*</span></label><input class="inp" id="rg-fname" placeholder="Juan" autocomplete="given-name"><div class="em" id="e-rg-fname">Required.</div></div><div class="fg"><label class="fl">Last Name <span class="req">*</span></label><input class="inp" id="rg-lname" placeholder="Dela Cruz" autocomplete="family-name"><div class="em" id="e-rg-lname">Required.</div></div></div>
       <div class="fg"><label class="fl">Email Address <span class="req">*</span></label><input class="inp" type="email" id="rg-email" placeholder="juan@email.com" autocomplete="email"><div class="em" id="e-rg-email">Valid email required.</div></div>
       <div class="fg"><label class="fl">Phone Number <span class="req">*</span></label><input class="inp" type="tel" inputmode="numeric" maxlength="11" id="rg-phone" placeholder="09XXXXXXXXX" oninput="this.value=digits(this.value)" autocomplete="tel"><div class="em" id="e-rg-phone">Phone number must be exactly 11 digits.</div></div>
       <div class="g2"><div class="fg"><label class="fl">Password <span class="req">*</span></label><input class="inp" type="password" id="rg-pass" placeholder="Min. 8 characters" oninput="passStrength()" autocomplete="new-password"><div class="em" id="e-rg-pass">Min. 8 characters.</div><div id="ps-wrap" class="hidden"><div class="bar"><i id="ps-bar"></i></div><div class="hint" id="ps-lbl"></div></div></div><div class="fg"><label class="fl">Confirm Password <span class="req">*</span></label><input class="inp" type="password" id="rg-conf" placeholder="Repeat password" autocomplete="new-password"><div class="em" id="e-rg-conf">Passwords don't match.</div></div></div>
-      <div class="note n-or">By registering, you agree to Let's Ride's reservation and payment policies and our <button type="button" class="plink" onclick="openPrivacy()">Privacy Notice</button>.</div>
+      <div class="note n-or">By registering, you agree to Let's Ride's <button type="button" class="plink" onclick="openPolicies()">Booking Policies</button> and our <button type="button" class="plink" onclick="openPrivacy()">Privacy Notice</button>.</div>
       <button class="btn btn-p" style="width:100%;padding:13px" onclick="doRegister()" id="rg-btn">Continue — Verify Email</button>
-      <div style="text-align:center;font-size:13px;color:var(--gr)">Already have an account? <button style="border:none;background:none;color:var(--p);font-weight:700" onclick="authTab('login')">Sign in</button></div>
+      <div style="text-align:center;font-size:13px;color:var(--gr)">Already have an account? <button style="border:none;background:none;color:var(--pt);font-weight:700" onclick="authTab('login')">Sign in</button></div>
     </div>
   </div>
   <div id="au-reset" class="hidden">
     <div class="mt">Set a new password</div><div class="ms">Choose a new password for your Let's Ride account.</div>
     <div class="stack"><div class="fg"><label class="fl">New Password</label><input class="inp" type="password" id="rs-pass" placeholder="Min. 8 characters" autocomplete="new-password"><div class="em" id="e-rs-pass">Min. 8 characters.</div></div>
     <div class="fg"><label class="fl">Confirm Password</label><input class="inp" type="password" id="rs-conf" placeholder="Repeat password" autocomplete="new-password"><div class="em" id="e-rs-conf">Passwords don't match.</div></div>
-    <button class="btn btn-p" style="width:100%;padding:13px" onclick="doReset()">Update Password</button></div>
+    <button class="btn btn-p" style="width:100%;padding:13px" id="rs-btn" onclick="doReset()">Update Password</button></div>
   </div>
   <div id="au-otp" class="hidden">
     <div class="mt">Verify your email</div>
@@ -498,14 +511,14 @@ table.dt{width:100%;border-collapse:collapse;font-size:12.5px;min-width:680px}
       <button class="btn btn-p" id="otp-btn" style="width:100%;padding:13px" onclick="verifyOtp()">Verify & Create Account</button>
       <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px">
         <button style="border:none;background:none;color:var(--gr)" onclick="authTab('register')">← Change email</button>
-        <button style="border:none;background:none;color:var(--p);font-weight:700" id="otp-resend" onclick="resendOtp()">Resend code</button>
+        <button style="border:none;background:none;color:var(--pt);font-weight:700" id="otp-resend" onclick="resendOtp()">Resend code</button>
       </div>
     </div>
   </div>
   <div id="au-forgot" class="hidden">
     <div id="fp-form"><div class="mt">Forgot your password?</div><div class="ms">Enter your registered email and we'll send you a reset link.</div>
       <div class="stack"><div class="fg"><label class="fl">Email Address</label><input class="inp" type="email" id="fp-email" placeholder="juan@email.com"><div class="em" id="e-fp-email">Please enter a valid email address.</div></div>
-      <button class="btn btn-p" style="width:100%;padding:13px" onclick="doForgot()">Send Reset Link</button>
+      <button class="btn btn-p" style="width:100%;padding:13px" id="fp-btn" onclick="doForgot()">Send Reset Link</button>
       <button style="border:none;background:none;color:var(--gr);font-size:13px" onclick="authTab('login')">← Back to Sign In</button></div></div>
     <div id="fp-ok" class="hidden" style="text-align:center;padding:6px 0"><div style="width:64px;height:64px;background:var(--gnl);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 16px"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></div><div class="mt" style="padding:0">Reset Link Sent!</div><div style="font-size:13px;color:var(--gr);line-height:1.7">A password reset link was sent to<br><b id="fp-sent" style="color:var(--dk)"></b>.<br>Check your inbox and follow the instructions.</div><button class="btn btn-s" style="margin-top:18px;width:100%" onclick="authTab('login')">Back to Sign In</button></div>
   </div>
@@ -521,7 +534,7 @@ table.dt{width:100%;border-collapse:collapse;font-size:12.5px;min-width:680px}
   <label class="fl">Quick Set</label>
   <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:14px"><button class="btn btn-s btn-sm" onclick="tmPreset(30)">30 min</button><button class="btn btn-s btn-sm" onclick="tmPreset(60)">1 hour</button><button class="btn btn-s btn-sm" onclick="tmPreset(180)">3 hours</button><button class="btn btn-s btn-sm" onclick="tmPreset(0)">∞ Open</button></div>
   <div class="g2"><div class="fg"><label class="fl">Hours</label><input class="inp" type="number" id="tm-h" min="0" max="23" value="1" style="text-align:center;font-size:18px;font-weight:700" oninput="tmPrev()"></div><div class="fg"><label class="fl">Minutes</label><input class="inp" type="number" id="tm-m" min="0" max="59" value="0" style="text-align:center;font-size:18px;font-weight:700" oninput="tmPrev()"></div></div>
-  <div class="iot" style="text-align:center;margin:14px 0"><div style="font-size:10px;font-weight:700;color:var(--pd);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px">⏱ Timer Preview</div><div style="font:800 34px 'Courier New',monospace;letter-spacing:3px" id="tm-prev">01:00:00</div></div>
+  <div class="iot" style="text-align:center;margin:14px 0"><div style="font-size:10px;font-weight:700;color:var(--pt);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px">⏱ Timer Preview</div><div style="font:800 34px 'Courier New',monospace;letter-spacing:3px" id="tm-prev">01:00:00</div></div>
   <div style="display:flex;gap:10px;justify-content:flex-end"><button class="btn btn-s" onclick="closeM('timerModal')">Cancel</button><button class="btn btn-p" onclick="applyTimer()">▶ Apply & Sync LCD</button></div>
 </div></div>
 <div class="modal" id="scooterModal"><div class="mbox"><button class="mx" onclick="closeM('scooterModal')">✕</button><div class="mt" id="scm-title">Edit Scooter</div><div class="ms" id="scm-sub"></div>
@@ -547,9 +560,23 @@ table.dt{width:100%;border-collapse:collapse;font-size:12.5px;min-width:680px}
   <img src="/img/gcash-qr.png" alt="Let's Ride GCash QR code — full size">
   <div class="qbar"><button class="btn btn-p" onclick="saveQr()">⬇ Save QR Image</button><small>Then open GCash → <b>Pay QR</b> → <b>Upload QR</b> and pick the saved image.<br>On iPhone you can also press and hold the image → <b>Save to Photos</b>.</small></div>
 </div>
+<div class="modal" id="policyModal" role="dialog" aria-modal="true" aria-labelledby="pol-title"><div class="mbox w"><button class="mx" aria-label="Close" onclick="closeM('policyModal')">✕</button>
+  <div class="mt" id="pol-title">Booking Policies</div>
+  <div class="ms">Please read before you reserve. These rules apply to online bookings and walk-ins.</div>
+  <div class="pnote">
+    <h4>Reservation fee</h4><p>₱100 per scooter, paid by GCash when you book. It secures your slot and is deducted from your total; you pay the balance at our counter.</p>
+    <h4>Refunds</h4><ul style="margin:6px 0 0 18px;padding:0;line-height:1.6"><li><b>We reject your booking, or don't confirm it before your date:</b> your ₱100 per scooter is refunded in full to the GCash number you paid from.</li><li><b>You cancel, or don't show up:</b> the reservation fee is not refunded.</li></ul>
+    <h4>Overtime</h4><p>Your ride time starts when you receive your scooter. If you return it late, we add:</p>
+    <div class="tw"><table class="pol-t"><thead><tr><th>Minutes late</th><th>Added charge</th></tr></thead><tbody id="pol-ot"></tbody></table></div>
+    <p style="margin-top:8px">Overtime is charged at the regular rate for all riders. Endless Ride has no time limit, so it has no overtime.</p>
+    <h4>Discounts</h4><p>Senior Citizens, PWDs and Students get the discounted rate with a valid ID uploaded when booking. See the <button type="button" class="plink" onclick="closeM('policyModal');openPrivacy()">Privacy Notice</button> for how ID photos are handled.</p>
+    <h4>Confirmation</h4><p>We check your GCash receipt and email your confirmation, usually within 30 minutes during mall hours (11:00 AM – 8:00 PM).</p>
+  </div>
+  <button class="btn btn-p" style="margin-top:14px;width:100%" onclick="closeM('policyModal')">Got it</button>
+</div></div>
 <div class="modal" id="privacyModal"><div class="mbox w"><button class="mx" onclick="closeM('privacyModal')">✕</button>
   <div class="mt">Privacy Notice</div><div class="ms">How Let's Ride protects your personal data, in line with Republic Act No. 10173 (Data Privacy Act of 2012).</div>
-  <div class="pn">
+  <div class="pnote">
     <h4>What we collect</h4><p>Your name, email address and mobile number (to create your account and contact you about bookings); your GCash payment receipt (to verify your reservation fee); and, <b>only if you claim a Senior Citizen, PWD or Student discount</b>, a photo of your valid ID.</p>
     <h4>Why we collect it</h4><p>Only to process your reservation, verify your payment, check your eligibility for a discount, and send you booking emails. We do not sell, share or use your data for advertising, and your ID is <b>never</b> used for anything other than checking your discount.</p>
     <h4>Who can see it</h4><p>Only authorized Let's Ride staff and the owner, after signing in. Uploaded files have no public link. Data is encrypted while it is sent (HTTPS) and while it is stored.</p>
@@ -574,6 +601,10 @@ const validPhone=p=>/^\d{11}$/.test(p);
 const digits=v=>String(v).replace(/\D/g,'').slice(0,11);
 const dstr=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const todayStr=()=>dstr(new Date());
+/* Philippine time now as "HH:MM" (same clock the server checks) */
+const nowHM=()=>new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Manila',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date());
+/* earliest bookable start today: next quarter hour after now, or null if past 8:00 PM */
+function nextSlotToday(){const[h,m]=nowHM().split(':').map(Number);let t=h*60+m+1;t=Math.max(11*60,Math.ceil(t/15)*15);return t>20*60?null:pad(Math.floor(t/60))+':'+pad(t%60)}
 const dayOffset=n=>{const d=new Date();d.setDate(d.getDate()+n);return dstr(d)};
 function fmtDate(s){const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en-US',{month:'short',day:'numeric'})}
 function fmtLong(d){return d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}
@@ -639,6 +670,14 @@ const dataUrlToBlob=async u=>(await fetch(u)).blob();
 const fill=(arr,items)=>{arr.splice(0,arr.length,...items)};
 let availN=0,adminLoaded=false;const ALERTED=new Set();
 let CONTACT='';
+/* overtime rates = the 30-min and 1-hr package regular prices (same rule the server charges) */
+function otRates(){const f=(m,d)=>{const p=PACKAGES.find(x=>x.mins===m);return p?p.reg:d};return{r30:f(30,125),r60:f(60,200)}}
+function renderPolicies(){
+  const{r30,r60}=otRates();
+  const sh=$('pol-short');if(sh)sh.innerHTML=`<b>Overtime:</b> under 15 min late — free · 15–44 min — +${peso(r30)} · 45–60 min — +${peso(r60)} · each extra hour — +${peso(r60)}. Reservation fees are refunded if we can't confirm your booking. <button type="button" class="plink" onclick="openPolicies()">Booking Policies</button>`;
+  const t=$('pol-ot');if(t)t.innerHTML=[['Less than 15 min','Free (grace period)'],['15 – 44 min','+'+peso(r30)+' (30-min rate)'],['45 – 60 min','+'+peso(r60)+' (1-hour rate)'],['Over 1 hour','+'+peso(r60)+' for each full hour; leftover minutes follow the rows above'],['Example: 1 hr 20 min late',peso(r60)+' + '+peso(r30)+' = '+peso(r60+r30)]].map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('');
+}
+function openPolicies(){renderPolicies();openM('policyModal')}
 function openPrivacy(){
   if(CONTACT)$('pn-contact').innerHTML='For questions or requests about your personal data, email <b>'+esc(CONTACT)+'</b> or visit our counter in Fairview Terraces.';
   openM('privacyModal');
@@ -646,6 +685,7 @@ function openPrivacy(){
 async function loadPublic(){
   const d=await api('/api/public');fill(PACKAGES,d.packages);availN=d.available;CONTACT=d.contactEmail||'';
   if(!pkgBy(bk.pkgKey))bk.pkgKey=defaultPkgKey();
+  if($('bk-date')&&$('bk-date').value){availFor='';await checkAvail()}   // free scooters for the chosen slot, not just right now
 }
 async function loadAdmin(){
   const d=await api('/api/admin/bootstrap');
@@ -655,9 +695,46 @@ async function loadAdmin(){
   if(!adminLoaded){RENTALS.forEach(r=>{if(r.status==='active'&&timerInfo(r).done){ALERTED.add(r.id);r.alerted=true}});adminLoaded=true}
 }
 // run a server action, reload the data, redraw the page
+document.addEventListener('keydown',e=>{
+  const el=e.target;if(!el||!el.matches||!el.matches('[role="button"],[role="radio"]')||el.tagName==='BUTTON')return;
+  const pk=el.matches('.pkg-opt'),all=pk?[...document.querySelectorAll('#bk-pkgs .pkg-opt')]:[],i=all.indexOf(el);
+  if(e.key==='Enter'||e.key===' '){e.preventDefault();el.click();if(pk)focusPkg(i)}
+  else if(pk&&['ArrowRight','ArrowDown','ArrowLeft','ArrowUp'].includes(e.key)){
+    e.preventDefault();const j=(i+(/Right|Down/.test(e.key)?1:-1)+all.length)%all.length;all[j].click();focusPkg(j)}
+});
+function focusPkg(i){setTimeout(()=>{const n=document.querySelectorAll('#bk-pkgs .pkg-opt')[i];if(n)n.focus()},0)}
+/* ── P2: connect each visible label to its field so screen readers announce it ── */
+let lblSeq=0;
+function linkLabels(root){
+  (root||document).querySelectorAll('label.fl:not([for])').forEach(l=>{
+    const box=l.closest('.fg')||l.parentElement;if(!box)return;
+    const f=box.querySelector('input:not([type=hidden]):not([type=radio]):not([type=checkbox]),select,textarea');
+    if(!f||f.closest('label'))return;if(!f.id)f.id='fld-'+(++lblSeq);l.htmlFor=f.id;
+  });
+  (root||document).querySelectorAll('.em[id^="e-"]').forEach(m=>{const f=document.getElementById(m.id.slice(2));if(f&&!f.getAttribute('aria-describedby'))f.setAttribute('aria-describedby',m.id)});
+}
+new MutationObserver(()=>linkLabels()).observe(document.body,{childList:true,subtree:true});
+linkLabels();
+/* ── busy state: disables a button and shows a spinner while the server works (stops double submits) ── */
+function setBusy(btn,on,label){
+  if(!btn)return;
+  if(on){btn.dataset.lbl=btn.innerHTML;btn.disabled=true;btn.classList.add('busy');btn.setAttribute('aria-busy','true');btn.innerHTML='<span class="spin" aria-hidden="true"></span>'+(label||'Please wait…')}
+  else{btn.disabled=false;btn.classList.remove('busy');btn.removeAttribute('aria-busy');if(btn.dataset.lbl!=null){btn.innerHTML=btn.dataset.lbl;delete btn.dataset.lbl}}
+}
+const busyOn=(id,label,fn)=>async(...a)=>{const b=$(id);if(b&&b.disabled)return;setBusy(b,true,label);try{return await fn(...a)}finally{setBusy(b,false)}};
+const doLogin=busyOn('lg-btn','Signing in…',()=>_doLogin());
+const doForgot=busyOn('fp-btn','Sending…',()=>_doForgot());
+const doReset=busyOn('rs-btn','Saving…',()=>_doReset());
+const submitRes=busyOn('sub-btn','Submitting…',()=>_submitRes());
+const step2Next=busyOn('s2-btn','Checking…',()=>_step2Next());
+/* staff/owner actions: one at a time, with the clicked button showing a spinner */
+let actBusy=false;
 async function act(fn,okMsg){
+  if(actBusy)return false;actBusy=true;
+  const ae=document.activeElement,b=ae&&ae.tagName==='BUTTON'?ae:null;setBusy(b,true,'Saving…');
   try{const r=await fn();await loadAdmin();refreshAP();if(okMsg)toast(okMsg);return r||true}
   catch(e){toast(e.message,'err');return false}
+  finally{actBusy=false;if(b&&b.isConnected)setBusy(b,false)}
 }
 
 /* ═════════ PUBLIC SITE ═════════ */
@@ -684,7 +761,7 @@ function authTab(t){
   $('au-tabs').classList.toggle('hidden',t==='forgot'||t==='reset'||t==='otp');
   if(t==='forgot'){$('fp-form').classList.remove('hidden');$('fp-ok').classList.add('hidden')}
 }
-async function doLogin(){
+async function _doLogin(){
   const email=$('lg-email').value.trim().toLowerCase(),pass=$('lg-pass').value;
   const a=setErr('lg-email',!validEmail(email)),b=setErr('lg-pass',!pass);
   if(!(a&&b))return;
@@ -735,14 +812,14 @@ async function resendOtp(){
   try{const d=await api('/api/auth/register/resend',{method:'POST',body:{email:otpEmail}});toast('A new code was sent to '+otpEmail,'info');startResendTimer(d.wait||60)}
   catch(e){toast(e.message,'err');if(e.status===410)authTab('register')}
 }
-async function doForgot(){
+async function _doForgot(){
   const em=$('fp-email').value.trim();
   if(!setErr('fp-email',!validEmail(em)))return;
   try{await api('/api/auth/forgot',{method:'POST',body:{email:em}});$('fp-sent').textContent=em;$('fp-form').classList.add('hidden');$('fp-ok').classList.remove('hidden')}
   catch(e){toast(e.message,'err')}
 }
 let resetToken='';
-async function doReset(){
+async function _doReset(){
   const pw=$('rs-pass').value,cf=$('rs-conf').value;
   const v=[setErr('rs-pass',pw.length<8),setErr('rs-conf',pw!==cf)];
   if(v.includes(false))return;
@@ -780,17 +857,18 @@ async function saveQr(){
 
 /* packages render */
 function renderBookPackages(){
-  $('bk-pkgs').innerHTML=PACKAGES.map(p=>`<div class="pkg-opt ${p.key===bk.pkgKey?'sel':''}" onclick="selPkg('${p.key}')"><div class="pn">${esc(p.name)}${p.popular?'<span class="pop">Popular</span>':''}</div><div class="pd">${durLabel(p.mins)}</div><div class="prow"><div class="pbox"><span>Regular</span><b>${peso(p.reg)}</b></div><div class="pbox"><span>Discounted</span><b>${peso(p.disc)}</b></div></div></div>`).join('');
+  $('bk-pkgs').setAttribute('role','radiogroup');$('bk-pkgs').setAttribute('aria-label','Ride package');$('bk-pkgs').innerHTML=PACKAGES.map(p=>`<div class="pkg-opt ${p.key===bk.pkgKey?'sel':''}" role="radio" tabindex="0" aria-checked="${p.key===bk.pkgKey}" onclick="selPkg('${p.key}')"><div class="pn">${esc(p.name)}${p.popular?'<span class="pop">Popular</span>':''}</div><div class="pd">${durLabel(p.mins)}</div><div class="prow"><div class="pbox"><span>Regular</span><b>${peso(p.reg)}</b></div><div class="pbox"><span>Discounted</span><b>${peso(p.disc)}</b></div></div></div>`).join('');
 }
-function renderPublicPackages(){
+function renderPublicPackages(){renderPolicies();
   $('pub-pkgs').innerHTML=PACKAGES.map(p=>`<div class="pcard ${p.popular?'hot':''}"><div class="ph"><b>${esc(p.name)}</b><span>${durLabel(p.mins)}${p.popular?' · Most Popular':''}</span></div><div class="pb"><div class="pr">${peso(p.reg)}</div><p>Senior/PWD/Student: ${peso(p.disc)}</p><button class="btn btn-p" style="width:100%;padding:10px" onclick="selPkg('${p.key}');showPage('book')">Book Now</button></div></div>`).join('');
 }
-function selPkg(k){bk.pkgKey=k;renderBookPackages()}
+function selPkg(k){bk.pkgKey=k;renderBookPackages();checkAvail()}
 const availCount=()=>availN;
 function refreshPax(){
   const n=availCount(),max=Math.max(1,n);if(bk.pax>max)bk.pax=max;
   $('pax').value=bk.pax;$('pax').max=max;
-  $('pax-hint').textContent=n?n+' scooter'+(n===1?'':'s')+' available — up to '+n+' can be reserved':'No scooters are available right now.';
+  const d=$('bk-date').value,t=$('bk-time').value,when=t?' at '+fmt12(t)+(d===todayStr()?' today':d?' on '+fmtDate(d):''):'';
+  $('pax-hint').textContent=n?n+' scooter'+(n===1?'':'s')+' free'+when:'All scooters are booked'+when+'. Try another time.';
 }
 function setPax(v){
   const max=Math.max(1,availCount());let n=parseInt(v);if(!(n>=1))n=1;
@@ -807,10 +885,14 @@ function goStep(n){
     if(i<5)$('sline'+i).classList.toggle('done',i<n)}
   window.scrollTo(0,0);
 }
-function step1Next(){
+async function step1Next(){
   const d=$('bk-date').value,t=$('bk-time').value;
-  const a=setErr('bk-date',!d||d<todayStr()),b=setErr('bk-time',!t||t<'11:00'||t>'20:00');
+  const tp=timeProblem(d,t);$('e-bk-time').textContent=tp||'Please select a time between 11:00 AM and 8:00 PM.';
+  const a=setErr('bk-date',!d||d<todayStr()),b=setErr('bk-time',!!tp);
   if(!(a&&b))return;
+  if(availFor!==d+'|'+t+'|'+bk.pkgKey)await checkAvail();
+  if(availN<1){toast('All scooters are booked at that time. Please pick another time or date.','err');return}
+  if(bk.pax>availN){setPax(availN);toast('Only '+availN+' scooter'+(availN>1?'s are':' is')+' free at that time, so the number was lowered.','info');return}
   if(!currentUser){afterLogin=step1Next;toast('Please sign in to continue your reservation.','info');openAuth('login');return}
   renderRiders();goStep(2);
 }
@@ -835,7 +917,7 @@ function renderRiders(){
       <div class="hint">Senior Citizens, PWDs and Students get the discounted rate with a valid ID.</div></div>
     ${r.disc?`<div style="margin-top:14px"><label class="fl">Upload Valid ID — ${DISC[r.disc]} <span class="req">*</span></label>
       ${r.idData?`<div class="upv"><img src="${r.idData}" alt="ID"><div class="t"><b>ID Uploaded</b><span>${esc(r.idName)}</span></div><button class="btn btn-xs ic-dl" onclick="removeRiderId(${i})">Remove</button></div>`
-      :`<div class="upz" onclick="$('idf-${i}').click()"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#EFA945" stroke-width="1.5"><rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="14" cy="10" r="2"/><path d="M4 19c0-2 2-3.5 4-3.5h8c2 0 4 1.5 4 3.5"/></svg><b>Tap to Upload ID Photo</b><small>${r.disc==='student'?'School ID':r.disc==='senior'?'Senior Citizen ID':'PWD ID'} · PNG or JPG</small></div>`}
+      :`<div class="upz" role="button" tabindex="0" aria-label="Upload valid ID for rider ${i+1}" onclick="$('idf-${i}').click()"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#EFA945" stroke-width="1.5"><rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="14" cy="10" r="2"/><path d="M4 19c0-2 2-3.5 4-3.5h8c2 0 4 1.5 4 3.5"/></svg><b>Tap to Upload ID Photo</b><small>${r.disc==='student'?'School ID':r.disc==='senior'?'Senior Citizen ID':'PWD ID'} · PNG or JPG</small></div>`}
       <input type="file" id="idf-${i}" accept="image/*" class="hidden" onchange="onRiderId(${i},this)">
       <div class="em" id="e-r${i}-id">Please upload a valid ID to claim the discount.</div>
       <label class="consent ${r.consentErr?'err':''}" id="cs-${i}"><input type="checkbox" ${r.consent?'checked':''} onchange="bk.riders[${i}].consent=this.checked;bk.riders[${i}].consentErr=false;this.parentElement.classList.remove('err')"><span>I agree that Let's Ride will use this ID photo <b>only to verify my discount</b>. It is visible only to authorized staff and will be <b>permanently deleted</b> once my reservation is confirmed or rejected, as described in the <button type="button" class="plink" onclick="event.preventDefault();openPrivacy()">Privacy Notice</button> (RA 10173). <span class="req">*</span></span></label>
@@ -845,7 +927,7 @@ function renderRiders(){
 function setRiderDisc(i,v){const r=bk.riders[i];r.disc=v;if(!v){r.idData='';r.idName='';r.consent=false}renderRiders()}
 function onRiderId(i,inp){readFile(inp.files[0],d=>{bk.riders[i].idData=d;bk.riders[i].idName=inp.files[0].name;renderRiders()})}
 function removeRiderId(i){bk.riders[i].idData='';bk.riders[i].idName='';renderRiders()}
-async function step2Next(){
+async function _step2Next(){
   let ok=true;
   bk.riders.forEach((r,i)=>{
     const v=[setErr(`r${i}-name`,!r.name.trim()),setErr(`r${i}-phone`,!validPhone(r.phone)),setErr(`r${i}-email`,!validEmail(r.email.trim()))];
@@ -862,7 +944,7 @@ function buildSummary(){
   const d=$('bk-date').value,t=$('bk-time').value;
   let h=`<div class="sumrow"><span>Package</span><span>${esc(p.name)}</span></div><div class="sumrow"><span>Duration</span><span>${durLabel(p.mins)}</span></div><div class="sumrow"><span>Date & Time</span><span>${fmtDate(d)} at ${fmt12(t)}</span></div><div class="sumrow"><span>No. of Scooters</span><span>${bk.pax}</span></div>`;
   h+=bk.riders.map((r,i)=>`<div class="sumrow"><span>Scooter ${i+1} · ${esc(r.name)}${r.disc?`<small>${DISC[r.disc]} discount</small>`:''}</span><span>${peso(priceFor(p,!!r.disc))}</span></div>`).join('');
-  h+=`<div class="sumrow"><span>Full Rental Total</span><span>${peso(c.total)}</span></div><div class="sumrow"><span style="color:var(--am)">Reservation Fee (₱100 × ${bk.pax})</span><span style="color:var(--am)">${peso(c.fee)}</span></div><div class="sumrow" style="border:none"><span style="font:700 14px var(--font);color:var(--dk)">Balance Due on Arrival</span><span style="font:800 22px var(--font);color:var(--p)">${peso(c.balance)}</span></div>`;
+  h+=`<div class="sumrow"><span>Full Rental Total</span><span>${peso(c.total)}</span></div><div class="sumrow"><span style="color:var(--am)">Reservation Fee (₱100 × ${bk.pax})</span><span style="color:var(--am)">${peso(c.fee)}</span></div><div class="sumrow" style="border:none"><span style="font:700 14px var(--font);color:var(--dk)">Balance Due on Arrival</span><span style="font:800 22px var(--font);color:var(--pt)">${peso(c.balance)}</span></div>`;
   $('sum-body').innerHTML=h;$('sum-ref').textContent=bk.ref;$('sum-ref2').textContent=bk.ref;$('sum-fee2').textContent=peso(c.fee);
 }
 function onReceipt(inp){readFile(inp.files[0],d=>{bk.receipt=d;bk.receiptName=inp.files[0].name;renderReceiptPrev()})}
@@ -871,7 +953,7 @@ function renderReceiptPrev(){
   $('rc-prev').innerHTML=bk.receipt?`<div class="upv"><img src="${bk.receipt}" alt="Receipt"><div class="t"><b>Receipt Uploaded!</b><span>${esc(bk.receiptName)}</span></div><button class="btn btn-xs ic-dl" onclick="bk.receipt='';bk.receiptName='';$('rc-file').value='';renderReceiptPrev()">Remove</button></div>`:'';
   if(bk.receipt)$('e-rc').classList.remove('show');
 }
-async function submitRes(){
+async function _submitRes(){
   if(!bk.receipt){$('e-rc').classList.add('show');return}
   const fd=new FormData();
   fd.append('data',JSON.stringify({ref:bk.ref,pkgKey:bk.pkgKey,date:$('bk-date').value,time:$('bk-time').value,pax:bk.pax,riders:bk.riders.map(r=>({name:r.name.trim(),phone:r.phone,email:r.email.trim(),disc:r.disc,consent:!!(r.disc&&r.consent)}))}));
@@ -886,7 +968,26 @@ function resetBooking(){
   bk={pkgKey:defaultPkgKey(),pax:1,riders:[],ref:null,receipt:'',receiptName:''};
   refreshPax();$('rc-file').value='';renderReceiptPrev();renderBookPackages();initBookInputs();goStep(1);
 }
-function initBookInputs(){const d=$('bk-date');d.min=todayStr();d.value=todayStr();const t=$('bk-time');t.min='11:00';t.max='20:00';t.value='11:00'}
+function initBookInputs(){
+  const d=$('bk-date'),t=$('bk-time'),slot=nextSlotToday();
+  const tmr=new Date();tmr.setDate(tmr.getDate()+1);
+  d.min=slot?todayStr():dstr(tmr);d.value=d.min;t.min='11:00';t.max='20:00';t.value=slot||'11:00';
+  if(!d.dataset.wired){d.dataset.wired=1;d.addEventListener('change',()=>{setErr('bk-date',false);checkAvail()});t.addEventListener('change',()=>{setErr('bk-time',false);checkAvail()})}
+  checkAvail();
+}
+/* scooters free for the chosen date, time and package */
+let availSeq=0,availFor='';
+async function checkAvail(){
+  const d=$('bk-date').value,t=$('bk-time').value;if(!d||!t)return;
+  const key=d+'|'+t+'|'+bk.pkgKey,my=++availSeq;
+  try{const r=await api('/api/availability?date='+encodeURIComponent(d)+'&time='+encodeURIComponent(t)+'&pkg='+encodeURIComponent(bk.pkgKey));
+    if(my!==availSeq)return;availN=r.free;availFor=key;refreshPax();}catch(e){}
+}
+function timeProblem(d,t){
+  if(!t||t<'11:00'||t>'20:00')return 'Please select a time between 11:00 AM and 8:00 PM.';
+  if(d===todayStr()&&t<=nowHM()){const s=nextSlotToday();return s?'That time has passed. The earliest you can book today is '+fmt12(s)+'.':'Bookings for today are closed. Please choose tomorrow or a later date.'}
+  return '';
+}
 
 /* ═════════ MANAGEMENT SYSTEM ═════════ */
 const ICONS={
@@ -1078,7 +1179,7 @@ function renderAddRental(){
   }).join('');
   h+=`<div class="g2" style="margin-bottom:12px"><div class="fg"><label class="fl">Payment Method</label><select class="inp" onchange="onAdMethod(this.value)"><option value="cash" ${ad.method==='cash'?'selected':''}>Cash</option><option value="gcash" ${ad.method==='gcash'?'selected':''}>GCash</option></select></div><div class="fg"><label class="fl" id="ad-amtl">Total Amount</label><input class="inp" id="ad-amount" readonly style="font-size:16px"></div></div><div class="note n-or" id="ad-bd" style="margin-bottom:12px"></div>`;
   if(ad.method==='gcash')h+=`<div style="margin-bottom:12px"><label class="fl">GCash Proof of Payment <span class="req">*</span></label>${ad.proof?`<div class="upv"><img src="${ad.proof}" alt="Proof"><div class="t"><b>GCash Receipt Uploaded</b><span>${esc(ad.proofName)}</span></div><button class="btn-xs ic-dl" onclick="ad.proof='';ad.proofName='';renderAddRental()">Remove</button></div>`:`<div class="upz" onclick="$('ad-proof').click()"><b>Upload GCash Receipt</b><small>Screenshot or photo of payment — PNG, JPG</small></div>`}<input type="file" id="ad-proof" accept="image/*" class="hidden" onchange="onAdProof(this)"></div>`;
-  h+=`<div class="iot" style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><span style="font-size:10.5px;font-weight:700;color:var(--pd);text-transform:uppercase;letter-spacing:.5px">⏱ IoT LCD Timer</span><span class="iotb">🔌 Hardware Sync</span></div><div id="ad-iot"></div></div>
+  h+=`<div class="iot" style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><span style="font-size:10.5px;font-weight:700;color:var(--pt);text-transform:uppercase;letter-spacing:.5px">⏱ IoT LCD Timer</span><span class="iotb">🔌 Hardware Sync</span></div><div id="ad-iot"></div></div>
   <div class="note n-am" style="margin-bottom:16px;font-size:11px">Late return policy: 15–30 min over adds 30-min rate. 45 min–1 hr over adds 1-hr rate.</div>
   <div style="display:flex;gap:10px"><button class="btn btn-s" onclick="resetAd();rentalTab('active')">Cancel</button><button class="btn btn-p" onclick="startRental()">▶ Start Rental & Sync Timer</button></div>`;
   $('ad-form').innerHTML=h;refreshAd();
@@ -1091,7 +1192,7 @@ function refreshAd(){
   $('ad-amount').value=peso(due);
   $('ad-timeout').value=p.mins?(ad.timeIn?fmt12(addMins(ad.timeIn,p.mins)):'—'):'Open (Unlimited)';
   $('ad-bd').innerHTML=isRes?`${esc(p.name)} · Full total <b>${peso(total)}</b> − reservation fee paid via GCash <b>${peso(res.fee)}</b> = balance <b>${peso(due)}</b>`:`${esc(p.name)} · ${ad.n} scooter${ad.n>1?'s':''} · Regular <b>${peso(p.reg)}</b> | Discounted <b>${peso(p.disc)}</b>`;
-  $('ad-iot').innerHTML=p.mins?`<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><div class="tp">${fmtHMS(p.mins*60)}</div><div><div style="font-size:11px;font-weight:700;color:var(--pd)">Will sync to the LCD of ${ad.n} scooter${ad.n>1?'s':''} on Start Rental</div><div style="font-size:10.5px;color:var(--gr);margin-top:2px">Countdown starts immediately on the hardware</div></div></div>`:`<div style="display:flex;align-items:center;gap:12px"><div class="tp">∞ Open</div><div style="font-size:11px;color:var(--gr)">Endless Ride — no countdown on the LCD</div></div>`;
+  $('ad-iot').innerHTML=p.mins?`<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><div class="tp">${fmtHMS(p.mins*60)}</div><div><div style="font-size:11px;font-weight:700;color:var(--pt)">Will sync to the LCD of ${ad.n} scooter${ad.n>1?'s':''} on Start Rental</div><div style="font-size:10.5px;color:var(--gr);margin-top:2px">Countdown starts immediately on the hardware</div></div></div>`:`<div style="display:flex;align-items:center;gap:12px"><div class="tp">∞ Open</div><div style="font-size:11px;color:var(--gr)">Endless Ride — no countdown on the LCD</div></div>`;
 }
 /* end rental / timer */
 let endRid=null,tmRid=null;
@@ -1305,7 +1406,7 @@ function viewReport(i){const r=window._reps[i];$('inf-title').textContent=r[0];$
 
 /* ── Packages (owner) ── */
 function renderPkgAdmin(){
-  $('pk-grid').innerHTML=PACKAGES.map(p=>`<div class="card pkc"><div><b style="font:700 14px var(--font)">${esc(p.name)}</b><div class="hint">Duration: ${durLabel(p.mins)}</div></div><div class="g2"><div class="pbx"><span>Regular Rate</span><div>₱<input type="number" min="1" id="pk-reg-${p.key}" value="${p.reg}"></div></div><div class="pbx" style="background:var(--pl)"><span style="color:var(--pd)">Senior/PWD/Student</span><div>₱<input type="number" min="1" id="pk-disc-${p.key}" value="${p.disc}"></div></div></div><div style="display:flex;gap:8px;align-items:center"><button class="btn btn-d btn-sm" onclick="deletePkg('${p.key}')">Delete</button><div style="display:flex;gap:8px;margin-left:auto"><button class="btn btn-s btn-sm" onclick="renderPkgAdmin()">Reset</button><button class="btn btn-p btn-sm" onclick="savePkg('${p.key}')">Save</button></div></div></div>`).join('');
+  $('pk-grid').innerHTML=PACKAGES.map(p=>`<div class="card pkc"><div><b style="font:700 14px var(--font)">${esc(p.name)}</b><div class="hint">Duration: ${durLabel(p.mins)}</div></div><div class="g2"><div class="pbx"><span>Regular Rate</span><div>₱<input type="number" min="1" id="pk-reg-${p.key}" value="${p.reg}"></div></div><div class="pbx" style="background:var(--pl)"><span style="color:var(--pt)">Senior/PWD/Student</span><div>₱<input type="number" min="1" id="pk-disc-${p.key}" value="${p.disc}"></div></div></div><div style="display:flex;gap:8px;align-items:center"><button class="btn btn-d btn-sm" onclick="deletePkg('${p.key}')">Delete</button><div style="display:flex;gap:8px;margin-left:auto"><button class="btn btn-s btn-sm" onclick="renderPkgAdmin()">Reset</button><button class="btn btn-p btn-sm" onclick="savePkg('${p.key}')">Save</button></div></div></div>`).join('');
   $('pk-hist').innerHTML=PKG_HIST.map(h=>`<tr><td style="color:var(--gr)">${h.date}</td><td>${esc(h.pkg)}</td><td>${h.by}</td><td>${peso(h.or)}</td><td>${peso(h.nr)}</td><td>${peso(h.od)}</td><td>${peso(h.nd)}</td></tr>`).join('');
 }
 function syncPkgViews(){renderBookPackages();renderPublicPackages()}

@@ -493,6 +493,11 @@ When staff end a rental after its timer ran out, the system adds the overtime fe
 
 The End Rental window shows the fee before ending and lets staff pick Cash or GCash. The rates follow the package prices, so if the owner changes the 30-min or 1-hour package price, the overtime rate changes too. Rentals with no timer (Endless Ride) never get an overtime fee.
 
+## Booking Policies and availability
+- **Booking Policies** (footer link, Register form, Packages, How It Works, receipt step) is one text in `public/index.html` → `id="policyModal"`. The overtime amounts are filled in automatically from the 30-minute and 1-hour package prices. **Have the owner confirm the refund rules** before launch: refunded when staff reject or don't confirm in time; not refunded for cancellations or no-shows.
+- **Availability per time slot:** the booking form asks the server how many scooters are free for the chosen date, time and package (`src/availability.js`). It subtracts reservations (pending and confirmed) that overlap in time, scooters under maintenance, and — for today — rentals still out. Endless Ride counts until the end of the day. The server checks again when the booking is submitted, so two people can't take the same last scooters.
+- **Past times:** for today, only times after the current Philippine time can be booked.
+
 ## Automatic data cleanup (retention)
 Runs once a day at about 1:00 AM (Vercel Cron, needs `CRON_SECRET`) and also whenever staff open the dashboard, so it works on your laptop too. Code: `src/retention.js`.
 | What | When |

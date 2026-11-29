@@ -5,6 +5,7 @@ const { HttpError, asyncH, pad, str, validEmail, validPhone, validDate, todayStr
 const { upload, saveImage, removeFile, getFile } = require('../files');
 const shape = require('../shape');
 const mail = require('../mail');
+const { freeScooters, nowHM } = require('../availability');
 
 // Public: prices + how many scooters are free right now
 router.get('/public', asyncH(async (req, res) => {
@@ -12,6 +13,15 @@ router.get('/public', asyncH(async (req, res) => {
   const [{ n }] = await q("SELECT COUNT(*) AS n FROM scooters WHERE status='available' AND deleted_at IS NULL");
   const contact = process.env.CONTACT_EMAIL || process.env.NOTIFY_EMAIL || process.env.SMTP_USER || '';
   res.json({ packages: packages.map(shape.pkg), available: Number(n), contactEmail: contact });
+}));
+
+// Public: scooters free for a date + time + package (used by the booking form)
+router.get('/availability', asyncH(async (req, res) => {
+  const date = String(req.query.date || ''), time = String(req.query.time || '');
+  if (!validDate(date) || !/^\d{2}:\d{2}$/.test(time)) throw new HttpError(400, 'Choose a date and time.');
+  const [p] = await q('SELECT minutes FROM packages WHERE id=? AND active=1', [idFrom(req.query.pkg)]);
+  const { pool } = require('../db');
+  res.json(await freeScooters(pool, date, time, p ? p.minutes : 60));
 }));
 
 // Customer: get a reference number to put in the GCash note before paying
@@ -38,6 +48,7 @@ router.post('/reservations', customer, upload.any(), asyncH(async (req, res) => 
     const date = String(d.date || ''), time = String(d.time || '');
     if (!validDate(date) || date < todayStr()) throw new HttpError(400, 'Please choose today or a future date.');
     if (!/^\d{2}:\d{2}$/.test(time) || time < '11:00' || time > '20:00') throw new HttpError(400, 'Reservations are only accepted between 11:00 AM and 8:00 PM.');
+    if (date === todayStr() && time <= nowHM()) throw new HttpError(400, 'That time has already passed. Please choose a later time today or another date.');
     const riders = Array.isArray(d.riders) ? d.riders : [];
     const pax = riders.length;
     if (pax < 1 || pax > 20 || Number(d.pax) !== pax) throw new HttpError(400, 'Rider details do not match the number of scooters.');
@@ -47,8 +58,6 @@ router.post('/reservations', customer, upload.any(), asyncH(async (req, res) => 
 
     const [p] = await q('SELECT * FROM packages WHERE id=? AND active=1', [idFrom(d.pkgKey)]);
     if (!p) throw new HttpError(400, 'Please choose a valid package.');
-    const [{ n }] = await q("SELECT COUNT(*) AS n FROM scooters WHERE status='available' AND deleted_at IS NULL");
-    if (pax > Number(n)) throw new HttpError(409, `Only ${n} scooter${n === 1 ? ' is' : 's are'} available right now.`);
 
     const clean = riders.map((r, i) => {
       const name = str(r.name, 120), phone = String(r.phone || ''), email = str(r.email, 190).toLowerCase(), disc = ['senior', 'pwd', 'student'].includes(r.disc) ? r.disc : '';
@@ -69,6 +78,10 @@ router.post('/reservations', customer, upload.any(), asyncH(async (req, res) => 
     const fee = 100 * pax, balance = Math.max(0, total - fee);
 
     const reservationId = await tx(async (c) => {
+      // one booking at a time: lock the reference counter so two people can't take the same last scooters
+      await c.query('SELECT n FROM ref_seq WHERE id = 1 FOR UPDATE');
+      const { free } = await freeScooters(c, date, time, p.minutes);
+      if (pax > free) throw new HttpError(409, free ? `Only ${free} scooter${free === 1 ? ' is' : 's are'} free at that time. Please lower the number or pick another time.` : 'All scooters are booked at that time. Please pick another time or date.');
       const [u] = await c.query('UPDATE ref_issued SET used=1 WHERE ref=? AND user_id=? AND used=0', [ref, req.user.id]);
       if (u.affectedRows !== 1) throw new HttpError(409, 'This reference number was already used. Please start a new reservation.');
       const [ins] = await c.query(
