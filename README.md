@@ -580,3 +580,6 @@ It asks you to type `RESET` before deleting anything.
 - Receipts, IDs and payment proofs are checked to be real images and are only viewable by Staff/Owner.
 - Deleting a scooter or package keeps its history (it's hidden, not erased), so old payments and reports stay correct.
 - The Excel export (Ayala Malls Annex A-1 template) works the same — it's built into the page.
+
+## Credits
+Animated icons (home, dashboard, map pin, clock, mail, download, lock, wallet, plug, discount badge) are adapted from **itshover** (https://www.itshover.com), licensed under Apache-2.0 — see `public/img/ITSHOVER-LICENSE.txt`. The original React/Motion animations were rewritten as plain SVG + CSS, so the site needs no React. They play when the button or card around them is hovered or focused, and stop when the device is set to reduce motion.
