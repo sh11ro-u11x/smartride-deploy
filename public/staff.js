@@ -30,16 +30,13 @@ function showAP(id){
 }
 function refreshAP(){if(adminUser&&RENDER[curAP]){RENDER[curAP]();updateTimers()}renderTopbar()}
 /* ── top bar, stats with icons, revenue chart, fleet card, upcoming list (Maglo-style) ── */
-const AI_={"bell": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9\"/><path d=\"M13.73 21a2 2 0 0 1-3.46 0\"/></svg>"};
 const ini=n=>String(n||'').split(' ').filter(Boolean).map(w=>w[0]).join('').slice(0,2).toUpperCase()||'?';
 function alertsCount(){const pend=RESERVATIONS.filter(r=>r.status==='pending').length;const refs=adminUser&&adminUser.role==='owner'?RESERVATIONS.filter(r=>r.refund&&r.refund.status==='pending').length:0;return{pend,refs,n:pend+refs}}
 function renderTopbar(){
   if(!adminUser)return;const {pend,refs,n}=alertsCount(),owner=adminUser.role==='owner';
   const h=new Date().getHours(),greet=h<12?'Good morning':h<18?'Good afternoon':'Good evening';
-  const title=[pend?pend+' reservation'+(pend>1?'s':'')+' to verify':'',refs?refs+' refund'+(refs>1?'s':'')+' to send':''].filter(Boolean).join(' · ')||'No new alerts';
-  const bell=`<button type="button" class="bell" title="${title}" aria-label="Notifications: ${title}" onclick="showAP('reservations');setResTab('${pend?'pending':(refs?'refunds':'pending')}')">${AI_.bell}${n?`<span class="n">${n>99?'99+':n}</span>`:''}</button>`;
-  $('adm-top').innerHTML=`<div class="greet">${greet}, <b>${esc(adminUser.name.split(' ')[0])}</b></div>${bell}<div class="upill"><div class="av">${esc(ini(adminUser.name))}</div><div><b>${esc(adminUser.name)}</b><small>${owner?'Owner':'Staff'}</small></div></div>`;
-  const mb=$('mb-r');if(mb)mb.innerHTML=bell+`<div class="av" title="${esc(adminUser.name)}">${esc(ini(adminUser.name))}</div>`;
+  $('adm-top').innerHTML=`<div class="greet">${greet}, <b>${esc(adminUser.name.split(' ')[0])}</b></div><div class="upill"><div class="av">${esc(ini(adminUser.name))}</div><div><b>${esc(adminUser.name)}</b><small>${owner?'Owner':'Staff'}</small></div></div>`;
+  const mb=$('mb-r');if(mb)mb.innerHTML=`<div class="av" title="${esc(adminUser.name)}">${esc(ini(adminUser.name))}</div>`;
 }
 function revenueChart(){
   const days=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);days.push(dstr(d))}
@@ -62,8 +59,7 @@ function renderFleet(){
   $('dash-fleet').innerHTML=`<div class="fleet"><div class="top">Let's Ride <small>${SC.length} scooters</small></div>
     <div class="big">${a} <span>available now</span></div>
     <div class="bar" role="img" aria-label="${a} available, ${r} rented, ${m} in maintenance"><i class="a" style="width:${a/n*100}%"></i><i class="r" style="width:${r/n*100}%"></i><i class="m" style="width:${m/n*100}%"></i></div>
-    <div class="leg"><span><i style="background:#4ade80"></i>${a} available</span><span><i style="background:var(--p)"></i>${r} rented</span><span><i style="background:#9ca3af"></i>${m} maintenance</span></div>
-    <div class="iot"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 12l-5 -5l1.5 -1.5a3.536 3.536 0 1 1 5 5l-1.5 1.5z"/><path d="M18.5 5.5l2.5 -2.5"/><path d="M7 12l5 5l-1.5 1.5a3.536 3.536 0 1 1 -5 -5l1.5 -1.5z"/><path d="M3 21l2.5 -2.5"/><path d="M10 11l-2 2"/><path d="M13 14l-2 2"/></svg> IoT timers synced</div></div>`;
+    <div class="leg"><span><i style="background:#16a34a"></i>${a} available</span><span><i style="background:#9a5800"></i>${r} rented</span><span><i style="background:#6b7280"></i>${m} maintenance</span></div></div>`;
 }
 function renderUpcoming(){
   const now=todayStr()+' '+new Date().toTimeString().slice(0,5);

@@ -527,6 +527,16 @@ summary,label.consent,.chip,.pkg-opt[role=radio],.upz{cursor:pointer}
 @media(max-width:600px){#admin .stat{padding:14px;gap:10px}#admin .stat .ic{width:36px;height:36px}#admin .stat .ic svg{width:17px;height:17px}#admin .stat .v{font-size:20px}#admin .stat .l{font-size:11.5px}#admin .aph h1{font-size:22px}}
 .fleet>*{position:relative;z-index:1}
 .fleet::after{z-index:0;right:-60px;top:auto;bottom:-70px;width:180px;height:180px}
+/* no black: brand-orange primary card and fleet card */
+#admin .stat.dark{background:var(--p);color:var(--dk)}
+#admin .stat.dark .ic{background:rgba(255,255,255,.55);color:var(--pt)}
+#admin .stat.dark .l,#admin .stat.dark .s{color:#5c3a00}
+.fleet{background:linear-gradient(135deg,#f7c47a 0%,var(--p) 100%);color:var(--dk)}
+.fleet::after{background:rgba(255,255,255,.22)}
+.fleet .top small,.fleet .big span{color:#5c3a00}
+.fleet .bar{background:rgba(255,255,255,.55)}
+.fleet .bar .a{background:#16a34a}.fleet .bar .r{background:#9a5800}.fleet .bar .m{background:#6b7280}
+.fleet .leg{color:#3f2a05}
 </style>
 </head>
 <body>
