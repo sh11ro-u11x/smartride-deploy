@@ -537,6 +537,20 @@ summary,label.consent,.chip,.pkg-opt[role=radio],.upz{cursor:pointer}
 .fleet .bar{background:rgba(255,255,255,.55)}
 .fleet .bar .a{background:#16a34a}.fleet .bar .r{background:#9a5800}.fleet .bar .m{background:#6b7280}
 .fleet .leg{color:#3f2a05}
+.gc-box{margin-top:16px;padding:14px;border-radius:12px;background:var(--bg);border:1px solid var(--bd)}
+.gc-h{font:700 14px var(--font);margin-bottom:2px}
+.end-gc{margin-top:12px;padding:12px;border-radius:10px;background:var(--bg);border:1px solid var(--bd)}
+.end-gc .upz{padding:16px}
+.sendto{margin:4px 0 12px;padding:12px 14px;border-radius:12px;background:var(--pl);border:1px solid rgba(239,169,69,.4)}
+.sendto .k{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--gr);font-weight:700}
+.sendto .row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:6px}
+.sendto .row b{font:800 18px var(--font);letter-spacing:.02em}
+.sendto .meta{font-size:12.5px;color:#374151;margin-top:4px;line-height:1.5}
+.cpy{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--bd);background:var(--wh);border-radius:8px;padding:6px 10px;font:600 12px var(--font2);cursor:pointer}
+.cpy:hover{border-color:var(--p)}
+.ref-rc{margin-bottom:10px;border:1px solid var(--bd);border-radius:10px;padding:0 12px}
+.ref-rc summary{padding:10px 0;font:600 13px var(--font);cursor:pointer}
+.ref-rc[open]{padding-bottom:12px}
 </style>
 </head>
 <body>
@@ -602,11 +616,20 @@ summary,label.consent,.chip,.pkg-opt[role=radio],.upz{cursor:pointer}
       <div class="bstep" id="bs4">
         <h2>Upload GCash Receipt</h2><p class="sub">Upload your payment screenshot so our team can verify your reservation.</p>
         <div class="card pad">
-          <div class="note n-bl" style="margin-bottom:14px">📌 Make sure your screenshot shows the <b>amount</b>, <b>recipient name</b>, and <b>reference number</b>.</div>
+          <div class="note n-bl" style="margin-bottom:14px">Make sure your screenshot shows the <b>amount</b>, <b>recipient name</b> and <b>reference number</b>.</div>
           <div id="rc-zone" class="upz" role="button" tabindex="0" aria-label="Upload GCash receipt" onclick="$('rc-file').click()" style="padding:28px 16px"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#EFA945" stroke-width="1.5"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg><b>Tap to Upload Receipt</b><small>PNG, JPG or screenshot</small></div>
           <div id="rc-prev"></div>
           <input type="file" id="rc-file" accept="image/*" class="hidden" onchange="onReceipt(this)">
           <div class="em" id="e-rc" style="margin-top:8px">Please upload your GCash receipt to continue.</div>
+          <div class="gc-box">
+            <div class="gc-h">Your GCash details</div>
+            <p class="hint" style="margin:0 0 10px">We use these to match your payment, and to send your fee back if a refund is ever due.</p>
+            <div class="g2">
+              <div class="fg"><label class="fl" for="gc-num">GCash number you paid from <span class="req">*</span></label><input class="inp" id="gc-num" inputmode="numeric" maxlength="11" autocomplete="tel" placeholder="e.g. 09171234567"><div class="em" id="e-gc-num">Enter the 11-digit GCash number (starts with 09).</div></div>
+              <div class="fg"><label class="fl" for="gc-name">Name on the GCash account <span class="req">*</span></label><input class="inp" id="gc-name" maxlength="120" autocomplete="name" placeholder="e.g. Juan Dela Cruz"><div class="em" id="e-gc-name">Enter the name shown on your GCash account.</div></div>
+            </div>
+            <div class="fg" style="margin-bottom:0"><label class="fl" for="gc-ref">GCash reference no. <span class="req">*</span></label><input class="inp" id="gc-ref" inputmode="numeric" maxlength="24" placeholder="e.g. 1012 345 678901"><div class="hint">Printed on your GCash receipt as "Ref No."</div><div class="em" id="e-gc-ref">Enter the reference number from your receipt.</div></div>
+          </div>
         </div>
         <div class="foot"><button class="btn btn-o" onclick="goStep(3)">← Back</button><button class="btn btn-p" id="sub-btn" onclick="submitRes()">Submit Reservation ✓</button></div>
       </div>
@@ -869,14 +892,17 @@ summary,label.consent,.chip,.pkg-opt[role=radio],.upz{cursor:pointer}
 </div></div>
 <div class="modal" id="refModal" role="dialog" aria-modal="true" aria-labelledby="ref-title"><div class="mbox"><button class="mx" aria-label="Close" onclick="closeM('refModal')">✕</button>
   <div class="mt" id="ref-title">Mark refund as sent</div><div class="ms" id="ref-sub"></div>
+  <div class="sendto" id="ref-to"></div>
+  <details class="ref-rc" id="ref-rcd"><summary>Customer's GCash receipt</summary><div id="ref-rc2"></div></details>
   <div class="fg"><label class="fl">GCash reference no. of the refund <span style="text-transform:none;letter-spacing:0;font-weight:500">(optional)</span></label><input class="inp" id="ref-gref" maxlength="60" inputmode="numeric" placeholder="e.g. 1012345678901"><div class="hint">Shown to the customer so they can find it in their GCash history.</div></div>
+
   <div id="ref-check" class="hidden"><div class="note n-rd" style="margin-bottom:10px">This booking <b>expired without anyone checking its receipt</b>. Make sure the GCash payment is real before refunding.</div><div id="ref-rc"></div>
     <button class="btn btn-o" style="width:100%;margin-top:8px;color:var(--rd);border-color:var(--rdb)" id="ref-inv" onclick="saveNoRefund()">Receipt is invalid — no refund due</button></div>
   <div class="note n-or" style="margin-top:10px">Only click <b>Yes, I've sent it</b> after you have sent the money back. The customer is emailed and their booking will show <b>Refunded</b>.</div>
   <div style="display:flex;gap:10px;margin-top:16px"><button class="btn btn-o" style="flex:1" onclick="closeM('refModal')">Not yet</button><button class="btn btn-p" style="flex:1" id="ref-btn" onclick="saveRefund()">Yes, I've sent it</button></div>
 </div></div>
 <div class="modal" id="confirmModal"><div class="mbox"><div class="mt" id="cf-title">Confirm</div><div class="ms" id="cf-msg" style="margin-bottom:20px"></div><div style="display:flex;gap:10px;justify-content:flex-end"><button class="btn btn-s" onclick="closeM('confirmModal')">Cancel</button><button class="btn btn-p" id="cf-ok" onclick="doConfirm()">Confirm</button></div></div></div>
-<div class="modal" id="endModal"><div class="mbox"><button class="mx" onclick="closeM('endModal')">✕</button><div class="mt">End Rental</div><div class="ms" id="end-sub"></div><div id="end-sum" style="background:var(--bg);border-radius:var(--r);padding:12px 14px;margin-bottom:14px"></div><div class="note n-am" style="margin-bottom:16px">Ending the rental stops the LCD timer and marks the scooter as Available.</div><div style="display:flex;gap:10px;justify-content:flex-end"><button class="btn btn-s" onclick="closeM('endModal')">Cancel</button><button class="btn btn-d" onclick="confirmEnd()">End Rental & Stop Timer</button></div></div></div>
+<div class="modal" id="endModal"><div class="mbox"><button class="mx" aria-label="Close" onclick="closeM('endModal')">✕</button><div class="mt">End Rental</div><div class="ms" id="end-sub"></div><div id="end-sum" style="background:var(--bg);border-radius:var(--r);padding:12px 14px;margin-bottom:14px"></div><div class="note n-am" style="margin-bottom:16px">Ending the rental stops the LCD timer and marks the scooter as Available.</div><div style="display:flex;gap:10px;justify-content:flex-end"><button class="btn btn-s" onclick="closeM('endModal')">Cancel</button><button class="btn btn-d" onclick="confirmEnd()">End Rental & Stop Timer</button></div></div></div>
 <div class="modal" id="timerModal"><div class="mbox">
   <button class="mx" onclick="closeM('timerModal')">✕</button><div class="mt">Set IoT Timer</div><div class="ms" id="tm-sub"></div>
   <div class="note n-or" style="margin-bottom:14px">The new time syncs with the LCD on the scooter and triggers the alert when it expires.</div>
@@ -1073,6 +1099,7 @@ document.addEventListener('keydown',e=>{
 });
 function focusPkg(i){setTimeout(()=>{const n=document.querySelectorAll('#bk-pkgs .pkg-opt')[i];if(n)n.focus()},0)}
 /* ── P2: connect each visible label to its field so screen readers announce it ── */
+document.addEventListener('input',e=>{const t=e.target;if(t&&t.classList&&t.classList.contains('err')&&t.id)setErr(t.id,false)});
 let lblSeq=0;
 function linkLabels(root){
   (root||document).querySelectorAll('label.fl:not([for])').forEach(l=>{
@@ -1121,7 +1148,7 @@ function refundBox(r){
   const why=r.rejectReason?`<div class="rj"><b>${r.status==='expired'?'What happened':'Why it wasn’t confirmed'}:</b> ${esc(r.rejectReason)}</div>`:'';
   const steps=f.status==='refunded'
     ?`<div class="rf-st done"><span class="sp sp-a">Refunded ✓</span><span>${peso(r.fee)} was sent back to your GCash${f.at?' on '+esc(f.at):''}${f.ref?' · GCash ref <b>'+esc(f.ref)+'</b>':''}.</span></div>`
-    :`<div class="rf-st"><span class="sp sp-w">Refund pending</span><span>We'll send ${peso(r.fee)} back to the GCash number you paid from. Refunds usually take <b>24–48 hours</b>; this changes to <b>Refunded</b> and we email you once it's sent.</span></div>`;
+    :`<div class="rf-st"><span class="sp sp-w">Refund pending</span><span>We'll send ${peso(r.fee)} back to ${r.gcash&&r.gcash.number?'GCash <b>'+esc(r.gcash.number)+'</b>'+(r.gcash.name?' ('+esc(r.gcash.name)+')':''):'the GCash number you paid from'}. Refunds usually take <b>24–48 hours</b>; this changes to <b>Refunded</b> and we email you once it's sent.</span></div>`;
   return why+steps;
 }
 function whyLocked(r){
@@ -1346,6 +1373,7 @@ function adjPax(d){setPax(bk.pax+d)}
 
 /* steps */
 function goStep(n){
+  if(n===4&&currentUser){if(!$('gc-num').value)$('gc-num').value=currentUser.phone||'';if(!$('gc-name').value)$('gc-name').value=currentUser.name||''}
   document.querySelectorAll('.bstep').forEach(s=>s.classList.toggle('active',s.id==='bs'+n));
   const names=['Select Ride','Your Details','Summary','Receipt'];$('scap').textContent=n<5?'Step '+n+' of 4 · '+names[n-1]:'Booking submitted';
   for(let i=1;i<=5;i++){const sn=$('sn'+i),sc=$('sc'+i);sn.classList.remove('active','done');
@@ -1422,9 +1450,12 @@ function renderReceiptPrev(){
   if(bk.receipt)$('e-rc').classList.remove('show');
 }
 async function _submitRes(){
-  if(!bk.receipt){$('e-rc').classList.add('show');return}
+  const gNum=$('gc-num').value.replace(/\D/g,''),gName=$('gc-name').value.trim(),gRef=$('gc-ref').value.replace(/\D/g,'');
+  const okR=!!bk.receipt;$('e-rc').classList.toggle('show',!okR);
+  const ok1=setErr('gc-num',!/^09\d{9}$/.test(gNum)),ok2=setErr('gc-name',gName.length<2),ok3=setErr('gc-ref',!/^\d{10,20}$/.test(gRef));
+  if(!okR||!ok1||!ok2||!ok3){const f=document.querySelector('#bs4 .err, #e-rc.show');if(f)f.scrollIntoView({behavior:'smooth',block:'center'});return}
   const fd=new FormData();
-  fd.append('data',JSON.stringify({ref:bk.ref,pkgKey:bk.pkgKey,date:$('bk-date').value,time:$('bk-time').value,pax:bk.pax,riders:bk.riders.map(r=>({name:r.name.trim(),disc:r.disc,consent:!!(r.disc&&r.consent)}))}));
+  fd.append('data',JSON.stringify({ref:bk.ref,pkgKey:bk.pkgKey,date:$('bk-date').value,time:$('bk-time').value,pax:bk.pax,riders:bk.riders.map(r=>({name:r.name.trim(),disc:r.disc,consent:!!(r.disc&&r.consent)})),gcash:{number:gNum,name:gName,ref:gRef}}));
   fd.append('receipt',await dataUrlToBlob(bk.receipt),bk.receiptName||'receipt.jpg');
   for(let i=0;i<bk.riders.length;i++){const r=bk.riders[i];if(r.disc)fd.append('id_'+i,await dataUrlToBlob(r.idData),r.idName||'id.jpg')}
   let total=0;for(const v of fd.values())if(v instanceof Blob)total+=v.size;
@@ -1435,7 +1466,7 @@ async function _submitRes(){
 }
 function resetBooking(){
   bk={pkgKey:defaultPkgKey(),pax:1,riders:[],ref:null,receipt:'',receiptName:''};
-  refreshPax();$('rc-file').value='';renderReceiptPrev();renderBookPackages();initBookInputs();goStep(1);
+  refreshPax();$('rc-file').value='';['gc-num','gc-name','gc-ref'].forEach(i=>{$(i).value='';setErr(i,false)});renderReceiptPrev();renderBookPackages();initBookInputs();goStep(1);
 }
 function initBookInputs(){
   const d=$('bk-date'),t=$('bk-time'),slot=nextSlotToday();syncTimeLimits();

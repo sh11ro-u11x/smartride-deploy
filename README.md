@@ -503,6 +503,12 @@ When a booking is rejected with a refund, or expires unanswered, an email goes t
 ## Page caching
 `index.html` and `staff.js` are served with `Cache-Control: no-cache` (in `vercel.json` and `server.js`), so every visitor gets an update as soon as you push.
 
+## GCash details and receipts
+- **Bookings:** with the receipt, customers enter the **GCash number they paid from**, the **name on that GCash account** and the **GCash reference no.** (number and name are pre-filled from their account). Staff see these on each reservation card and in the receipt viewer, so they can match the payment in the shop's GCash inbox.
+- **Refunds:** the owner's *Mark as Refunded* dialog shows exactly where to send the money (number, account name, with Copy buttons), the customer's original payment ref, and the receipt — no need to scroll back through GCash history. My Bookings shows the customer which number the refund goes to.
+- **Overtime paid by GCash:** the End Rental dialog asks for a photo of the GCash receipt and its reference number. Both appear under **Payments → View**. Cash overtime needs nothing extra.
+- Bookings made before this update have no saved GCash details; the refund dialog then shows the receipt and the customer's phone instead.
+
 ## Rejections and refunds
 - **Reject** asks staff for a reason (pick a common one or type a message). The customer gets it by email and sees it in **My Bookings**.
 - When rejecting, staff also choose whether to **refund the fee**. Picking an invalid or reused GCash receipt sets it to **No** automatically (no valid payment was received, so nothing is refunded); other reasons set it to **Yes**. Staff can change the choice.

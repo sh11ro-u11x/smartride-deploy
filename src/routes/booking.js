@@ -33,7 +33,7 @@ router.get('/my/reservations', customer, asyncH(async (req, res) => {
   const riders = ids.length ? await q('SELECT reservation_id, name, discount_type FROM reservation_riders WHERE reservation_id IN (?) ORDER BY id', [ids]) : [];
   res.json({ reservations: rows.map((r) => ({
     ref: r.ref, status: r.status, pkgName: r.package_name, minutes: Number(r.minutes || 0), date: r.d, time: r.t, pax: r.pax,
-    total: r.total, fee: r.fee, balance: r.balance, rejectReason: r.reject_reason || '', refund: shape.refundOf(r),
+    total: r.total, fee: r.fee, balance: r.balance, rejectReason: r.reject_reason || '', refund: shape.refundOf(r), gcash: shape.gcashOf(r),
     riders: riders.filter((x) => x.reservation_id === r.id).map((x) => ({ name: x.name, disc: x.discount_type || '' })),
   })) });
 }));
@@ -116,6 +116,11 @@ router.post('/reservations', customer, upload.any(), asyncH(async (req, res) => 
     const ref = String(d.ref || '');
     if (!/^LR-\d{4}-\d{4}$/.test(ref)) throw new HttpError(400, 'Missing reference number. Please go back and try again.');
     if (!files.receipt) throw new HttpError(400, 'Please upload your GCash receipt.');
+    // where the fee came from — staff match it to their GCash inbox, and refunds are sent back here
+    const g = d.gcash || {}, gNum = String(g.number || '').replace(/\D/g, ''), gName = str(g.name, 120), gRef = String(g.ref || '').replace(/\D/g, '');
+    if (!/^09\d{9}$/.test(gNum)) throw new HttpError(400, 'Please enter the 11-digit GCash number you paid from (starts with 09).');
+    if (gName.length < 2) throw new HttpError(400, 'Please enter the name on your GCash account.');
+    if (!/^\d{10,20}$/.test(gRef)) throw new HttpError(400, 'Please enter the GCash reference number from your receipt.');
 
     const [p] = await q('SELECT * FROM packages WHERE id=? AND active=1', [idFrom(d.pkgKey)]);
     if (!p) throw new HttpError(400, 'Please choose a valid package.');
@@ -153,9 +158,9 @@ router.post('/reservations', customer, upload.any(), asyncH(async (req, res) => 
       const [u] = await c.query('UPDATE ref_issued SET used=1 WHERE ref=? AND user_id=? AND used=0', [ref, req.user.id]);
       if (u.affectedRows !== 1) throw new HttpError(409, 'This reference number was already used. Please start a new reservation.');
       const [ins] = await c.query(
-        `INSERT INTO reservations (ref,user_id,package_id,package_name,res_date,res_time,pax,total,fee,balance,status,receipt_file)
-         VALUES (?,?,?,?,?,?,?,?,?,?, 'pending', ?)`,
-        [ref, req.user.id, p.id, p.name, date, time + ':00', pax, total, fee, balance, receiptFile]);
+        `INSERT INTO reservations (ref,user_id,package_id,package_name,res_date,res_time,pax,total,fee,balance,status,receipt_file,gcash_number,gcash_name,gcash_ref)
+         VALUES (?,?,?,?,?,?,?,?,?,?, 'pending', ?,?,?,?)`,
+        [ref, req.user.id, p.id, p.name, date, time + ':00', pax, total, fee, balance, receiptFile, gNum, gName, gRef]);
       for (const r of clean) {
         await c.query(`INSERT INTO reservation_riders (reservation_id,name,phone,email,discount_type,id_file,id_consent_at) VALUES (?,?,?,?,?,?,${r.disc ? 'NOW()' : 'NULL'})`,
           [ins.insertId, r.name, r.phone, r.email, r.disc || null, r.idFile || null]);

@@ -12,11 +12,12 @@ const rental = (r) => ({
 });
 const payment = (p) => ({
   ref: codeP(p.id), customer: p.customer_name, date: p.d, time: p.t, pkg: p.package_name, method: p.method,
-  amount: p.amount, type: p.type, receipt: p.method === 'GCash', proof: p.proof_file ? `/api/files/${p.type === 'Reservation Fee' ? 'receipts' : 'proofs'}/${p.proof_file}` : '',
+  amount: p.amount, type: p.type, receipt: p.method === 'GCash', gcashRef: p.gcash_ref || '', proof: p.proof_file ? `/api/files/${p.type === 'Reservation Fee' ? 'receipts' : 'proofs'}/${p.proof_file}` : '',
 });
 const maint = (m) => ({ id: codeM(m.id), unit: m.unit, issue: m.issue, tech: m.technician, priority: m.priority, status: m.status, reported: m.rep });
 
 // refund details shared by the staff screens and the customer's My Bookings
+const gcashOf = (r) => ({ number: r.gcash_number || '', name: r.gcash_name || '', ref: r.gcash_ref || '' });
 const refundOf = (r) => ({ status: r.refund_status || 'none', ref: r.refund_ref || '', at: r.refunded_label || '', by: r.refunded_by || '' });
 function reservation(r, riders) {
   return {
@@ -27,7 +28,7 @@ function reservation(r, riders) {
       idName: x.id_file ? 'ID on file' : '', idData: x.id_file ? '/api/files/ids/' + x.id_file : '', verified: !!x.id_verified,
       idDeleted: x.id_deleted_at ? x.del_label : '', checkedBy: x.id_checked_by || '', consented: !!x.id_consent_at,
     })),
-    total: r.total, fee: r.fee, balance: r.balance,
+    total: r.total, fee: r.fee, balance: r.balance, gcash: gcashOf(r),
     receipt: r.receipt_file ? '/api/files/receipts/' + r.receipt_file : '', created: Number(r.created_ms),
     rejectReason: r.reject_reason || '', refund: refundOf(r),
   };
@@ -55,4 +56,4 @@ const RENTAL_SQL = `SELECT r.*, s.unit, rs.ref AS res_ref,
   UNIX_TIMESTAMP(r.started_at)*1000 AS started_ms, UNIX_TIMESTAMP(r.ends_at)*1000 AS ends_ms
   FROM rentals r JOIN scooters s ON s.id=r.scooter_id LEFT JOIN reservations rs ON rs.id=r.reservation_id`;
 
-module.exports = { refundOf, pkg, scooter, rental, payment, maint, reservation, loadForMail, RENTAL_SQL, addMins };
+module.exports = { gcashOf, refundOf, pkg, scooter, rental, payment, maint, reservation, loadForMail, RENTAL_SQL, addMins };

@@ -116,6 +116,9 @@ CREATE TABLE IF NOT EXISTS reservations (
   status ENUM('pending','confirmed','rejected','started','expired','cancelled') NOT NULL DEFAULT 'pending',   -- expired = never answered before its date
   receipt_file VARCHAR(80) NULL,
   reminder_sent_at DATETIME NULL,                   -- morning-of reminder email
+  gcash_number CHAR(11) NULL,                       -- GCash number the fee was paid from (refunds go here)
+  gcash_name VARCHAR(120) NULL,                     -- name on that GCash account
+  gcash_ref VARCHAR(30) NULL,                       -- GCash reference number on the receipt
   reject_reason VARCHAR(500) NULL,                  -- why staff rejected it (shown to the customer)
   refund_status ENUM('none','pending','refunded') NOT NULL DEFAULT 'none',
   refund_ref VARCHAR(60) NULL,                      -- GCash reference number of the refund
@@ -176,6 +179,7 @@ CREATE TABLE IF NOT EXISTS payments (
   method ENUM('Cash','GCash') NOT NULL,
   amount INT UNSIGNED NOT NULL,
   type ENUM('Regular','Discounted','Reservation Fee','Overtime') NOT NULL,
+  gcash_ref VARCHAR(30) NULL,                       -- GCash reference number, when paid by GCash
   proof_file VARCHAR(80) NULL,
   paid_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   KEY idx_pay_date (paid_at)

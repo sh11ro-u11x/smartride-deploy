@@ -68,8 +68,8 @@ async function decide(ref, to, checker, reason, refund) {
     }
     if (to === 'confirmed') {   // the GCash reservation fee now counts as a payment
       await c.query(
-        "INSERT INTO payments (reservation_id,customer_name,package_name,method,amount,type,proof_file) VALUES (?,?,?,'GCash',?,'Reservation Fee',?)",
-        [r.id, r.first_name + ' ' + r.last_name, 'Reservation fee', r.fee, r.receipt_file]);
+        "INSERT INTO payments (reservation_id,customer_name,package_name,method,amount,type,proof_file,gcash_ref) VALUES (?,?,?,'GCash',?,'Reservation Fee',?,?)",
+        [r.id, r.first_name + ' ' + r.last_name, 'Reservation fee', r.fee, r.receipt_file, r.gcash_ref || null]);
     }
     return r;
   });
@@ -209,8 +209,11 @@ router.post('/rentals/start', staff, upload.single('proof'), asyncH(async (req, 
   }
 }));
 
-router.post('/rentals/:code/end', staff, asyncH(async (req, res) => {
+router.post('/rentals/:code/end', staff, upload.single('proof'), asyncH(async (req, res) => {
   let out = { ok: true, overtime: 0, late: 0 };
+  const gcash = body(req).method === 'gcash', gRef = String(body(req).gcashRef || '').replace(/\D/g, '');
+  let proofFile = null;
+  if (gcash && req.file) proofFile = await saveImage('proofs', req.file);
   await tx(async (c) => {
     const [rows] = await c.query('SELECT * FROM rentals WHERE id=? FOR UPDATE', [idFrom(req.params.code)]);
     const r = rows[0];
@@ -229,14 +232,16 @@ router.post('/rentals/:code/end', staff, asyncH(async (req, res) => {
     }
     await c.query("UPDATE rentals SET status='completed', ended_at=NOW(), overtime_fee=? WHERE id=?", [fee, r.id]);
     if (fee > 0) {
-      const method = body(req).method === 'gcash' ? 'GCash' : 'Cash';
-      await c.query("INSERT INTO payments (rental_id,reservation_id,customer_name,package_name,method,amount,type) VALUES (?,?,?,?,?,?,'Overtime')",
-        [r.id, r.reservation_id, r.renter_name, `${r.package_name} — Overtime (${late} min)`, method, fee]);
+      if (gcash && !proofFile) throw new HttpError(400, `This rental has a ${fee} peso overtime fee. Please attach the GCash receipt, or choose Cash.`);
+      if (gcash && !/^\d{10,20}$/.test(gRef)) throw new HttpError(400, 'Please enter the GCash reference number from the overtime receipt.');
+      await c.query("INSERT INTO payments (rental_id,reservation_id,customer_name,package_name,method,amount,type,proof_file,gcash_ref) VALUES (?,?,?,?,?,?,'Overtime',?,?)",
+        [r.id, r.reservation_id, r.renter_name, `${r.package_name} — Overtime (${late} min)`, gcash ? 'GCash' : 'Cash', fee, gcash ? proofFile : null, gcash ? gRef : null]);
     }
     out = { ok: true, overtime: fee, late };
     await c.query('UPDATE scooters SET trips=trips+1, hours=hours+TIMESTAMPDIFF(SECOND,(SELECT started_at FROM rentals WHERE id=?),NOW())/3600 WHERE id=?', [r.id, r.scooter_id]);
     await syncScooter(c, r.scooter_id);
-  });
+  }).catch(async (e) => { if (proofFile) await removeFile('proofs', proofFile).catch(() => {}); throw e; });
+  if (proofFile && !out.overtime) await removeFile('proofs', proofFile).catch(() => {});
   res.json(out);
 }));
 

@@ -28,6 +28,10 @@ const mysql = require('mysql2/promise');
     console.log('  + added reservation statuses expired/cancelled');
   }
   await addColumn('reservations', 'reminder_sent_at', 'DATETIME NULL');
+  await addColumn('reservations', 'gcash_number', 'CHAR(11) NULL');
+  await addColumn('reservations', 'gcash_name', 'VARCHAR(120) NULL');
+  await addColumn('reservations', 'gcash_ref', 'VARCHAR(30) NULL');
+  await addColumn('payments', 'gcash_ref', 'VARCHAR(30) NULL');
   await addColumn('reservations', 'reject_reason', 'VARCHAR(500) NULL');
   await addColumn('reservations', 'refund_status', "ENUM('none','pending','refunded') NOT NULL DEFAULT 'none'");
   await addColumn('reservations', 'refund_ref', 'VARCHAR(60) NULL');
