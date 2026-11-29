@@ -291,7 +291,7 @@ table.dt{width:100%;border-collapse:collapse;font-size:12.5px;min-width:680px}
 .pkg-opt[role=radio].sel::after{content:"✓";position:absolute;top:10px;right:10px;width:22px;height:22px;border-radius:50%;background:var(--p);color:var(--dk);font:800 12px/22px var(--font);text-align:center}
 .pkg-opt{transition:transform .15s,box-shadow .15s,border-color .15s,background .15s}
 /* success + bump (D5, D6) */
-.bstep.active .okdraw polyline{stroke-dasharray:24;stroke-dashoffset:24;animation:draw .45s .15s ease-out forwards}
+@media(prefers-reduced-motion:no-preference){.bstep.active .okdraw polyline{stroke-dasharray:24;stroke-dashoffset:24;animation:draw .45s .15s ease-out forwards}}
 @keyframes draw{to{stroke-dashoffset:0}}
 .bump{animation:bump .22s ease-out}
 @keyframes bump{50%{transform:scale(1.12)}}
@@ -1092,23 +1092,22 @@ async function step1Next(){
 }
 /* step 2 — riders */
 function renderRiders(){
-  while(bk.riders.length<bk.pax)bk.riders.push({name:'',phone:'',email:'',disc:'',idName:'',idData:''});
+  while(bk.riders.length<bk.pax)bk.riders.push({name:'',disc:'',idName:'',idData:''});
   bk.riders.length=bk.pax;
   const r0=bk.riders[0],u=currentUser;
-  if(u){if(!r0.name)r0.name=u.name;if(!r0.phone)r0.phone=u.phone;if(!r0.email)r0.email=u.email}
+  if(u&&!r0.touched&&!r0.name)r0.name=u.name;
   const multi=bk.pax>1;
   $('b2-title').textContent=multi?'Rider Details':'Your Details';
-  $('b2-sub').textContent=multi?`You're booking ${bk.pax} scooters — enter the details of each rider.`:'Your details are filled in from your account. Update them if needed.';
-  $('riders').innerHTML=bk.riders.map((r,i)=>`<div class="card pad" style="margin-bottom:14px">
-    ${multi?`<div class="rider-hd"><span class="rnum">${i+1}</span>Scooter ${i+1} · Rider ${i+1}${i===0?' (you)':''}</div>`:''}
+  $('b2-sub').textContent=multi?`You're booking ${bk.pax} scooters. Pick a discount for any rider who qualifies — names are optional unless a rider claims a discount.`:'Pick a discount if you qualify. Your contact details come from your account.';
+  const contact=u?`<div class="note n-or" style="margin-bottom:14px"><b>Booking contact:</b> ${esc(u.name)} · ${esc(u.phone||'')} · ${esc(u.email||'')}<br><span style="font-weight:500">We'll send your confirmation and updates to this email. You're the contact for every scooter in this booking.</span></div>`:'';
+  $('riders').innerHTML=contact+bk.riders.map((r,i)=>`<div class="card pad" style="margin-bottom:14px">
+    ${multi?`<div class="rider-hd"><span class="rnum">${i+1}</span>Scooter ${i+1}${i===0?' · You':''}</div>`:''}
     <div class="g2" style="margin-bottom:12px">
-      <div class="fg"><label class="fl">Full Name <span class="req">*</span></label><input class="inp" id="r${i}-name" value="${esc(r.name)}" placeholder="Juan Dela Cruz" oninput="bk.riders[${i}].name=this.value"><div class="em" id="e-r${i}-name">Full name is required.</div></div>
-      <div class="fg"><label class="fl">Phone Number <span class="req">*</span></label><input class="inp" id="r${i}-phone" type="tel" inputmode="numeric" maxlength="11" value="${esc(r.phone)}" placeholder="09XXXXXXXXX" oninput="this.value=digits(this.value);bk.riders[${i}].phone=this.value"><div class="em" id="e-r${i}-phone">Phone number must be exactly 11 digits.</div><div class="hint">Exactly 11 digits</div></div>
-    </div>
-    <div class="fg" style="margin-bottom:12px"><label class="fl">Email Address <span class="req">*</span></label><input class="inp" id="r${i}-email" type="email" value="${esc(r.email)}" placeholder="juan@email.com" oninput="bk.riders[${i}].email=this.value"><div class="em" id="e-r${i}-email">Please enter a valid email address.</div></div>
+      <div class="fg"><label class="fl">Rider Name ${r.disc?'<span class="req">*</span>':'<span style="text-transform:none;letter-spacing:0;font-weight:500">(optional)</span>'}</label><input class="inp" id="r${i}-name" value="${esc(r.name)}" placeholder="${i===0?'e.g. Juan Dela Cruz':'e.g. Maria Santos'}" oninput="bk.riders[${i}].name=this.value;bk.riders[${i}].touched=true"><div class="em" id="e-r${i}-name">Enter the rider's name exactly as it appears on their ID.</div>${r.disc?'<div class="hint">Must match the name on the valid ID.</div>':''}</div>
     <div class="fg"><label class="fl">Discount Type <span style="text-transform:none;letter-spacing:0;font-weight:500">(optional)</span></label>
       <select class="inp" onchange="setRiderDisc(${i},this.value)"><option value="">No discount (regular rate)</option>${Object.keys(DISC).map(k=>`<option value="${k}" ${r.disc===k?'selected':''}>${DISC[k]}</option>`).join('')}</select>
       <div class="hint">Senior Citizens, PWDs and Students get the discounted rate with a valid ID.</div></div>
+    </div>
     ${r.disc?`<div style="margin-top:14px"><label class="fl">Upload Valid ID — ${DISC[r.disc]} <span class="req">*</span></label>
       ${r.idData?`<div class="upv"><img src="${r.idData}" alt="ID"><div class="t"><b>ID Uploaded</b><span>${esc(r.idName)}</span></div><button class="btn btn-xs ic-dl" onclick="removeRiderId(${i})">Remove</button></div>`
       :`<div class="upz" role="button" tabindex="0" aria-label="Upload valid ID for rider ${i+1}" onclick="$('idf-${i}').click()"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#EFA945" stroke-width="1.5"><rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="14" cy="10" r="2"/><path d="M4 19c0-2 2-3.5 4-3.5h8c2 0 4 1.5 4 3.5"/></svg><b>Tap to Upload ID Photo</b><small>${r.disc==='student'?'School ID':r.disc==='senior'?'Senior Citizen ID':'PWD ID'} · PNG or JPG</small></div>`}
@@ -1124,7 +1123,7 @@ function removeRiderId(i){bk.riders[i].idData='';bk.riders[i].idName='';renderRi
 async function _step2Next(){
   let ok=true;
   bk.riders.forEach((r,i)=>{
-    const v=[setErr(`r${i}-name`,!r.name.trim()),setErr(`r${i}-phone`,!validPhone(r.phone)),setErr(`r${i}-email`,!validEmail(r.email.trim()))];
+    const v=[setErr(`r${i}-name`,!!r.disc&&!r.name.trim())];
     if(r.disc){const e=$(`e-r${i}-id`);const bad=!r.idData;if(e)e.classList.toggle('show',bad);v.push(!bad);
       r.consentErr=!r.consent;const c=$('cs-'+i);if(c)c.classList.toggle('err',!r.consent);v.push(!!r.consent)}
     if(v.includes(false))ok=false;
@@ -1133,11 +1132,12 @@ async function _step2Next(){
   if(!bk.ref){try{bk.ref=(await api('/api/reservations/ref',{method:'POST'})).ref}catch(e){toast(e.message,'err');return}}
   buildSummary();goStep(3);
 }
+function riderLabel(r,i){return r.name.trim()||(i===0&&currentUser?currentUser.name:'Rider '+(i+1))}
 function buildSummary(){
   const p=pkgBy(bk.pkgKey),c=calcBook(p,bk.riders);
   const d=$('bk-date').value,t=$('bk-time').value;
   let h=`<div class="sumrow"><span>Package</span><span>${esc(p.name)}</span></div><div class="sumrow"><span>Duration</span><span>${durLabel(p.mins)}</span></div><div class="sumrow"><span>Date & Time</span><span>${fmtDate(d)} at ${fmt12(t)}</span></div><div class="sumrow"><span>No. of Scooters</span><span>${bk.pax}</span></div>`;
-  h+=bk.riders.map((r,i)=>`<div class="sumrow"><span>Scooter ${i+1} · ${esc(r.name)}${r.disc?`<small>${DISC[r.disc]} discount</small>`:''}</span><span>${peso(priceFor(p,!!r.disc))}</span></div>`).join('');
+  h+=bk.riders.map((r,i)=>`<div class="sumrow"><span>Scooter ${i+1} · ${esc(riderLabel(r,i))}${r.disc?`<small>${DISC[r.disc]} discount</small>`:''}</span><span>${peso(priceFor(p,!!r.disc))}</span></div>`).join('');
   h+=`<div class="sumrow"><span>Full Rental Total</span><span>${peso(c.total)}</span></div><div class="sumrow"><span style="color:var(--am)">Reservation Fee (₱100 × ${bk.pax})</span><span style="color:var(--am)">${peso(c.fee)}</span></div><div class="sumrow" style="border:none"><span style="font:700 14px var(--font);color:var(--dk)">Balance Due on Arrival</span><span style="font:800 22px var(--font);color:var(--pt)">${peso(c.balance)}</span></div>`;
   $('sum-body').innerHTML=h;$('sum-ref').textContent=bk.ref;$('sum-ref2').textContent=bk.ref;$('sum-fee2').textContent=peso(c.fee);
 }
@@ -1150,7 +1150,7 @@ function renderReceiptPrev(){
 async function _submitRes(){
   if(!bk.receipt){$('e-rc').classList.add('show');return}
   const fd=new FormData();
-  fd.append('data',JSON.stringify({ref:bk.ref,pkgKey:bk.pkgKey,date:$('bk-date').value,time:$('bk-time').value,pax:bk.pax,riders:bk.riders.map(r=>({name:r.name.trim(),phone:r.phone,email:r.email.trim(),disc:r.disc,consent:!!(r.disc&&r.consent)}))}));
+  fd.append('data',JSON.stringify({ref:bk.ref,pkgKey:bk.pkgKey,date:$('bk-date').value,time:$('bk-time').value,pax:bk.pax,riders:bk.riders.map(r=>({name:r.name.trim(),disc:r.disc,consent:!!(r.disc&&r.consent)}))}));
   fd.append('receipt',await dataUrlToBlob(bk.receipt),bk.receiptName||'receipt.jpg');
   for(let i=0;i<bk.riders.length;i++){const r=bk.riders[i];if(r.disc)fd.append('id_'+i,await dataUrlToBlob(r.idData),r.idName||'id.jpg')}
   let total=0;for(const v of fd.values())if(v instanceof Blob)total+=v.size;

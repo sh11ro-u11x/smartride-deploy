@@ -12,7 +12,7 @@ const rental = (r) => ({
 });
 const payment = (p) => ({
   ref: codeP(p.id), customer: p.customer_name, date: p.d, time: p.t, pkg: p.package_name, method: p.method,
-  amount: p.amount, type: p.type, receipt: p.method === 'GCash', proof: p.proof_file ? '/api/files/proofs/' + p.proof_file : '',
+  amount: p.amount, type: p.type, receipt: p.method === 'GCash', proof: p.proof_file ? `/api/files/${p.type === 'Reservation Fee' ? 'receipts' : 'proofs'}/${p.proof_file}` : '',
 });
 const maint = (m) => ({ id: codeM(m.id), unit: m.unit, issue: m.issue, tech: m.technician, priority: m.priority, status: m.status, reported: m.rep });
 

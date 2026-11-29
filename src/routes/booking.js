@@ -118,11 +118,16 @@ router.post('/reservations', customer, upload.any(), asyncH(async (req, res) => 
     const [p] = await q('SELECT * FROM packages WHERE id=? AND active=1', [idFrom(d.pkgKey)]);
     if (!p) throw new HttpError(400, 'Please choose a valid package.');
 
+    // The account holder is the contact for the whole booking (RA 10173: collect only what is needed).
+    // Rider names are optional, except for a rider claiming a discount (the name must match the ID).
+    const [holder] = await q('SELECT first_name, last_name, phone, email FROM users WHERE id=?', [req.user.id]);
+    const holderName = holder.first_name + ' ' + holder.last_name;
     const clean = riders.map((r, i) => {
-      const name = str(r.name, 120), phone = String(r.phone || ''), email = str(r.email, 190).toLowerCase(), disc = ['senior', 'pwd', 'student'].includes(r.disc) ? r.disc : '';
-      if (!name) throw new HttpError(400, `Rider ${i + 1}: full name is required.`);
-      if (!validPhone(phone)) throw new HttpError(400, `Rider ${i + 1}: phone number must be exactly 11 digits.`);
-      if (!validEmail(email)) throw new HttpError(400, `Rider ${i + 1}: please enter a valid email address.`);
+      const disc = ['senior', 'pwd', 'student'].includes(r.disc) ? r.disc : '';
+      let name = str(r.name, 120);
+      if (disc && !name) throw new HttpError(400, `Scooter ${i + 1}: please enter the rider's name as shown on their ID.`);
+      if (!name) name = i === 0 ? holderName : `${holderName} — Rider ${i + 1}`;
+      const phone = i === 0 ? holder.phone : '', email = i === 0 ? holder.email : '';
       if (disc && !files['id_' + i]) throw new HttpError(400, `Rider ${i + 1}: a valid ID is required for the ${disc} discount.`);
       if (disc && r.consent !== true) throw new HttpError(400, `Rider ${i + 1}: please agree to the Privacy Notice to upload a valid ID.`);
       return { name, phone, email, disc };

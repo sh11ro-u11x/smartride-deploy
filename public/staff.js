@@ -30,7 +30,7 @@ function showAP(id){
 }
 function refreshAP(){if(adminUser&&RENDER[curAP]){RENDER[curAP]();updateTimers()}}
 const tabsHtml=(items,cur,fn)=>items.map(([k,l])=>`<button class="tab ${cur===k?'on':''}" onclick="${fn}('${k}')">${l}</button>`).join('');
-function imgBox(src,label){return src?`<img class="idimg" src="${src}" alt="${esc(label)}">`:`<div class="idph"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg><div>${esc(label)}</div><small>Sample record — no image on file</small></div>`}
+function imgBox(src,label){return src?`<img class="idimg" src="${src}" alt="${esc(label)}" onerror="this.outerHTML='<div class=&quot;idph&quot;><span>This image is no longer available. It may have been deleted under the data-retention rules.</span></div>'">`:`<div class="idph"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg><div>${esc(label)}</div><small>Sample record — no image on file</small></div>`}
 
 /* ── IoT timers ── */
 function timerInfo(r){
