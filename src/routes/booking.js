@@ -5,7 +5,7 @@ const { HttpError, asyncH, pad, str, validEmail, validPhone, validDate, todayStr
 const { upload, saveImage, removeFile, getFile } = require('../files');
 const shape = require('../shape');
 const mail = require('../mail');
-const { freeScooters, nowHM } = require('../availability');
+const { freeScooters, nowHM, timeProblem } = require('../availability');
 
 // Public: prices + how many scooters are free right now
 router.get('/public', asyncH(async (req, res) => {
@@ -73,6 +73,8 @@ router.post('/my/reservations/:ref/reschedule', customer, asyncH(async (req, res
     await c.query('SELECT n FROM ref_seq WHERE id = 1 FOR UPDATE');
     const r = await ownChangeable(c, String(req.params.ref), req.user.id);
     const [[p]] = await c.query('SELECT minutes FROM packages WHERE id=?', [r.package_id]);
+    const tp = timeProblem(time, p ? p.minutes : 60, r.package_name);
+    if (tp) throw new HttpError(400, tp);
     const { free } = await freeScooters(c, date, time, p ? p.minutes : 60, r.id);
     if (r.pax > free) throw new HttpError(409, free ? `Only ${free} scooter${free === 1 ? ' is' : 's are'} free at that time. Please pick another time.` : 'All scooters are booked at that time. Please pick another time.');
     await c.query('UPDATE reservations SET res_date=?, res_time=?, reminder_sent_at=NULL WHERE id=?', [date, time + ':00', r.id]);
@@ -117,6 +119,8 @@ router.post('/reservations', customer, upload.any(), asyncH(async (req, res) => 
 
     const [p] = await q('SELECT * FROM packages WHERE id=? AND active=1', [idFrom(d.pkgKey)]);
     if (!p) throw new HttpError(400, 'Please choose a valid package.');
+    const tp = timeProblem(time, p.minutes, p.name);
+    if (tp) throw new HttpError(400, tp);
 
     // The account holder is the contact for the whole booking (RA 10173: collect only what is needed).
     // Rider names are optional, except for a rider claiming a discount (the name must match the ID).

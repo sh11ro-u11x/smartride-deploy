@@ -20,7 +20,11 @@ app.use(helmet({ contentSecurityPolicy: false }));   // the page uses inline scr
 app.use(express.json({ limit: '100kb' }));
 app.use(cookieParser());
 app.use(sameOrigin);
-app.use(express.static(path.join(__dirname, 'public'), { maxAge: '1h' }));   // on Vercel, public/ is served by its CDN instead
+app.use(express.static(path.join(__dirname, 'public'), {
+  maxAge: '1h',
+  // the page itself is re-checked on every visit so an update reaches everyone at once
+  setHeaders: (res, file) => { if (file.endsWith('.html') || file.endsWith('staff.js')) res.setHeader('Cache-Control', 'no-cache'); },
+}));   // on Vercel, public/ is served by its CDN instead
 app.use('/api', (req, res, next) => { res.set('Cache-Control', 'no-store'); next(); });
 app.use('/api', attach);
 

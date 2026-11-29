@@ -64,7 +64,8 @@ function renderDashboard(){
   const av=SC.filter(s=>s.status==='available').length,act=RENTALS.filter(r=>r.status==='active').length;
   const rev=PAYMENTS.filter(p=>p.date===todayStr()).reduce((s,p)=>s+p.amount,0);
   const pend=RESERVATIONS.filter(r=>r.status==='pending').length;
-  $('dash-stats').innerHTML=`<div class="stat"><div class="l">Active Rentals</div><div class="v">${act}</div></div><div class="stat"><div class="l">Available Scooters</div><div class="v">${av}</div><div class="s">of ${SC.length} units</div></div><div class="stat"><div class="l">Today's Revenue</div><div class="v">${peso(rev)}</div></div><div class="stat"><div class="l">Pending Reservations</div><div class="v">${pend}</div><div class="s" style="color:var(--am)">Awaiting verification</div></div>`;
+  const due=adminUser.role==='owner'?RESERVATIONS.filter(r=>r.refund&&r.refund.status==='pending'):[],refs=due.length,refAmt=due.reduce((a,r)=>a+r.fee,0);
+  $('dash-stats').innerHTML=`<div class="stat"><div class="l">Active Rentals</div><div class="v">${act}</div></div><div class="stat"><div class="l">Available Scooters</div><div class="v">${av}</div><div class="s">of ${SC.length} units</div></div><div class="stat"><div class="l">Today's Revenue</div><div class="v">${peso(rev)}</div></div><div class="stat"><div class="l">Pending Reservations</div><div class="v">${pend}</div><div class="s" style="color:var(--am)">Awaiting verification</div></div>`+(refs?`<button class="stat stat-btn" onclick="showAP('reservations');setResTab('refunds')"><div class="l">Refunds to Send</div><div class="v">${refs}</div><div class="s" style="color:var(--rd)">${peso(refAmt)} to return by GCash →</div></button>`:'');
   $('dash-rows').innerHTML=activeRows(false);
 }
 
@@ -94,7 +95,7 @@ function resCard(r){
   <div class="rf">Ref: ${r.ref}${discs.map(x=>`<span class="sp sp-w">${DISC[x.disc]}${x.verified?' ✓':''}</span>`).join('')}</div>
   ${r.rejectReason&&r.status==='rejected'?`<div class="hint" style="margin-top:4px;color:#7f1d1d"><b>Reason sent:</b> ${esc(r.rejectReason)}</div>`:''}
   ${r.refund&&r.refund.status==='pending'?`<div class="hint" style="margin-top:4px"><span class="sp sp-w">Refund pending</span> ${peso(r.fee)} to send back by GCash${adminUser.role==='owner'?'':' — the owner marks it once sent'}</div>`:''}
-  ${r.status==='rejected'&&(!r.refund||r.refund.status==='none')?`<div class="hint" style="margin-top:4px"><span class="sp sp-m">No refund</span> no valid payment was received</div>`:''}
+  ${(r.status==='rejected'||(r.status==='expired'&&r.rejectReason))&&(!r.refund||r.refund.status==='none')?`<div class="hint" style="margin-top:4px"><span class="sp sp-m">No refund</span> no valid payment was received</div>`:''}
   ${r.refund&&r.refund.status==='refunded'?`<div class="hint" style="margin-top:4px"><span class="sp sp-a">Refunded ✓</span> ${esc(r.refund.at)}${r.refund.by?' · by '+esc(r.refund.by):''}${r.refund.ref?' · GCash ref '+esc(r.refund.ref):''}</div>`:''}
   ${discs.some(x=>x.idDeleted)?`<div class="hint" style="margin-top:4px">🔒 ID photo${discs.length>1?'s':''} permanently deleted${discs[0].idDeleted?' on '+esc(discs[0].idDeleted):''}${discs[0].checkedBy?' · checked by '+esc(discs[0].checkedBy):''}${discs.every(x=>x.verified)?' · marked verified':''}</div>`:''}</div>
   <div class="acts">${act}</div></div>`;
@@ -445,7 +446,10 @@ function pickReason(b){document.querySelectorAll('#rej-chips .chip').forEach(c=>
 async function saveReject(){const reason=$('rej-reason').value.trim(),rv=(document.querySelector('input[name=rej-rf]:checked')||{}).value;const okR=setErr('rej-reason',reason.length<5),okF=setErr('rej-rf',!rv);if(!okR||!okF)return;
   const b=$('rej-btn');if(b.disabled)return;setBusy(b,true,'Rejecting…');
   try{if(await act(()=>api('/api/reservations/'+rejRef+'/reject',{method:'POST',body:{reason,refund:rv==='yes'}}),'Reservation rejected — the customer was emailed the reason'))closeM('rejModal')}finally{setBusy(b,false)}}
-function markRefunded(ref){const r=resBy(ref);refRef=ref;$('ref-sub').textContent=`Send ${peso(r.fee)} to ${r.holder.name} (${r.holder.phone||'GCash number on their receipt'}) · ${ref}`;$('ref-gref').value='';openM('refModal')}
+function markRefunded(ref){const r=resBy(ref);refRef=ref;$('ref-sub').textContent=`Send ${peso(r.fee)} to ${r.holder.name} (${r.holder.phone||'GCash number on their receipt'}) · ${ref}`;$('ref-gref').value='';
+  const exp=r.status==='expired';$('ref-check').classList.toggle('hidden',!exp);$('ref-rc').innerHTML=exp?imgBox(r.receipt,'GCash receipt'):'';openM('refModal')}
+async function saveNoRefund(){const b=$('ref-inv');if(b.disabled)return;setBusy(b,true,'Saving…');
+  try{if(await act(()=>api('/api/reservations/'+refRef+'/no-refund',{method:'POST',body:{reason:'We could not find a valid GCash payment for this booking.'}}),'Marked as no refund due — the GCash receipt was invalid'))closeM('refModal')}finally{setBusy(b,false)}}
 async function saveRefund(){const b=$('ref-btn');if(b.disabled)return;setBusy(b,true,'Saving…');
   try{if(await act(()=>api('/api/reservations/'+refRef+'/refunded',{method:'POST',body:{gcashRef:$('ref-gref').value.trim()}}),'Refund marked as sent — the customer was emailed'))closeM('refModal')}finally{setBusy(b,false)}}
 async function verifyId(ref,i){if(await act(()=>api('/api/reservations/'+ref+'/riders/'+i+'/verify',{method:'POST'})))openIds(ref)}

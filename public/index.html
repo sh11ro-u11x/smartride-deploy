@@ -343,6 +343,18 @@ table.dt{width:100%;border-collapse:collapse;font-size:12.5px;min-width:680px}
 @media(max-width:520px){.mycard .acts .btn{flex:1 1 100%}}
 /* respect "reduce motion" (D7) */
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+h1.pt{font:800 19px var(--font);margin-bottom:3px}
+.sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.lp-strip{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:-12px 0 24px;padding:12px 14px;border-radius:var(--r2);background:var(--pl);border:1px solid rgba(239,169,69,.35);font-size:13px;color:#374151}
+.lp-strip .btn{flex-shrink:0}
+@media(max-width:520px){.lp-strip .btn{width:100%}}
+.pkg-opt[role=radio].sel .pn{padding-right:30px}
+.pbox{padding:6px 4px}
+.pfoot{display:flex;flex-wrap:wrap;justify-content:center;column-gap:6px}
+.pfoot .pf-links::before{content:"·";margin-right:6px}
+@media(max-width:520px){.pfoot{flex-direction:column;align-items:center}.pfoot .pf-links::before{content:none}}
+.n-rd{background:var(--rdl);border:1px solid var(--rdb);color:#7f1d1d}
+.stat-btn{text-align:left;cursor:pointer;border:1px solid var(--rdb);font:inherit}.stat-btn:hover{background:var(--rdl)}
 </style>
 </head>
 <body>
@@ -373,12 +385,12 @@ table.dt{width:100%;border-collapse:collapse;font-size:12.5px;min-width:680px}
     <div class="inner">
       <!-- STEP 1 -->
       <div class="bstep active" id="bs1">
-        <h2>Choose Your Package</h2><p class="sub">Select a ride and set your preferred schedule.</p>
+        <h1 class="sr-only">Book a Ride</h1><h2>Choose Your Package</h2><p class="sub">Select a ride and set your preferred schedule.</p>
         <div class="pkg-grid" id="bk-pkgs"></div>
         <div class="card pad">
           <div class="g3">
             <div class="fg"><label class="fl">Date <span class="req">*</span></label><input class="inp" type="date" id="bk-date"><div class="em" id="e-bk-date">Please select today or a future date.</div></div>
-            <div class="fg"><label class="fl">Preferred Time <span class="req">*</span></label><input class="inp" type="time" id="bk-time" min="11:00" max="20:00" step="900"><div class="em" id="e-bk-time">Please select a time between 11:00 AM and 8:00 PM.</div><div class="hint">Mall hours: 11:00 AM – 8:00 PM</div></div>
+            <div class="fg"><label class="fl">Preferred Time <span class="req">*</span></label><input class="inp" type="time" id="bk-time" min="11:00" max="20:00" step="900"><div class="em" id="e-bk-time">Please select a time between 11:00 AM and 8:00 PM.</div><div class="hint" id="time-hint">Rides must end by 8:00 PM (mall closing).</div></div>
             <div class="fg"><label class="fl">No. of Scooters</label><div class="stepper"><button onclick="adjPax(-1)">−</button><input class="inp" type="number" min="1" id="pax" value="1" style="width:78px;text-align:center;font-weight:700" onchange="setPax(this.value)"><button onclick="adjPax(1)">+</button></div><div class="hint" id="pax-hint" aria-live="polite"></div></div>
           </div>
         </div>
@@ -421,7 +433,7 @@ table.dt{width:100%;border-collapse:collapse;font-size:12.5px;min-width:680px}
         <div style="text-align:center;padding:8px 0">
           <div style="width:72px;height:72px;background:var(--gnl);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 16px"><svg class="okdraw" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.5" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></div>
           <h2 style="font-size:22px;margin-bottom:8px">Reservation Submitted!</h2>
-          <div style="font-size:13px;color:var(--gr);line-height:1.7;max-width:380px;margin:0 auto">Your payment is now <b style="color:var(--am)">Pending Verification</b>. Our team will review your GCash receipt and confirm your booking within 30 minutes <b>by email</b>.</div>
+          <div style="font-size:13px;color:var(--gr);line-height:1.7;max-width:380px;margin:0 auto">Your booking is now <b style="color:var(--am)">Pending verification</b>. Our team will review your GCash receipt and confirm your booking within 30 minutes <b>by email</b>.</div>
           <div style="background:var(--pl);border:1px solid rgba(239,169,69,.3);border-radius:var(--r2);padding:14px 20px;margin:20px auto 0;max-width:300px"><div style="font-size:9.5px;font-weight:700;color:var(--pt);text-transform:uppercase">Reference Number</div><div style="font:800 24px var(--font);letter-spacing:2px;margin-top:4px" id="done-ref"></div></div>
           <div class="done-b"><button class="btn btn-s" onclick="icsLast()">📅 Add to Calendar</button><button class="btn btn-s" onclick="showPage('myres')">View My Bookings</button></div>
           <button class="btn btn-p" style="margin-top:14px;padding:12px 32px" onclick="resetBooking()">Book Another Ride</button>
@@ -432,19 +444,20 @@ table.dt{width:100%;border-collapse:collapse;font-size:12.5px;min-width:680px}
 
   <!-- PACKAGES -->
   <section class="page" id="pg-packages"><div class="inner">
-    <h2>Our Ride Packages</h2><p class="sub">Discounts for Senior Citizens, PWDs, and Students with valid ID. Reservation fee: ₱100 per scooter.</p>
+    <h1 class="pt">Our Ride Packages</h1><p class="sub">Discounts for Senior Citizens, PWDs, and Students with valid ID. Reservation fee: ₱100 per scooter.</p>
     <div class="pkg-page" id="pub-pkgs"></div>
     <div class="note n-or" id="pol-short"></div>
   </div></section>
 
   <!-- HOW -->
   <section class="page active" id="pg-howto"><div class="inner" style="max-width:620px">
-    <h2>How to Book Online</h2><p class="sub" style="margin-bottom:26px">E-scooter rides at Ayala Malls Fairview Terraces. Skip the line — reserve online in minutes, or walk in at our counter.</p>
-    <div class="how"><i>1</i><div><b>Register or Sign In</b><span>Create a free account or sign in. Your details will pre-fill the first rider on every booking.</span></div></div>
+    <h1 class="pt">How to Book Online</h1><p class="sub" style="margin-bottom:26px">E-scooter rides at Ayala Malls Fairview Terraces. Skip the line — reserve online in minutes, or walk in at our counter.</p>
+    <div class="lp-strip"><span>Rides from <b id="lp-from">₱125</b> · discounts for Seniors, PWDs &amp; Students</span><button class="btn btn-p" onclick="showPage('book')">Book a Ride</button></div>
+    <div class="how"><i>1</i><div><b>Register or Sign In</b><span>Create a free account or sign in. Your account is the contact for the whole booking — we send every update to your email.</span></div></div>
     <div class="how"><i>2</i><div><b>Choose Package, Date & Time</b><span>Select from our ride packages and how many scooters you need.</span></div></div>
-    <div class="how"><i>3</i><div><b>Fill in Rider Details</b><span>Confirm your details — one set per scooter. Senior Citizens, PWDs, and Students can pick a discount type and upload a valid ID.</span></div></div>
-    <div class="how"><i>4</i><div><b>Pay ₱100 Reservation Fee via GCash</b><span>Secures your slot per scooter and is deducted from your total. Refunded if we can't confirm your booking; not refunded for cancellations or no-shows. <button type="button" class="plink" onclick="openPolicies()">Booking Policies</button></span></div></div>
-    <div class="how"><i>5</i><div><b>Upload GCash Receipt</b><span>Screenshot your GCash confirmation and upload it. Your booking will show as Pending Verification.</span></div></div>
+    <div class="how"><i>3</i><div><b>Fill in Rider Details</b><span>Add an optional name for each rider and pick a discount for anyone who qualifies. Senior Citizens, PWDs and Students upload a valid ID.</span></div></div>
+    <div class="how"><i>4</i><div><b>Pay ₱100 Reservation Fee via GCash</b><span>Secures your slot per scooter and is deducted from your total. Refunded if we can't confirm your booking (when a valid payment was received); not refunded for cancellations or no-shows. <button type="button" class="plink" onclick="openPolicies()">Booking Policies</button></span></div></div>
+    <div class="how"><i>5</i><div><b>Upload GCash Receipt</b><span>Screenshot your GCash confirmation and upload it. Your booking will show as <b>Pending verification</b> in My Bookings.</span></div></div>
     <div class="how"><i>✓</i><div><b>Receive Confirmation</b><span>We verify your payment and send your confirmation by email — within 30 minutes.</span></div></div>
     <button class="btn btn-p" style="margin-top:26px;width:100%" onclick="showPage('book')">Book a Ride Now →</button>
 
@@ -470,17 +483,17 @@ table.dt{width:100%;border-collapse:collapse;font-size:12.5px;min-width:680px}
 
   <!-- MY BOOKINGS -->
   <section class="page" id="pg-myres"><div class="inner" style="max-width:720px">
-    <h2>My Bookings</h2><p class="sub">Check the status of your reservations. To change one, tap <b>Move to another date/time</b> or <b>Cancel booking</b> on it — you can do this any time before your ride starts.</p>
+    <h1 class="pt">My Bookings</h1><p class="sub">Check the status of your reservations. To change one, tap <b>Move to another date/time</b> or <b>Cancel booking</b> on it — you can do this any time before your ride starts.</p>
     <div id="my-list"><div class="card empty">Loading…</div></div>
   </div></section>
 
-  <footer class="pfoot" role="contentinfo">© Let's Ride Scooter Rental · Fairview Terraces · <button type="button" class="plink" style="color:var(--gr)" onclick="openPolicies()">Booking Policies</button> · <button type="button" class="plink" style="color:var(--gr)" onclick="openPrivacy()">Privacy Notice</button></footer>
+  <footer class="pfoot" role="contentinfo"><span>© Let's Ride Scooter Rental · Fairview Terraces</span><span class="pf-links"><button type="button" class="plink" style="color:var(--gr)" onclick="openPolicies()">Booking Policies</button> · <button type="button" class="plink" style="color:var(--gr)" onclick="openPrivacy()">Privacy Notice</button></span></footer>
 
   <nav class="mobnav">
-    <button data-pg="howto" class="on" onclick="showPage('howto')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>How It Works</button>
+    <button data-pg="howto" class="on" onclick="showPage('howto')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>How It Works</button>
     <button data-pg="packages" onclick="showPage('packages')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>Packages</button>
-    <button data-pg="book" onclick="showPage('book')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>Book</button>
-    <button data-pg="myres" class="hidden" id="mnav-myres" onclick="showPage('myres')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>My Bookings</button>
+    <button data-pg="book" onclick="showPage('book')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="12" y1="13" x2="12" y2="19"/><line x1="9" y1="16" x2="15" y2="16"/></svg>Book</button>
+    <button data-pg="myres" class="hidden" id="mnav-myres" onclick="showPage('myres')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="13" y2="16"/></svg>My Bookings</button>
   </nav>
 </div>
 
@@ -489,7 +502,7 @@ table.dt{width:100%;border-collapse:collapse;font-size:12.5px;min-width:680px}
   <div class="sb-ov" id="sbOv" onclick="toggleSb(false)"></div>
   <aside class="sidebar" id="sidebar"></aside>
   <div class="adm-main">
-    <div class="adm-mbar"><button onclick="toggleSb(true)">☰</button><img class="slogo" style="height:32px" src="/img/scooter-logo.png" alt=""><b style="font:800 15px var(--font)">SmartRide</b></div>
+    <div class="adm-mbar"><button onclick="toggleSb(true)">☰</button><img class="slogo" style="height:32px" data-src="/img/scooter-logo.png" alt=""><b style="font:800 15px var(--font)">SmartRide</b></div>
     <main class="adm-scroll" id="admScroll">
 
       <!-- DASHBOARD -->
@@ -655,7 +668,9 @@ table.dt{width:100%;border-collapse:collapse;font-size:12.5px;min-width:680px}
 <div class="modal" id="refModal" role="dialog" aria-modal="true" aria-labelledby="ref-title"><div class="mbox"><button class="mx" aria-label="Close" onclick="closeM('refModal')">✕</button>
   <div class="mt" id="ref-title">Mark refund as sent</div><div class="ms" id="ref-sub"></div>
   <div class="fg"><label class="fl">GCash reference no. of the refund <span style="text-transform:none;letter-spacing:0;font-weight:500">(optional)</span></label><input class="inp" id="ref-gref" maxlength="60" inputmode="numeric" placeholder="e.g. 1012345678901"><div class="hint">Shown to the customer so they can find it in their GCash history.</div></div>
-  <div class="note n-or">Only click this after you have sent the money back. The customer is emailed and their booking will show <b>Refunded</b>.</div>
+  <div id="ref-check" class="hidden"><div class="note n-rd" style="margin-bottom:10px">This booking <b>expired without anyone checking its receipt</b>. Make sure the GCash payment is real before refunding.</div><div id="ref-rc"></div>
+    <button class="btn btn-o" style="width:100%;margin-top:8px;color:var(--rd);border-color:var(--rdb)" id="ref-inv" onclick="saveNoRefund()">Receipt is invalid — no refund due</button></div>
+  <div class="note n-or" style="margin-top:10px">Only click <b>Yes, I've sent it</b> after you have sent the money back. The customer is emailed and their booking will show <b>Refunded</b>.</div>
   <div style="display:flex;gap:10px;margin-top:16px"><button class="btn btn-o" style="flex:1" onclick="closeM('refModal')">Not yet</button><button class="btn btn-p" style="flex:1" id="ref-btn" onclick="saveRefund()">Yes, I've sent it</button></div>
 </div></div>
 <div class="modal" id="confirmModal"><div class="mbox"><div class="mt" id="cf-title">Confirm</div><div class="ms" id="cf-msg" style="margin-bottom:20px"></div><div style="display:flex;gap:10px;justify-content:flex-end"><button class="btn btn-s" onclick="closeM('confirmModal')">Cancel</button><button class="btn btn-p" id="cf-ok" onclick="doConfirm()">Confirm</button></div></div></div>
@@ -704,7 +719,7 @@ table.dt{width:100%;border-collapse:collapse;font-size:12.5px;min-width:680px}
   <div class="ms">Please read before you reserve. These rules apply to online bookings and walk-ins.</div>
   <div class="pnote">
     <h4>Reservation fee</h4><p>₱100 per scooter, paid by GCash when you book. It secures your slot and is deducted from your total; you pay the balance at our counter.</p>
-    <h4>Refunds</h4><ul style="margin:6px 0 0 18px;padding:0;line-height:1.6"><li><b>We reject your booking, or don't confirm it before your date:</b> your ₱100 per scooter is refunded in full to the GCash number you paid from, usually within <b>24–48 hours</b>. You can follow the refund in My Bookings, and we email you when it has been sent.</li><li><b>You cancel, or don't show up:</b> the reservation fee is not refunded.</li><li><b>No valid payment:</b> if your GCash receipt is invalid, edited, unreadable or was already used for another booking, the booking is rejected and there is nothing to refund.</li></ul>
+    <h4>Refunds</h4><ul style="margin:6px 0 0 18px;padding:0;line-height:1.6"><li><b>We reject your booking, or don't confirm it before your date:</b> as long as we received a valid GCash payment, your ₱100 per scooter is refunded in full to the GCash number you paid from, usually within <b>24–48 hours</b>. You can follow the refund in My Bookings, and we email you when it has been sent.</li><li><b>You cancel, or don't show up:</b> the reservation fee is not refunded.</li><li><b>No valid payment:</b> if your GCash receipt is invalid, edited, unreadable or was already used for another booking, the booking is rejected and there is nothing to refund.</li></ul>
     <h4>Overtime</h4><p>Your ride time starts when you receive your scooter. If you return it late, we add:</p>
     <div class="tw"><table class="pol-t"><thead><tr><th>Minutes late</th><th>Added charge</th></tr></thead><tbody id="pol-ot"></tbody></table></div>
     <p style="margin-top:8px">Overtime is charged at the regular rate for all riders. Endless Ride has no time limit, so it has no overtime.</p>
@@ -743,7 +758,10 @@ const todayStr=()=>dstr(new Date());
 /* Philippine time now as "HH:MM" (same clock the server checks) */
 const nowHM=()=>new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Manila',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date());
 /* earliest bookable start today: next quarter hour after now, or null if past 8:00 PM */
-function nextSlotToday(){const[h,m]=nowHM().split(':').map(Number);let t=h*60+m+1;t=Math.max(11*60,Math.ceil(t/15)*15);return t>20*60?null:pad(Math.floor(t/60))+':'+pad(t%60)}
+/* rides must end by 8:00 PM; Endless Ride gets the same latest start as a 3-hour ride (same rule as the server) */
+function latestStart(mins){const t=20*60-(Number(mins)||180);return pad(Math.floor(t/60))+':'+pad(t%60)}
+const curPkg=()=>pkgBy(bk.pkgKey)||{mins:60,name:'This ride'};
+function nextSlotToday(mins){const[h,m]=nowHM().split(':').map(Number);let t=h*60+m+1;t=Math.max(11*60,Math.ceil(t/15)*15);const hm=pad(Math.floor(t/60))+':'+pad(t%60);return hm>latestStart(mins===undefined?curPkg().mins:mins)?null:hm}
 const dayOffset=n=>{const d=new Date();d.setDate(d.getDate()+n);return dstr(d)};
 function fmtDate(s){const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en-US',{month:'short',day:'numeric'})}
 function fmtLong(d){return d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}
@@ -823,7 +841,7 @@ let CONTACT='';
 function otRates(){const f=(m,d)=>{const p=PACKAGES.find(x=>x.mins===m);return p?p.reg:d};return{r30:f(30,125),r60:f(60,200)}}
 function renderPolicies(){
   const{r30,r60}=otRates();
-  const sh=$('pol-short');if(sh)sh.innerHTML=`<b>Overtime:</b> under 15 min late — free · 15–44 min — +${peso(r30)} · 45–60 min — +${peso(r60)} · each extra hour — +${peso(r60)}. Reservation fees are refunded if we can't confirm your booking. <button type="button" class="plink" onclick="openPolicies()">Booking Policies</button>`;
+  const sh=$('pol-short');if(sh)sh.innerHTML=`<b>Overtime:</b> under 15 min late — free · 15–44 min — +${peso(r30)} · 45–60 min — +${peso(r60)} · each extra hour — +${peso(r60)}. Reservation fees are refunded if we can't confirm your booking, unless no valid GCash payment was received. <button type="button" class="plink" onclick="openPolicies()">Booking Policies</button>`;
   const t=$('pol-ot');if(t)t.innerHTML=[['Less than 15 min','Free (grace period)'],['15 – 44 min','+'+peso(r30)+' (30-min rate)'],['45 – 60 min','+'+peso(r60)+' (1-hour rate)'],['Over 1 hour','+'+peso(r60)+' for each full hour; leftover minutes follow the rows above'],['Example: 1 hr 20 min late',peso(r60)+' + '+peso(r30)+' = '+peso(r60+r30)]].map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('');
 }
 function openPolicies(){renderPolicies();openM('policyModal')}
@@ -866,7 +884,7 @@ new MutationObserver(()=>linkLabels()).observe(document.body,{childList:true,sub
 linkLabels();
 /* ═════════ MY BOOKINGS ═════════ */
 let MYRES=[],rsRef=null,lastBooked=null;
-const MYST={pending:['sp-w','Waiting for confirmation'],confirmed:['sp-a','Confirmed'],started:['sp-d','Ride started'],rejected:['sp-l','Not confirmed'],expired:['sp-x','Expired'],cancelled:['sp-x','Cancelled']};
+const MYST={pending:['sp-w','Pending verification'],confirmed:['sp-a','Confirmed'],started:['sp-d','Ride started'],rejected:['sp-l','Not confirmed'],expired:['sp-x','Expired'],cancelled:['sp-x','Cancelled']};
 const changeable=r=>['pending','confirmed'].includes(r.status)&&(r.date>todayStr()||(r.date===todayStr()&&r.time>nowHM()));
 async function loadMyRes(){
   const box=$('my-list');
@@ -874,13 +892,13 @@ async function loadMyRes(){
   if(!MYRES.length){box.innerHTML=`<div class="card empty">You have no bookings yet. <button type="button" class="plink" onclick="showPage('book')">Book a ride</button></div>`;return}
   box.innerHTML=MYRES.map(r=>{const st=MYST[r.status]||['sp-x',r.status],c=changeable(r);
     return `<div class="mycard"><div class="top"><div><h3>${esc(r.pkgName)}</h3><div class="meta">${fmtDate(r.date)} · ${fmt12(r.time)} · ${r.pax} scooter${r.pax>1?'s':''}</div></div><span class="sp ${st[0]}">${st[1]}</span></div>
-      <div class="meta">Ref <b>${esc(r.ref)}</b> · Total ${peso(r.total)} · ${r.status==='rejected'&&(!r.refund||r.refund.status==='none')?'Fee: no valid payment received':'Fee paid '+peso(r.fee)}${['pending','confirmed','started'].includes(r.status)?' · Balance '+peso(r.balance):''}<br>Riders: ${r.riders.map(x=>esc(x.name)+(x.disc?' ('+esc(DISC_LABEL[x.disc]||x.disc)+')':'')).join(', ')}</div>
+      <div class="meta">Ref <b>${esc(r.ref)}</b> · Total ${peso(r.total)} · ${(r.status==='rejected'||(r.status==='expired'&&r.rejectReason))&&(!r.refund||r.refund.status==='none')?'Fee: no valid payment received':'Fee paid '+peso(r.fee)}${['pending','confirmed','started'].includes(r.status)?' · Balance '+peso(r.balance):''}<br>Riders: ${r.riders.map(x=>esc(x.name)+(x.disc?' ('+esc(DISC_LABEL[x.disc]||x.disc)+')':'')).join(', ')}</div>
       ${c?`<div class="acts"><button class="btn btn-p" onclick="openResched('${r.ref}')">Move to another date/time</button><button class="btn btn-o mx-cancel" onclick="cancelMy('${r.ref}')">Cancel booking</button><button class="btn btn-s" onclick="icsFor('${r.ref}')">📅 Add to Calendar</button></div>`
         :(r.rejectReason?'':`<div class="why">${whyLocked(r)}</div>`)}${refundBox(r)}</div>`}).join('');
 }
 function refundBox(r){
   const f=r.refund||{};
-  if((!f.status||f.status==='none')&&r.status==='rejected')return (r.rejectReason?`<div class="rj"><b>Why it wasn’t confirmed:</b> ${esc(r.rejectReason)}</div>`:'')+`<div class="rf-st"><span class="sp sp-x">No refund</span><span>We couldn’t verify a valid GCash payment for this booking, so there is nothing to refund. If you did pay, contact us with your GCash reference number and we’ll check again.</span></div>`;
+  if((!f.status||f.status==='none')&&(r.status==='rejected'||(r.status==='expired'&&r.rejectReason)))return (r.rejectReason?`<div class="rj"><b>Why it wasn’t confirmed:</b> ${esc(r.rejectReason)}</div>`:'')+`<div class="rf-st"><span class="sp sp-x">No refund</span><span>We couldn’t verify a valid GCash payment for this booking, so there is nothing to refund. If you did pay, contact us with your GCash reference number and we’ll check again.</span></div>`;
   if(!f.status||f.status==='none')return '';
   const why=r.rejectReason?`<div class="rj"><b>${r.status==='expired'?'What happened':'Why it wasn’t confirmed'}:</b> ${esc(r.rejectReason)}</div>`:'';
   const steps=f.status==='refunded'
@@ -901,12 +919,12 @@ function openResched(ref){const r=MYRES.find(x=>x.ref===ref);if(!r)return;rsRef=
   const d=$('rsch-date'),t=$('rsch-time');d.min=todayStr();d.value=r.date;t.value=r.time;setErr('rsch-date',false);setErr('rsch-time',false);$('rsch-hint').textContent='';
   d.onchange=t.onchange=reschHint;openM('rschModal')}
 async function reschHint(){const r=MYRES.find(x=>x.ref===rsRef),d=$('rsch-date').value,t=$('rsch-time').value;if(!r||!d||!t)return;
-  const tp=timeProblem(d,t);if(tp){$('rsch-hint').textContent=tp;return}
+  const tp=timeProblem(d,t,{mins:r.minutes,name:r.pkgName});if(tp){$('rsch-hint').textContent=tp;return}
   try{const pk=PACKAGES.find(p=>p.name===r.pkgName),a=await api('/api/availability?date='+d+'&time='+t+'&pkg='+encodeURIComponent(pk?pk.key:''));
     const free=a.free+(r.date===d?0:0);$('rsch-hint').textContent=free>=r.pax?free+' scooters free then — you need '+r.pax+'.':'Only '+free+' free then — you need '+r.pax+'. Try another time.'}catch(e){}}
 function saveResched(){return busyOn('rsch-btn','Moving…',_saveResched)()}
 const _saveResched=(async()=>{
-  const d=$('rsch-date').value,t=$('rsch-time').value,tp=timeProblem(d,t);
+  const r=MYRES.find(x=>x.ref===rsRef)||{},d=$('rsch-date').value,t=$('rsch-time').value,tp=timeProblem(d,t,{mins:r.minutes,name:r.pkgName});
   if(!setErr('rsch-date',!d||d<todayStr())||!setErr('rsch-time',!!tp,tp||undefined))return;
   try{await api('/api/my/reservations/'+encodeURIComponent(rsRef)+'/reschedule',{method:'POST',body:{date:d,time:t}});closeM('rschModal');toast('Booking moved to '+fmtDate(d)+' at '+fmt12(t)+'. We emailed you the new details.');loadMyRes()}
   catch(e){toast(e.message,'err')}});
@@ -950,7 +968,7 @@ let bk={pkgKey:'',pax:1,riders:[],ref:null,receipt:'',receiptName:''};
 
 const PAGES=['book','packages','howto','myres'];
 function showPage(id,fromHistory){
-  if(!PAGES.includes(id))id='howto';
+  if(!PAGES.includes(id)){id='howto';if(location.hash)history.replaceState(null,'',location.pathname+location.search)}
   if(id==='myres'&&!currentUser){afterLogin=()=>showPage('myres');toast('Please sign in to see your bookings.','info');openAuth('login');return}
   if(!fromHistory&&location.hash!=='#'+id)history.pushState({pg:id},'',(id==='howto'?location.pathname+location.search:'#'+id));
   document.querySelectorAll('#site .page').forEach(p=>p.classList.toggle('active',p.id==='pg-'+id));
@@ -987,9 +1005,9 @@ async function _doLogin(){
   }catch(e){if(e.status===401)$('lg-fail').classList.remove('hidden');else toast(e.message,'err')}
 }
 /* the management screens' code is a separate file, fetched only for staff and owner accounts */
-const STAFF_JS='/staff.js?v=20261129';let staffP=null;
+const STAFF_JS='/staff.js?v=20261129b';let staffP=null;
 function loadStaffCode(){return staffP||(staffP=new Promise((ok,no)=>{const sc=document.createElement('script');sc.src=STAFF_JS;
-  sc.onload=()=>{window.__staffLoaded=true;ok()};sc.onerror=()=>{staffP=null;no(new Error('Could not load the management screens. Check your connection and try again.'))};document.head.appendChild(sc)}))}
+  sc.onload=()=>{window.__staffLoaded=true;document.querySelectorAll('img[data-src]').forEach(i=>{i.src=i.dataset.src});ok()};sc.onerror=()=>{staffP=null;no(new Error('Could not load the management screens. Check your connection and try again.'))};document.head.appendChild(sc)}))}
 async function onSignedIn(u,quiet){
   if(u.role==='customer'){
     currentUser=u;bk.riders=[];updateAuth();
@@ -1078,18 +1096,20 @@ async function saveQr(){
 function renderBookPackages(){
   $('bk-pkgs').setAttribute('role','radiogroup');$('bk-pkgs').setAttribute('aria-label','Ride package');$('bk-pkgs').innerHTML=PACKAGES.map(p=>`<div class="pkg-opt ${p.key===bk.pkgKey?'sel':''}" role="radio" tabindex="0" aria-checked="${p.key===bk.pkgKey}" onclick="selPkg('${p.key}')">${p.popular?'<span class="pop">Most Popular</span>':''}<div class="pn">${esc(p.name)}</div><div class="pd">${durLabel(p.mins)}</div><div class="prow"><div class="pbox"><span>Regular</span><b>${peso(p.reg)}</b></div><div class="pbox"><span>Discounted</span><b>${peso(p.disc)}</b></div></div></div>`).join('');
 }
-function renderPublicPackages(){renderPolicies();
-  $('pub-pkgs').innerHTML=PACKAGES.map(p=>`<div class="pkg-opt pkg-card ${p.popular?'sel':''}">${p.popular?'<span class="pop">Most Popular</span>':''}<div class="pn">${esc(p.name)}</div><div class="pd">${durLabel(p.mins)}</div><div class="prow"><div class="pbox"><span>Regular</span><b>${peso(p.reg)}</b></div><div class="pbox"><span>Discounted</span><b>${peso(p.disc)}</b></div></div><button class="btn btn-p" style="width:100%;margin-top:12px" onclick="selPkg('${p.key}');showPage('book')">Book ${esc(p.name)}</button></div>`).join('');
+function renderPublicPackages(){renderPolicies();{const lf=$('lp-from'),mn=Math.min(...PACKAGES.map(p=>p.reg));if(lf&&isFinite(mn))lf.textContent=peso(mn)}
+  $('pub-pkgs').innerHTML=PACKAGES.map(p=>`<div class="pkg-opt pkg-card ${p.popular?'sel':''}">${p.popular?'<span class="pop">Most Popular</span>':''}<div class="pn">${esc(p.name)}</div><div class="pd">${durLabel(p.mins)}</div><div class="prow"><div class="pbox"><span>Regular</span><b>${peso(p.reg)}</b></div><div class="pbox"><span>Discounted</span><b>${peso(p.disc)}</b></div></div><button class="btn btn-p" style="width:100%;margin-top:12px" aria-label="Book ${esc(p.name)}" onclick="selPkg('${p.key}');showPage('book')">Book Now</button></div>`).join('');
   const vc=$('visit-contact');if(vc&&CONTACT)vc.innerHTML='<a class="plink" href="mailto:'+esc(CONTACT)+'">'+esc(CONTACT).replace('@','@<wbr>')+'</a><br>or visit our counter at Fairview Terraces';
   const fo=$('faq-ot');if(fo){const{r30,r60}=otRates();fo.innerHTML='Under 15 minutes late is free. 15–44 minutes late adds '+peso(r30)+', 45–60 minutes adds '+peso(r60)+', and each extra hour adds '+peso(r60)+'. See our <button type="button" class="plink" onclick="openPolicies()">Booking Policies</button>.'}
 }
-function selPkg(k){bk.pkgKey=k;renderBookPackages();checkAvail();renderEstimate()}
+function selPkg(k){bk.pkgKey=k;renderBookPackages();syncTimeLimits();checkAvail();refreshPax();renderEstimate()}
 const availCount=()=>availN;
 function refreshPax(){
   const n=availCount(),max=Math.max(1,n);if(bk.pax>max)bk.pax=max;
   $('pax').value=bk.pax;$('pax').max=max;
   const d=$('bk-date').value,t=$('bk-time').value,when=t?' at '+fmt12(t)+(d===todayStr()?' today':d?' on '+fmtDate(d):''):'';
-  $('pax-hint').textContent=n?n+' scooter'+(n===1?'':'s')+' free'+when:'All scooters are booked'+when+'. Try another time.';
+  const tp=d&&t&&pkgBy(bk.pkgKey)?timeProblem(d,t):'';
+  if(tp){$('pax-hint').innerHTML='<span style="color:var(--rd);font-weight:600">'+esc(tp)+'</span>'}
+  else $('pax-hint').textContent=n?n+' scooter'+(n===1?'':'s')+' free'+when:'All scooters are booked'+when+'. Try another time.';
   renderEstimate();
 }
 function renderEstimate(){
@@ -1199,7 +1219,7 @@ function resetBooking(){
   refreshPax();$('rc-file').value='';renderReceiptPrev();renderBookPackages();initBookInputs();goStep(1);
 }
 function initBookInputs(){
-  const d=$('bk-date'),t=$('bk-time'),slot=nextSlotToday();
+  const d=$('bk-date'),t=$('bk-time'),slot=nextSlotToday();syncTimeLimits();
   const tmr=new Date();tmr.setDate(tmr.getDate()+1);
   d.min=slot?todayStr():dstr(tmr);d.value=d.min;t.min='11:00';t.max='20:00';t.value=slot||'11:00';
   if(!d.dataset.wired){d.dataset.wired=1;d.addEventListener('change',()=>{setErr('bk-date',false);checkAvail()});t.addEventListener('change',()=>{setErr('bk-time',false);checkAvail()})}
@@ -1208,16 +1228,21 @@ function initBookInputs(){
 /* scooters free for the chosen date, time and package */
 let availSeq=0,availFor='';
 async function checkAvail(){
-  const d=$('bk-date').value,t=$('bk-time').value;if(!d||!t)return;
+  const d=$('bk-date').value,t=$('bk-time').value;if(!d||!t||!pkgBy(bk.pkgKey))return;
+  syncTimeLimits();if(timeProblem(d,t)){availFor='';refreshPax();return}
   const key=d+'|'+t+'|'+bk.pkgKey,my=++availSeq;
   try{const r=await api('/api/availability?date='+encodeURIComponent(d)+'&time='+encodeURIComponent(t)+'&pkg='+encodeURIComponent(bk.pkgKey));
     if(my!==availSeq)return;availN=r.free;availFor=key;refreshPax();}catch(e){}
 }
-function timeProblem(d,t){
-  if(!t||t<'11:00'||t>'20:00')return 'Please select a time between 11:00 AM and 8:00 PM.';
-  if(d===todayStr()&&t<=nowHM()){const s=nextSlotToday();return s?'That time has passed. The earliest you can book today is '+fmt12(s)+'.':'Bookings for today are closed. Please choose tomorrow or a later date.'}
+function timeProblem(d,t,pk){
+  pk=pk||curPkg();const last=latestStart(pk.mins);
+  if(!t||t<'11:00')return 'Rides start from 11:00 AM.';
+  if(t>last)return `${pk.name} must end by 8:00 PM, so the latest start time is ${fmt12(last)}.`;
+  if(d===todayStr()&&t<=nowHM()){const s=nextSlotToday(pk.mins);return s?'That time has passed. The earliest you can book today is '+fmt12(s)+'.':`${pk.name} can no longer be booked today. Please choose tomorrow or a later date.`}
   return '';
 }
+function syncTimeLimits(){const pk=curPkg(),last=latestStart(pk.mins),t=$('bk-time');if(!t)return;t.max=last;
+  $('time-hint').textContent=`Start between 11:00 AM and ${fmt12(last)} so the ride ends by 8:00 PM.`}
 
 /* ═════════ INIT ═════════ */
 renderBookPackages();renderPublicPackages();initBookInputs();updateAuth();refreshPax();goStep(1);

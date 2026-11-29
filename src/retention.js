@@ -31,7 +31,13 @@ async function runRetention() {
       await c.query("UPDATE reservation_riders SET id_file=NULL, id_deleted_at=NOW(), id_checked_by='System (reservation expired)' WHERE id=?", [f.id]);
     }
     out.idsDeleted = files.length;
+    out.expiredIds = ids;
   });
+  for (const id of out.expiredIds || []) {   // tell the owner a refund is now due
+    const m = await shape.loadForMail(id).catch(() => null);
+    if (m) await mail.notifyRefundDue(m, `Reservation ${m.ref} expired without being confirmed. Check its GCash receipt first: if the payment is not real, click Receipt invalid instead.`).catch(() => {});
+  }
+  delete out.expiredIds;
 
   // 2. erase contact details on reservations older than 1 year
   const a = await q(`UPDATE reservation_riders rr JOIN reservations r ON r.id=rr.reservation_id

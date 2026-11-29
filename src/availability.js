@@ -6,6 +6,19 @@
 const { todayStr } = require('./util');
 
 const DAY_END = 24 * 60;
+// Rides must finish by mall closing. Endless Ride (minutes = 0) gets the same latest start as a
+// 3-hour ride: starting later would give less riding time than the cheaper Triple Play Ride.
+const OPEN = '11:00', CLOSE = '20:00', ENDLESS_MIN = 180;
+const pad2 = (n) => String(n).padStart(2, '0');
+const latestStart = (minutes) => { const t = 20 * 60 - (Number(minutes) || ENDLESS_MIN); return pad2(Math.floor(t / 60)) + ':' + pad2(t % 60); };
+const fmt12 = (hm) => { let [h, m] = hm.split(':').map(Number); const ap = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12; return `${h}:${pad2(m)} ${ap}`; };
+// returns an error message, or '' when the start time is allowed
+function timeProblem(time, minutes, pkgName) {
+  if (!/^\d{2}:\d{2}$/.test(time) || time < OPEN) return 'Rides start from 11:00 AM.';
+  const last = latestStart(minutes);
+  if (time > last) return `${pkgName || 'This ride'} must end by 8:00 PM, so the latest start time is ${fmt12(last)}.`;
+  return '';
+}
 const toMin = (hm) => { const [h, m] = String(hm).split(':').map(Number); return h * 60 + m; };
 
 // Philippine time right now as "HH:MM"
@@ -34,4 +47,4 @@ async function freeScooters(c, date, time, minutes, excludeId) {
   return { free: Math.max(0, Number(fleet) - out - peak), fleet: Number(fleet) };
 }
 
-module.exports = { freeScooters, nowHM, toMin };
+module.exports = { freeScooters, nowHM, toMin, latestStart, timeProblem };

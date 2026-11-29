@@ -73,7 +73,11 @@ async function decide(ref, to, checker, reason, refund) {
     }
     return r;
   });
-  try { const m = await shape.loadForMail(info.id); if (m) await mail.sendReservation(to, m); } catch (e) { console.error('[mail]', e.message); }
+  try {
+    const m = await shape.loadForMail(info.id);
+    if (m) await mail.sendReservation(to, m);
+    if (m && to === 'rejected' && refund) await mail.notifyRefundDue(m, `Reservation ${m.ref} was rejected by ${checker} with a refund.`);
+  } catch (e) { console.error('[mail]', e.message); }
 }
 router.post('/reservations/:ref/confirm', staff, asyncH(async (req, res) => { await decide(req.params.ref, 'confirmed', req.user.first_name + ' ' + req.user.last_name); res.json({ ok: true }); }));
 router.post('/reservations/:ref/reject', staff, asyncH(async (req, res) => {
@@ -82,6 +86,18 @@ router.post('/reservations/:ref/reject', staff, asyncH(async (req, res) => {
   const refund = (req.body || {}).refund;
   if (typeof refund !== 'boolean') throw new HttpError(400, 'Please choose whether the reservation fee will be refunded.');
   await decide(req.params.ref, 'rejected', req.user.first_name + ' ' + req.user.last_name, reason, refund);
+  res.json({ ok: true });
+}));
+
+// Owner: an expired booking's receipt turned out to be invalid, so no refund is due
+router.post('/reservations/:ref/no-refund', owner, asyncH(async (req, res) => {
+  const why = str((req.body || {}).reason, 500) || 'We could not find a valid GCash payment for this booking.';
+  await tx(async (c) => {
+    const [[r]] = await c.query('SELECT id, refund_status FROM reservations WHERE ref=? FOR UPDATE', [req.params.ref]);
+    if (!r) throw new HttpError(404, 'Reservation not found.');
+    if (r.refund_status !== 'pending') throw new HttpError(409, 'This reservation has no refund waiting.');
+    await c.query("UPDATE reservations SET refund_status='none', reject_reason=? WHERE id=?", [why, r.id]);
+  });
   res.json({ ok: true });
 }));
 

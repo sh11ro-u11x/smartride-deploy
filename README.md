@@ -342,6 +342,7 @@ To add groupmates, open the repository on github.com → **Settings → Collabor
    | `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM`, `NOTIFY_EMAIL` | From Part B (Gmail app password) |
    | `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL` | From Part C |
    | `CRON_SECRET` | Any long random value (generate it like `JWT_SECRET`). Lets Vercel run the daily data-cleanup job |
+   | `OWNER_EMAIL` *(optional)* | Where refund-due alerts go. If left out, `NOTIFY_EMAIL` is used |
    | `CONTACT_EMAIL` *(optional)* | The business email shown in the Privacy Notice. If left out, `NOTIFY_EMAIL` is used |
 
    Don't add `TZ` or `PORT`; the app handles both on Vercel.
@@ -492,6 +493,15 @@ When staff end a rental after its timer ran out, the system adds the overtime fe
 - More than 1 hour: each full hour adds the 1-hour rate, and the extra minutes follow the same rule (for example, 1 hr 20 min late = ₱200 + ₱125)
 
 The End Rental window shows the fee before ending and lets staff pick Cash or GCash. The rates follow the package prices, so if the owner changes the 30-min or 1-hour package price, the overtime rate changes too. Rentals with no timer (Endless Ride) never get an overtime fee.
+
+## Booking hours rule
+Rides must **end by 8:00 PM** (mall closing). The latest start time is 8:00 PM minus the ride length: Fast Half 7:30 PM, Power Hour 7:00 PM, Triple Play 5:00 PM. **Endless Ride** uses the same 5:00 PM cut-off, because starting later would give less riding time than the cheaper Triple Play Ride. The rule is checked on the booking page, when a customer moves a booking, and on the server (`src/availability.js` → `latestStart`). To change closing time, edit `20 * 60` there and in `latestStart` in `public/index.html`.
+
+## Refund alerts for the owner
+When a booking is rejected with a refund, or expires unanswered, an email goes to `OWNER_EMAIL` (optional; falls back to `NOTIFY_EMAIL`). The owner dashboard also shows a **Refunds to Send** tile. For expired bookings, the refund dialog shows the GCash receipt and offers **Receipt is invalid — no refund due**.
+
+## Page caching
+`index.html` and `staff.js` are served with `Cache-Control: no-cache` (in `vercel.json` and `server.js`), so every visitor gets an update as soon as you push.
 
 ## Rejections and refunds
 - **Reject** asks staff for a reason (pick a common one or type a message). The customer gets it by email and sees it in **My Bookings**.

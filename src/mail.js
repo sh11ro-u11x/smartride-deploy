@@ -84,10 +84,16 @@ async function notifyStaffChange(r, what) {
   const html = shell(`Reservation ${what}`, `<p style="font-size:14px">${esc(r.holderName)} ${what} reservation ${esc(r.ref)} from their account.</p>${detailsTable(r)}`);
   return send(to, `Reservation ${r.ref} ${what} — ${r.holderName}`, html, `${r.holderName} ${what} reservation ${r.ref}.`);
 }
+async function notifyRefundDue(r, why) {
+  const to = process.env.OWNER_EMAIL || process.env.NOTIFY_EMAIL;
+  if (!to) return false;
+  const html = shell('A refund is due', `<p style="font-size:14px;line-height:1.6">${esc(why)} Please send <b>${peso(r.fee)}</b> back to ${esc(r.holderName)}'s GCash within 24–48 hours, then click <b>Mark as Refunded</b> in Reservations → Refunds to send.</p>${detailsTable(r)}`);
+  return send(to, `Refund due: ${peso(r.fee)} to ${r.holderName} (${r.ref})`, html, `${why} Send ${peso(r.fee)} to ${r.holderName} (${r.ref}) and mark it refunded.`);
+}
 async function sendOtp(to, name, code) {
   const html = shell('Verify your email', `<p style="font-size:14px;line-height:1.6">Hi ${esc(name)},<br>Use this code to finish creating your Let's Ride account:</p>
 <p style="margin:20px 0;text-align:center"><span style="display:inline-block;font-family:'Courier New',monospace;font-size:32px;font-weight:bold;letter-spacing:10px;background:#fdf3e3;border:1px solid #f3d7a6;border-radius:10px;padding:14px 22px;color:#1a1a1a">${esc(code)}</span></p>
 <p style="font-size:12px;color:#6b7280;line-height:1.6">The code expires in <b>10 minutes</b>. If you didn't try to sign up, you can ignore this email — no account will be created.</p>`);
   return send(to, `${code} is your Let's Ride verification code`, html, `Hi ${name},\nYour Let's Ride verification code is ${code}. It expires in 10 minutes.\nIf you didn't sign up, ignore this email.`);
 }
-module.exports = { sendReset, sendReservation, notifyStaff, notifyStaffChange, sendOtp };
+module.exports = { sendReset, sendReservation, notifyStaff, notifyStaffChange, notifyRefundDue, sendOtp };
