@@ -111,4 +111,14 @@ async function sendOtp(to, name, code) {
 <p style="font-size:12px;color:#6b7280;line-height:1.6">The code expires in <b>10 minutes</b>. If you didn't try to sign up, you can ignore this email — no account will be created.</p>`);
   return send(to, `${code} is your Let's Ride verification code`, html, `Hi ${name},\nYour Let's Ride verification code is ${code}. It expires in 10 minutes.\nIf you didn't sign up, ignore this email.`);
 }
-module.exports = { sendReset, sendReservation, notifyStaff, notifyStaffChange, notifyRefundDue, sendOtp };
+// Sent when the booking page can't check scooter availability several times in a row
+async function notifyOutage(detail) {
+  const to = process.env.OWNER_EMAIL || process.env.NOTIFY_EMAIL || process.env.SMTP_USER;
+  if (!to) return;
+  const html = `<div style="font-family:Arial,sans-serif;font-size:14px;line-height:1.6;color:#1a1a1a">
+    <p><b>Customers can't book online right now.</b> The booking page failed to check scooter availability several times in the last 10 minutes.</p>
+    <p>Most likely fix: run <code>npm run db:init:cloud</code> from the project folder, then try Book a Ride again. If it still fails, check the Vercel function logs.</p>
+    <p style="color:#6b7280;font-size:12px">Error: ${String(detail).replace(/[<>&]/g, '')}</p></div>`;
+  return send(to, "Let's Ride: online booking is failing", html, "Customers can't book online right now. Run npm run db:init:cloud, then check the Vercel logs. Error: " + detail);
+}
+module.exports = { notifyOutage, sendReset, sendReservation, notifyStaff, notifyStaffChange, notifyRefundDue, sendOtp };

@@ -485,6 +485,13 @@ cd /var/www/smartride && git pull && npm ci --omit=dev && pm2 restart smartride
 
 ---
 
+## Round 5 fixes and contact links
+- **Contact:** WhatsApp (+63 915 217 5526, opens wa.me/639152175526) and the Facebook page (facebook.com/letsridescooterrental) appear in Visit Us, the FAQ "Still have a question?" buttons and the footer.
+- **Home:** the page is the hero only again (no section underneath, no pause button). The moving strip still stops while hovered or focused, and "reduce motion" turns it off.
+- **Availability messages:** if the availability check fails, the booking page says it couldn't check and offers "Try again" instead of "all booked". A really full slot shows an amber warning.
+- **Safety net:** if the hold columns are missing from the database, availability still works (holds are skipped and the log says to run `npm run db:init:cloud`). If availability checks fail 3 times within 10 minutes, the owner gets one email (at most once an hour) at OWNER_EMAIL, else NOTIFY_EMAIL.
+- **Small fixes:** "Rides start at ₱125" stays on one line, the hero badge says "Opens tomorrow at 11 AM" after closing, and the Packages subtitle no longer repeats the fee.
+
 ## Round 4 audit fixes
 **Database change:** run `npm run db:init` (local) and `npm run db:init:cloud` (TiDB) once before pushing. It adds five hold_* columns to the `ref_issued` table.
 

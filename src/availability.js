@@ -38,10 +38,16 @@ async function freeScooters(c, date, time, minutes, excludeId, excludeUser) {
        FROM reservations r JOIN packages p ON p.id=r.package_id
       WHERE r.res_date=? AND r.status IN ('pending','confirmed') AND r.id<>?`, [date, excludeId || 0]);
   // scooters held for 15 minutes while another customer pays (see POST /reservations/ref)
-  const [holds] = await c.query(
-    `SELECT hold_pax AS pax, TIME_FORMAT(hold_time,'%H:%i') AS t, hold_minutes AS minutes FROM ref_issued
-      WHERE used=0 AND hold_date=? AND hold_until > NOW() AND user_id<>?`, [date, excludeUser || 0]);
-  rows.push(...holds);
+  // (if the database hasn't been updated with the hold columns yet, skip holds instead of failing)
+  try {
+    const [holds] = await c.query(
+      `SELECT hold_pax AS pax, TIME_FORMAT(hold_time,'%H:%i') AS t, hold_minutes AS minutes FROM ref_issued
+        WHERE used=0 AND hold_date=? AND hold_until > NOW() AND user_id<>?`, [date, excludeUser || 0]);
+    rows.push(...holds);
+  } catch (e) {
+    if (e && e.code === 'ER_BAD_FIELD_ERROR') { if (!freeScooters.warned) { freeScooters.warned = true; console.error('ref_issued hold columns missing: run npm run db:init:cloud'); } }
+    else throw e;
+  }
   const iv = rows.map((x) => { const s = toMin(x.t); return { s, e: x.minutes ? s + Number(x.minutes) : DAY_END, n: Number(x.pax) }; })
     .filter((x) => x.s < end && start < x.e);
   // busiest moment inside the booking: check the start and every overlapping reservation's start

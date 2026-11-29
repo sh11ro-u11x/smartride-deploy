@@ -4,6 +4,16 @@ const { staff, customer } = require('../auth');
 const { HttpError, asyncH, pad, str, validEmail, validPhone, validDate, todayStr, yearNow, idFrom, MAX_DAYS, maxDateStr } = require('../util');
 const tooFar = (date) => { if (date > maxDateStr()) throw new HttpError(400, `Bookings open up to ${MAX_DAYS} days ahead. Please choose an earlier date.`); };
 const HOLD_MIN = 15;
+// Email the owner (at most once an hour) if availability checks keep failing, so a broken booking page is noticed fast
+const AV_FAIL = { times: [], lastAlert: 0 };
+function availabilityFailed(err) {
+  const now = Date.now();
+  AV_FAIL.times = AV_FAIL.times.filter((t) => now - t < 10 * 60e3).concat(now);
+  if (AV_FAIL.times.length >= 3 && now - AV_FAIL.lastAlert > 60 * 60e3) {
+    AV_FAIL.lastAlert = now;
+    require('../mail').notifyOutage(String((err && err.message) || err)).catch(() => {});
+  }
+}
 const { upload, saveImage, removeFile, getFile } = require('../files');
 const shape = require('../shape');
 const mail = require('../mail');
@@ -24,7 +34,9 @@ router.get('/availability', asyncH(async (req, res) => {
   tooFar(date);
   const [p] = await q('SELECT minutes FROM packages WHERE id=? AND active=1', [idFrom(req.query.pkg)]);
   const { pool } = require('../db');
-  res.json({ ...(await freeScooters(pool, date, time, p ? p.minutes : 60, 0, req.user && req.user.id)), maxDate: maxDateStr() });
+  try {
+    res.json({ ...(await freeScooters(pool, date, time, p ? p.minutes : 60, 0, req.user && req.user.id)), maxDate: maxDateStr() });
+  } catch (e) { availabilityFailed(e); throw e; }
 }));
 
 // Customer: their own reservations (newest first)
