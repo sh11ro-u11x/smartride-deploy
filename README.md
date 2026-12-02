@@ -485,6 +485,13 @@ cd /var/www/smartride && git pull && npm ci --omit=dev && pm2 restart smartride
 
 ---
 
+## Round 6 fixes
+- Home badge on phones is a short one-line version ("Open now · 20 available"), so the facts strip stays above the bottom bar. "Free" now reads "available" everywhere.
+- Privacy Notice lists the GCash number, account name and reference number (and keeps them with payment records for 5 years); privacy requests can also go through WhatsApp.
+- Booking Policies cover the 60-day booking window, 15-minute start times, the 15-minute hold while paying, and changing or cancelling.
+- New FAQ: "How can I contact you?" (WhatsApp, Facebook, email, counter). Visit Us lists WhatsApp first.
+- Fewer requests: one availability check when the Book page opens, the Home badge only refreshes while Home is open, and the background photo only downloads on pages that show it.
+
 ## Round 5 fixes and contact links
 - **Contact:** WhatsApp (+63 915 217 5526, opens wa.me/639152175526) and the Facebook page (facebook.com/letsridescooterrental) appear in Visit Us, the FAQ "Still have a question?" buttons and the footer.
 - **Home:** the page is the hero only again (no section underneath, no pause button). The moving strip still stops while hovered or focused, and "reduce motion" turns it off.
