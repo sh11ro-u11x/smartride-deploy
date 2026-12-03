@@ -485,6 +485,14 @@ cd /var/www/smartride && git pull && npm ci --omit=dev && pm2 restart smartride
 
 ---
 
+## Round 9 fixes (gallery and phone menu)
+
+- Phone bottom bar: FAQs moved into a new **More** button (opens a small menu with FAQs and Gallery). Closes on tap outside or Esc; More lights up on those pages.
+- Gallery: two columns on phones, orange play badge and duration on each video, new captions for the gorilla videos and the team ride video.
+- Photo viewer uses the full description as the large photo's alt text.
+- vercel.json: `/media/*` and `/img/*` are cached for 7 days. If you replace a photo or video, give the new file a new name so visitors don't see the old one.
+- No database change.
+
 ## Gallery and Round 8 fixes
 - **Gallery page** (`/#gallery`, also `/gallery`): 2 photos and 3 videos in `public/media/`. Photos open larger when tapped; videos load only when played (with a preview image) and only one plays at a time. Linked from the top menu, the Home hero ("Photos & videos") and the footer. To add more, put a compressed JPG or MP4 in `public/media/` and copy one of the `<figure class="gl-it">` blocks in index.html.
 - **Same-day lead time:** the booking page offers start times at least 30 minutes from now (`LEAD_MIN` in index.html); the server refuses same-day starts less than 15 minutes away (`SAME_DAY_LEAD` in src/routes/booking.js), leaving time to pay.
