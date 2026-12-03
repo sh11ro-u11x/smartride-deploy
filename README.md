@@ -485,6 +485,16 @@ cd /var/www/smartride && git pull && npm ci --omit=dev && pm2 restart smartride
 
 ---
 
+## Round 10 fixes (gallery prequel video)
+
+- New video `public/media/ride-circle.mp4` (+ poster `ride-circle.jpg`), sound removed. It's "Part 1" of the gorilla story; the stopping and pushing videos are now Part 2 and Part 3. The gallery has 6 items, so rows are even on phones (2 columns) and desktop (3 columns).
+- Video tiles show only the orange play button and length until played; the browser's controls appear after you press play.
+- More menu: has a screen-reader name and closes when keyboard focus leaves it.
+- Sign-up form marks fields with errors as invalid for screen readers (including the consent box).
+- Wording: confirmation time says "usually within 30 minutes during opening hours"; Endless Ride shows "Unlimited until 8 PM"; overtime "Over 1 hour, per full hour"; How It Works step 4 reworded; search preview says "start at ₱125".
+- Tablet (600–899 px): bottom bar items are centered within 560 px.
+- No database change.
+
 ## Round 9 fixes (gallery and phone menu)
 
 - Phone bottom bar: FAQs moved into a new **More** button (opens a small menu with FAQs and Gallery). Closes on tap outside or Esc; More lights up on those pages.
