@@ -4,6 +4,9 @@ const { staff, customer } = require('../auth');
 const { HttpError, asyncH, pad, str, validEmail, validPhone, validDate, todayStr, yearNow, idFrom, MAX_DAYS, maxDateStr } = require('../util');
 const tooFar = (date) => { if (date > maxDateStr()) throw new HttpError(400, `Bookings open up to ${MAX_DAYS} days ahead. Please choose an earlier date.`); };
 const HOLD_MIN = 15;
+// same-day rides must start a little ahead so staff can check the GCash receipt (the page asks for 30 min; 15 min here leaves time for paying)
+const SAME_DAY_LEAD = 15;
+const tooSoon = (date, time) => { if (date !== todayStr()) return false; const [h, m] = nowHM().split(':').map(Number); const [th, tm] = time.split(':').map(Number); return th * 60 + tm < h * 60 + m + SAME_DAY_LEAD; };
 // Email the owner (at most once an hour) if availability checks keep failing, so a broken booking page is noticed fast
 const AV_FAIL = { times: [], lastAlert: 0 };
 function availabilityFailed(err) {
@@ -84,7 +87,7 @@ router.post('/my/reservations/:ref/reschedule', customer, asyncH(async (req, res
   if (!validDate(date) || date < todayStr()) throw new HttpError(400, 'Please choose today or a future date.');
   tooFar(date);
   if (!/^\d{2}:\d{2}$/.test(time) || time < '11:00' || time > '20:00') throw new HttpError(400, 'Please choose a time between 11:00 AM and 8:00 PM.');
-  if (date === todayStr() && time <= nowHM()) throw new HttpError(400, 'That time has already passed. Please choose a later time.');
+  if (tooSoon(date, time)) throw new HttpError(400, 'Same-day rides need to start at least 30 minutes from now. Please choose a later time.');
   const id = await tx(async (c) => {
     await c.query('SELECT n FROM ref_seq WHERE id = 1 FOR UPDATE');
     const r = await ownChangeable(c, String(req.params.ref), req.user.id);
@@ -151,7 +154,7 @@ router.post('/reservations', customer, upload.any(), asyncH(async (req, res) => 
     if (!validDate(date) || date < todayStr()) throw new HttpError(400, 'Please choose today or a future date.');
     tooFar(date);
     if (!/^\d{2}:\d{2}$/.test(time) || time < '11:00' || time > '20:00') throw new HttpError(400, 'Reservations are only accepted between 11:00 AM and 8:00 PM.');
-    if (date === todayStr() && time <= nowHM()) throw new HttpError(400, 'That time has already passed. Please choose a later time today or another date.');
+    if (tooSoon(date, time)) throw new HttpError(400, 'That start time is too soon. Same-day rides need to start at least 30 minutes from now; please choose a later time or another date.');
     const riders = Array.isArray(d.riders) ? d.riders : [];
     const pax = riders.length;
     if (pax < 1 || pax > 20 || Number(d.pax) !== pax) throw new HttpError(400, 'Rider details do not match the number of scooters.');

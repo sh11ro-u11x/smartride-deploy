@@ -41,7 +41,7 @@ app.use('/api', require('./src/routes/admin'));
 app.use('/api', (req, res) => res.status(404).json({ error: 'Not found' }));
 
 // Page paths people may type or share (e.g. /book) go to the matching section of the one-page site
-const PAGE_PATHS = { home: '', howto: 'howto', 'how-it-works': 'howto', packages: 'packages', faq: 'faq', faqs: 'faq', book: 'book', 'book-a-ride': 'book', bookings: 'myres', 'my-bookings': 'myres' };
+const PAGE_PATHS = { home: '', howto: 'howto', 'how-it-works': 'howto', packages: 'packages', faq: 'faq', faqs: 'faq', gallery: 'gallery', photos: 'gallery', book: 'book', 'book-a-ride': 'book', bookings: 'myres', 'my-bookings': 'myres' };
 app.get('/:page', (req, res, next) => {
   const k = String(req.params.page || '').toLowerCase().replace(/\/$/, '');
   if (!(k in PAGE_PATHS)) return next();

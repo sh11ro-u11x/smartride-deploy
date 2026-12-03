@@ -485,6 +485,12 @@ cd /var/www/smartride && git pull && npm ci --omit=dev && pm2 restart smartride
 
 ---
 
+## Gallery and Round 8 fixes
+- **Gallery page** (`/#gallery`, also `/gallery`): 2 photos and 3 videos in `public/media/`. Photos open larger when tapped; videos load only when played (with a preview image) and only one plays at a time. Linked from the top menu, the Home hero ("Photos & videos") and the footer. To add more, put a compressed JPG or MP4 in `public/media/` and copy one of the `<figure class="gl-it">` blocks in index.html.
+- **Same-day lead time:** the booking page offers start times at least 30 minutes from now (`LEAD_MIN` in index.html); the server refuses same-day starts less than 15 minutes away (`SAME_DAY_LEAD` in src/routes/booking.js), leaving time to pay.
+- **Fonts** load with `<link>` tags instead of a CSS `@import`.
+- **Home-screen icon:** `img/apple-touch-icon.png`, `img/icon-192.png`, `img/icon-512.png` and `manifest.webmanifest`.
+
 ## Round 7 fixes (signed-in screens)
 - Light-mode text in the staff and owner dashboard is darker (`--a-muted` #5f6570), and the red, green and amber status colours were darkened a step so badges, toasts, the fee row and "Cancel booking" pass 4.5:1 contrast. Dark mode is unchanged.
 - Move to another date/time uses the same rules as booking: up to 60 days ahead, past dates flagged straight away, times rounded to 15 minutes.
