@@ -485,6 +485,12 @@ cd /var/www/smartride && git pull && npm ci --omit=dev && pm2 restart smartride
 
 ---
 
+## Round 7 fixes (signed-in screens)
+- Light-mode text in the staff and owner dashboard is darker (`--a-muted` #5f6570), and the red, green and amber status colours were darkened a step so badges, toasts, the fee row and "Cancel booking" pass 4.5:1 contrast. Dark mode is unchanged.
+- Move to another date/time uses the same rules as booking: up to 60 days ahead, past dates flagged straight away, times rounded to 15 minutes.
+- Owner → Packages: each price box is a labeled, full-height tap target with a visible focus ring.
+- Staff and owner: Confirm/Reject and other small buttons are at least 36 px tall; filter chips and "Scooters ›"/"View All ›" are 44 px on phones; toasts sit bottom-right on the desktop dashboard.
+
 ## Round 6 fixes
 - Home badge on phones is a short one-line version ("Open now · 20 available"), so the facts strip stays above the bottom bar. "Free" now reads "available" everywhere.
 - Privacy Notice lists the GCash number, account name and reference number (and keeps them with payment records for 5 years); privacy requests can also go through WhatsApp.

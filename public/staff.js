@@ -452,7 +452,7 @@ function renderAnalytics(){
   const ids={charts:'an-charts',ai:'an-ai',reports:'an-reports'};
   Object.keys(ids).forEach(k=>{const el=$(ids[k]);el.classList.remove('hidden');el.style.display=k===anCur?(k==='ai'?'block':'grid'):'none'});
   const c=s=>SC.filter(x=>x.status===s).length;
-  const ring=(n,l,col)=>`<div style="text-align:center"><div class="ring" style="border-color:${col};color:${col}">${n}</div><div class="hint">${l}</div></div>`;
+  const ring=(n,l,col)=>`<div style="text-align:center"><div class="ring" style="border-color:${col};color:var(--dk)">${n}</div><div class="hint">${l}</div></div>`;
   $('an-fleet').innerHTML=ring(c('available'),'Available','#16a34a')+ring(c('rented'),'Rented','#EFA945')+ring(c('maintenance'),'Maintenance','#6b7280');
   const TP=todayPays(),g=TP.filter(p=>p.method==='GCash').reduce((s,p)=>s+p.amount,0),ca=TP.filter(p=>p.method==='Cash').reduce((s,p)=>s+p.amount,0),t=(g+ca)||1;
   $('an-split').innerHTML=ring(peso(g),'GCash '+Math.round(g/t*100)+'%','var(--bl)')+ring(peso(ca),'Cash '+Math.round(ca/t*100)+'%','var(--gr)');
@@ -468,7 +468,7 @@ function viewReport(i){const r=window._reps[i];$('inf-title').textContent=r[0];$
 
 /* ── Packages (owner) ── */
 function renderPkgAdmin(){
-  $('pk-grid').innerHTML=PACKAGES.map(p=>`<div class="card pkc"><div><b style="font:700 14px var(--font)">${esc(p.name)}</b><div class="hint">Duration: ${durLabel(p.mins)}</div></div><div class="g2"><div class="pbx"><span>Regular Rate</span><div>₱<input type="number" min="1" id="pk-reg-${p.key}" value="${p.reg}"></div></div><div class="pbx" style="background:var(--pl)"><span style="color:var(--pt)">Senior/PWD/Student</span><div>₱<input type="number" min="1" id="pk-disc-${p.key}" value="${p.disc}"></div></div></div><div style="display:flex;gap:8px;align-items:center"><button class="btn btn-d btn-sm" onclick="deletePkg('${p.key}')">Delete</button><div style="display:flex;gap:8px;margin-left:auto"><button class="btn btn-s btn-sm" onclick="renderPkgAdmin()">Reset</button><button class="btn btn-p btn-sm" onclick="savePkg('${p.key}')">Save</button></div></div></div>`).join('');
+  $('pk-grid').innerHTML=PACKAGES.map(p=>`<div class="card pkc"><div><b style="font:700 14px var(--font)">${esc(p.name)}</b><div class="hint">Duration: ${durLabel(p.mins)}</div></div><div class="g2"><label class="pbx" for="pk-reg-${p.key}"><span>Regular Rate</span><div>₱<input type="number" min="1" inputmode="numeric" id="pk-reg-${p.key}" value="${p.reg}" aria-label="${esc(p.name)} regular rate in pesos"></div></label><label class="pbx" for="pk-disc-${p.key}" style="background:var(--pl)"><span style="color:var(--pt)">Senior/PWD/Student</span><div>₱<input type="number" min="1" inputmode="numeric" id="pk-disc-${p.key}" value="${p.disc}" aria-label="${esc(p.name)} discounted rate in pesos"></div></label></div><div style="display:flex;gap:8px;align-items:center"><button class="btn btn-d btn-sm" onclick="deletePkg('${p.key}')">Delete</button><div style="display:flex;gap:8px;margin-left:auto"><button class="btn btn-s btn-sm" onclick="renderPkgAdmin()">Reset</button><button class="btn btn-p btn-sm" onclick="savePkg('${p.key}')">Save</button></div></div></div>`).join('');
   $('pk-hist').innerHTML=PKG_HIST.map(h=>`<tr><td style="color:var(--gr)">${h.date}</td><td>${esc(h.pkg)}</td><td>${h.by}</td><td>${peso(h.or)}</td><td>${peso(h.nr)}</td><td>${peso(h.od)}</td><td>${peso(h.nd)}</td></tr>`).join('');
 }
 function syncPkgViews(){renderBookPackages();renderPublicPackages()}

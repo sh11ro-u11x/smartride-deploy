@@ -21,7 +21,7 @@
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap');
 *{box-sizing:border-box;margin:0;padding:0}
-:root{--pt:#9a5800;--p:#EFA945;--pd:#d4922e;--pl:#fdf3e3;--pp:#fff8ee;--dk:#1a1a1a;--gr:#6b7280;--gr2:#6b7280;--gr3:#d1d5db;--bg:#f9f9f9;--wh:#fff;--bd:#e5e7eb;--rd:#ef4444;--rdl:#fef2f2;--rdb:#fecaca;--gn:#16a34a;--gnl:#dcfce7;--gnb:#bbf7d0;--bl:#2563eb;--bll:#eff6ff;--am:#d97706;--aml:#fffbeb;--ink:#1a1a1a;--tx2:#374151;--sf:#f3f4f6;--sf2:#e5e7eb;--bd2:#f0f0f0;--sk1:#eef0f3;--sk2:#f7f8fa;--font:'Sora',sans-serif;--font2:'DM Sans',sans-serif;--r:8px;--r2:12px;--r3:16px;--sh:0 1px 3px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.07)}
+:root{--pt:#9a5800;--p:#EFA945;--pd:#d4922e;--pl:#fdf3e3;--pp:#fff8ee;--dk:#1a1a1a;--gr:#6b7280;--gr2:#6b7280;--gr3:#d1d5db;--bg:#f9f9f9;--wh:#fff;--bd:#e5e7eb;--rd:#c81e1e;--rdl:#fef2f2;--rdb:#fecaca;--gn:#15803d;--gnl:#dcfce7;--gnb:#bbf7d0;--bl:#2563eb;--bll:#eff6ff;--am:#b45309;--aml:#fffbeb;--ink:#1a1a1a;--tx2:#374151;--sf:#f3f4f6;--sf2:#e5e7eb;--bd2:#f0f0f0;--sk1:#eef0f3;--sk2:#f7f8fa;--font:'Sora',sans-serif;--font2:'DM Sans',sans-serif;--r:8px;--r2:12px;--r3:16px;--sh:0 1px 3px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.07)}
 html{-webkit-tap-highlight-color:transparent}
 body{font-family:var(--font2);background:var(--bg);color:var(--dk);font-size:14px;min-height:100vh}
 button{font-family:var(--font);cursor:pointer}
@@ -433,7 +433,7 @@ summary,label.consent,.chip,.pkg-opt[role=radio],.upz{cursor:pointer}
 @keyframes hiDraw{from{stroke-dasharray:10;stroke-dashoffset:10}to{stroke-dasharray:10;stroke-dashoffset:0}}
 .mobnav .hi{width:22px;height:22px}
 /* ── staff/owner UI: reference "Maglo" dashboard, in Let's Ride orange ── */
-#admin{--a-bg:#fafafa;--a-soft:#f6f6f7;--a-line:#f0f0f2;--a-dark:#1f2329;--a-muted:#8a8f98}
+#admin{--a-bg:#fafafa;--a-soft:#f6f6f7;--a-line:#f0f0f2;--a-dark:#1f2329;--a-muted:#5f6570}
 #admin .adm-main{background:var(--wh)}
 #admin .sidebar{background:var(--a-bg);border-right:none;padding:22px 14px;gap:4px}
 #admin .sb-logo{border-bottom:none;padding:0 8px 22px;margin-bottom:4px}
@@ -798,6 +798,22 @@ body.hx-seen .hx-in>*,body.hx-seen .hx-glow{animation:none!important}
 @media(max-width:560px){#pg-home .hx-in{padding-top:104px;padding-bottom:36px}}
 @media(max-width:560px){#hx-info .hi-lg{display:none}#hx-info .hi-sm{display:inline}}
 .cmail{display:inline-block;margin:2px 0 4px;font-size:13.5px}
+
+[data-theme=dark] .qrthumb span{color:#7a4600}
+[data-theme=dark] .sn.done .sc{color:#052e16}
+.tab .tc{color:inherit}
+.tab.on .tc{background:rgba(255,255,255,.6);color:#1a1a1a}
+/* Z2: owner price boxes — whole box is the tap target, visible focus */
+.pbx{display:block;cursor:text;transition:border-color .15s,box-shadow .15s}
+.pbx span{display:block}
+.pbx input{min-height:34px;padding:0}
+.pbx:focus-within{border-color:var(--p);box-shadow:0 0 0 3px rgba(239,169,69,.25)}
+/* Z4 + Z8: comfortable staff/owner tap sizes */
+#admin .btn-xs{min-height:36px;padding:8px 14px;font-size:12.5px}
+#admin .tab{min-height:40px;display:inline-flex;align-items:center}
+@media(max-width:899px){#admin .tab{min-height:44px}#admin .vlink{min-height:44px;padding:10px 4px}}
+/* F2: on the dashboard, toasts sit bottom-right, clear of the tables */
+@media(min-width:900px){body:has(#admin:not(.hidden)) .toasts{left:auto;right:24px;transform:none;align-items:flex-end}}
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "LocalBusiness", "name": "Let's Ride Scooter Rental", "url": "https://smartride-deploy.vercel.app/", "image": "https://smartride-deploy.vercel.app/img/og-image.png", "address": {"@type": "PostalAddress", "streetAddress": "Ayala Malls Fairview Terraces", "addressLocality": "Quezon City", "addressCountry": "PH"}, "priceRange": "₱125–₱750", "telephone": "+639152175526", "sameAs": ["https://www.facebook.com/letsridescooterrental"]}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Do I need to book online?", "acceptedAnswer": {"@type": "Answer", "text": "No — walk-ins are welcome while scooters are free. Booking online holds your scooters for the date and time you choose, so you skip the line."}}, {"@type": "Question", "name": "How do I book a scooter?", "acceptedAnswer": {"@type": "Answer", "text": "Sign in, choose a package, date, time and number of scooters, then pay the ₱100-per-scooter reservation fee by GCash and upload your receipt. It takes about two minutes."}}, {"@type": "Question", "name": "How can I contact you?", "acceptedAnswer": {"@type": "Answer", "text": "Message us on WhatsApp (+63 915 217 5526) or our Facebook page, email us, or visit our counter at Ayala Malls Fairview Terraces. We reply during opening hours, 11:00 AM to 8:00 PM."}}, {"@type": "Question", "name": "Can I book for a group?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Pick how many scooters you need on the first step. Your account is the contact for the whole booking; rider names are optional unless a rider claims a discount."}}, {"@type": "Question", "name": "How will I know my booking is confirmed?", "acceptedAnswer": {"@type": "Answer", "text": "We check your GCash receipt and email you, usually within 30 minutes during our opening hours (11:00 AM – 8:00 PM). You can also follow the status in My Bookings."}}, {"@type": "Question", "name": "How much is the reservation fee?", "acceptedAnswer": {"@type": "Answer", "text": "₱100 per scooter, paid by GCash when you book. It is deducted from your total, and you pay the balance at our counter."}}, {"@type": "Question", "name": "How do I pay the balance?", "acceptedAnswer": {"@type": "Answer", "text": "At our counter when you pick up your scooter, by cash or GCash."}}, {"@type": "Question", "name": "What GCash details do I need to enter?", "acceptedAnswer": {"@type": "Answer", "text": "The GCash number you paid from, the name on that account and the reference number printed on your receipt. We use them to match your payment and, if needed, to send a refund back."}}, {"@type": "Question", "name": "Can I get a refund?", "acceptedAnswer": {"@type": "Answer", "text": "If we reject your booking or don't confirm it before your date, your fee is refunded in full to the GCash number you paid from. There is no refund for cancellations, no-shows, or if the GCash receipt wasn't a valid payment. See our Booking Policies."}}, {"@type": "Question", "name": "How long does a refund take?", "acceptedAnswer": {"@type": "Answer", "text": "Usually 24–48 hours. My Bookings shows Refund pending, then Refunded with the GCash reference once it has been sent, and we email you too."}}, {"@type": "Question", "name": "What are your hours?", "acceptedAnswer": {"@type": "Answer", "text": "We're open 11:00 AM to 8:00 PM, and every ride must end by 8:00 PM. Latest start times: Fast Half Ride 7:30 PM, Power Hour Ride 7:00 PM, Triple Play and Endless Ride 5:00 PM."}}, {"@type": "Question", "name": "What if I return the scooter late?", "acceptedAnswer": {"@type": "Answer", "text": "Under 15 minutes late is free. After that, overtime is added — see the table in our Booking Policies."}}, {"@type": "Question", "name": "Can I change or cancel my booking?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Sign in and open My Bookings to move it to another date or time, or to cancel, any time before your ride starts. A cancelled booking's fee is not refunded."}}, {"@type": "Question", "name": "Who can get the discounted rate?", "acceptedAnswer": {"@type": "Answer", "text": "Senior Citizens, PWDs and Students. Pick the discount for that rider when booking and upload a photo of a valid ID. Bring the same ID when you pick up your scooter."}}, {"@type": "Question", "name": "What happens to my ID photo?", "acceptedAnswer": {"@type": "Answer", "text": "Only our staff and the owner can see it, and only to check your discount. It is permanently deleted as soon as your booking is confirmed or rejected."}}, {"@type": "Question", "name": "How is my personal data protected?", "acceptedAnswer": {"@type": "Answer", "text": "We follow the Data Privacy Act of 2012 (RA 10173): we collect only what a booking needs, keep it private, and erase it on a fixed schedule. Read our Privacy Notice."}}]}]}</script>
 </head>
@@ -1469,16 +1485,17 @@ function cancelMy(ref){const r=MYRES.find(x=>x.ref===ref);if(!r)return;
     try{await api('/api/my/reservations/'+encodeURIComponent(ref)+'/cancel',{method:'POST'});toast('Booking '+ref+' was cancelled. We emailed you a copy.');loadMyRes();loadPublic().catch(()=>{})}catch(e){toast(e.message,'err')}},true)}
 function openResched(ref){const r=MYRES.find(x=>x.ref===ref);if(!r)return;rsRef=ref;
   $('rsch-sub').textContent=`${r.pkgName} · ${r.pax} scooter${r.pax>1?'s':''} · now ${fmtDate(r.date)} at ${fmt12(r.time)}`;
-  const d=$('rsch-date'),t=$('rsch-time');d.min=todayStr();d.value=r.date;t.value=r.time;setErr('rsch-date',false);setErr('rsch-time',false);$('rsch-hint').textContent='';
-  d.onchange=t.onchange=reschHint;openM('rschModal')}
+  const d=$('rsch-date'),t=$('rsch-time');d.min=todayStr();d.max=maxDateStr();d.value=r.date;t.value=r.time;setErr('rsch-date',false);setErr('rsch-time',false);$('rsch-hint').textContent='';
+  d.onchange=()=>{const p=dateProblem(d.value);setErr('rsch-date',!!p,p);reschHint()};t.onchange=()=>{snapTime(t);setErr('rsch-time',false);reschHint()};openM('rschModal')}
 async function reschHint(){const r=MYRES.find(x=>x.ref===rsRef),d=$('rsch-date').value,t=$('rsch-time').value;if(!r||!d||!t)return;
+  const dp=dateProblem(d);if(dp){$('rsch-hint').textContent='';return}
   const tp=timeProblem(d,t,{mins:r.minutes,name:r.pkgName});if(tp){$('rsch-hint').textContent=tp;return}
   try{const pk=PACKAGES.find(p=>p.name===r.pkgName),a=await api('/api/availability?date='+d+'&time='+t+'&pkg='+encodeURIComponent(pk?pk.key:''));
-    const free=a.free+(r.date===d?0:0);$('rsch-hint').textContent=free>=r.pax?free+' scooters free then — you need '+r.pax+'.':'Only '+free+' free then — you need '+r.pax+'. Try another time.'}catch(e){}}
+    const free=a.free+(r.date===d?0:0);$('rsch-hint').textContent=free>=r.pax?free+' scooters available then — you need '+r.pax+'.':'Only '+free+' available then — you need '+r.pax+'. Try another time.'}catch(e){$('rsch-hint').textContent='We couldn\'t check availability. You can still try moving it.'}}
 function saveResched(){return busyOn('rsch-btn','Moving…',_saveResched)()}
 const _saveResched=(async()=>{
-  const r=MYRES.find(x=>x.ref===rsRef)||{},d=$('rsch-date').value,t=$('rsch-time').value,tp=timeProblem(d,t,{mins:r.minutes,name:r.pkgName});
-  if(!setErr('rsch-date',!d||d<todayStr())||!setErr('rsch-time',!!tp,tp||undefined))return;
+  snapTime($('rsch-time'));const r=MYRES.find(x=>x.ref===rsRef)||{},d=$('rsch-date').value,t=$('rsch-time').value,tp=timeProblem(d,t,{mins:r.minutes,name:r.pkgName}),dp=dateProblem(d);
+  if(!setErr('rsch-date',!!dp,dp||undefined)||!setErr('rsch-time',!!tp,tp||undefined))return;
   try{await api('/api/my/reservations/'+encodeURIComponent(rsRef)+'/reschedule',{method:'POST',body:{date:d,time:t}});closeM('rschModal');toast('Booking moved to '+fmtDate(d)+' at '+fmt12(t)+'. We emailed you the new details.');loadMyRes()}
   catch(e){toast(e.message,'err')}});
 /* calendar file (.ics) — works with Google Calendar, Apple Calendar and Outlook */
@@ -1587,7 +1604,7 @@ async function _doLogin(){
   }catch(e){if(e.status===401)$('lg-fail').classList.remove('hidden');else toast(e.message,'err')}
 }
 /* the management screens' code is a separate file, fetched only for staff and owner accounts */
-const STAFF_JS='/staff.js?v=20261129e';let staffP=null;
+const STAFF_JS='/staff.js?v=20261202b';let staffP=null;
 function loadStaffCode(){return staffP||(staffP=new Promise((ok,no)=>{const sc=document.createElement('script');sc.src=STAFF_JS;
   sc.onload=()=>{window.__staffLoaded=true;document.querySelectorAll('img[data-src]').forEach(i=>{i.src=i.dataset.src});ok()};sc.onerror=()=>{staffP=null;no(new Error('Could not load the management screens. Check your connection and try again.'))};document.head.appendChild(sc)}))}
 async function onSignedIn(u,quiet){
