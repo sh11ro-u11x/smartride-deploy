@@ -490,7 +490,8 @@ cd /var/www/smartride && git pull && npm ci --omit=dev && pm2 restart smartride
 - Order: the two photos first, then the videos (Laps around the Gorilla → Gorilla Attack! → Gorilla Attacked again! → the team ride).
 - New files: `ride-laps.mp4/.jpg` (with sound) replaces `ride-circle`; `ride-attack-again.mp4/.jpg` (with sound) replaces `ride-gorilla`. New names so browsers don't show the cached old videos.
 - Captions no longer say "Part" or "(with sound)".
-- `ride-circle.*` and `ride-gorilla.*` are no longer used and can be deleted.
+- `ride-team-out.mp4/.jpg` (with sound) replaces `ride-doors` for the team video.
+- `ride-circle.*`, `ride-gorilla.*` and `ride-doors.*` are no longer used and can be deleted.
 
 ## Round 10 fixes (gallery prequel video)
 
