@@ -485,6 +485,13 @@ cd /var/www/smartride && git pull && npm ci --omit=dev && pm2 restart smartride
 
 ---
 
+## Gallery update (December 4)
+
+- Order: the two photos first, then the videos (Laps around the Gorilla → Gorilla Attack! → Gorilla Attacked again! → the team ride).
+- New files: `ride-laps.mp4/.jpg` (with sound) replaces `ride-circle`; `ride-attack-again.mp4/.jpg` (with sound) replaces `ride-gorilla`. New names so browsers don't show the cached old videos.
+- Captions no longer say "Part" or "(with sound)".
+- `ride-circle.*` and `ride-gorilla.*` are no longer used and can be deleted.
+
 ## Round 10 fixes (gallery prequel video)
 
 - New video `public/media/ride-circle.mp4` (+ poster `ride-circle.jpg`), sound removed. It's "Part 1" of the gorilla story; the stopping and pushing videos are now Part 2 and Part 3. The gallery has 6 items, so rows are even on phones (2 columns) and desktop (3 columns).
