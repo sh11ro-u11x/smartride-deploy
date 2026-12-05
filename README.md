@@ -485,6 +485,14 @@ cd /var/www/smartride && git pull && npm ci --omit=dev && pm2 restart smartride
 
 ---
 
+## Booking submit fix (December 5)
+
+- **Fixed: "Submit Reservation" did nothing on the live site.** The receipt and ID photos were turned into files with `fetch()` on a `data:` URL, which the site's security policy (`connect-src 'self'` in vercel.json) blocks. Now converted directly in the browser. The same fix applies to staff uploading a GCash proof when starting or ending a rental.
+- Any unexpected error on Submit, Sign in, Forgot password, Reset password or the Details step now shows a message instead of failing silently.
+- Opening the My Bookings link (/my-bookings or /#myres) while signed out now asks you to sign in, then shows your bookings.
+- Number of scooters: the − and + buttons are named for screen readers and fade at 1 and at the maximum.
+- No database change.
+
 ## Gallery update (December 4)
 
 - Order: the two photos first, then the videos (Laps around the Gorilla → Gorilla Attack! → Gorilla Attacked again! → the team ride).

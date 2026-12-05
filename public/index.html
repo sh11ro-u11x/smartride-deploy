@@ -899,7 +899,7 @@ body.hx-seen .hx-in>*,body.hx-seen .hx-glow{animation:none!important}
           <div class="g3">
             <div class="fg"><label class="fl">Date <span class="req">*</span></label><input class="inp" type="date" id="bk-date"><div class="em" id="e-bk-date">Please select today or a future date.</div></div>
             <div class="fg"><label class="fl">Preferred Time <span class="req">*</span></label><input class="inp" type="time" id="bk-time" min="11:00" max="20:00" step="900"><div class="em" id="e-bk-time">Please select a time between 11:00 AM and 8:00 PM.</div><div class="hint" id="time-hint">Rides must end by 8:00 PM (mall closing).</div></div>
-            <div class="fg"><label class="fl">No. of Scooters</label><div class="stepper"><button onclick="adjPax(-1)">−</button><input class="inp" type="number" min="1" id="pax" value="1" style="width:78px;text-align:center;font-weight:700" onchange="setPax(this.value)"><button onclick="adjPax(1)">+</button></div><div class="hint" id="pax-hint" aria-live="polite"></div></div>
+            <div class="fg"><label class="fl">No. of Scooters</label><div class="stepper"><button type="button" id="pax-dn" aria-label="One fewer scooter" onclick="adjPax(-1)">−</button><input class="inp" type="number" min="1" id="pax" value="1" style="width:78px;text-align:center;font-weight:700" onchange="setPax(this.value)"><button type="button" id="pax-up" aria-label="One more scooter" onclick="adjPax(1)">+</button></div><div class="hint" id="pax-hint" aria-live="polite"></div></div>
           </div>
         </div>
         <div class="foot"><button class="btn btn-p" onclick="step1Next()">Next: Your Details →</button></div>
@@ -1437,7 +1437,8 @@ async function api(path,opts){
   if(!res.ok){const err=new Error((data&&data.error)||'Request failed ('+res.status+')');err.status=res.status;throw err}
   return data;
 }
-const dataUrlToBlob=async u=>(await fetch(u)).blob();
+/* turns a photo kept as a data: URL into a file to upload. Done by hand, not with fetch(): the site's security policy (connect-src 'self') blocks fetch() on data: URLs */
+const dataUrlToBlob=async u=>{const s=String(u||''),c=s.indexOf(','),head=s.slice(0,c),body=s.slice(c+1);const mime=(head.match(/^data:([^;,]+)/)||[])[1]||'application/octet-stream';const bin=/;base64/i.test(head)?atob(body):decodeURIComponent(body);const a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return new Blob([a],{type:mime})};
 const fill=(arr,items)=>{arr.splice(0,arr.length,...items)};
 let availN=0,availErr=false,adminLoaded=false;const ALERTED=new Set();
 let CONTACT='';
@@ -1580,7 +1581,7 @@ function setBusy(btn,on,label){
   if(on){btn.dataset.lbl=btn.innerHTML;btn.disabled=true;btn.classList.add('busy');btn.setAttribute('aria-busy','true');btn.innerHTML='<span class="spin" aria-hidden="true"></span>'+(label||'Please wait…')}
   else{btn.disabled=false;btn.classList.remove('busy');btn.removeAttribute('aria-busy');if(btn.dataset.lbl!=null){btn.innerHTML=btn.dataset.lbl;delete btn.dataset.lbl}}
 }
-const busyOn=(id,label,fn)=>async(...a)=>{const b=$(id);if(b&&b.disabled)return;setBusy(b,true,label);try{return await fn(...a)}finally{setBusy(b,false)}};
+const busyOn=(id,label,fn)=>async(...a)=>{const b=$(id);if(b&&b.disabled)return;setBusy(b,true,label);try{return await fn(...a)}catch(e){console.error(e);toast('Something went wrong on this page. Please try again, or message us if it keeps happening.','err')}finally{setBusy(b,false)}};
 const doLogin=busyOn('lg-btn','Signing in…',()=>_doLogin());
 const doForgot=busyOn('fp-btn','Sending…',()=>_doForgot());
 const doReset=busyOn('rs-btn','Saving…',()=>_doReset());
@@ -1794,6 +1795,7 @@ function refreshPax(){
   renderEstimate();
 }
 function renderEstimate(){
+  {const dn=$('pax-dn'),up=$('pax-up');if(dn)dn.disabled=bk.pax<=1;if(up)up.disabled=bk.pax>=Math.max(1,availCount())}
   const p=pkgBy(bk.pkgKey);let el=$('est');if(!p)return;
   if(!el){el=document.createElement('div');el.id='est';el.className='est';el.setAttribute('aria-live','polite');$('pax-hint').after(el)}
   const tot=p.reg*bk.pax,fee=100*bk.pax;
@@ -1949,7 +1951,7 @@ if(location.hash&&location.hash!=='#home'&&location.hash.slice(1)!=='myres')show
 (async function init(){
   try{await loadPublic();renderBookPackages();renderPublicPackages();refreshPax();if(document.body.dataset.pg==='home')heroOpen()}catch(e){toast(e.message,'err')}
   try{const d=await api('/api/auth/me');if(d.user)await onSignedIn(d.user,true)}catch(e){}
-  if(location.hash==='#myres'&&currentUser)showPage('myres',true);
+  if(location.hash==='#myres'){if(currentUser)showPage('myres',true);else{history.replaceState(null,'',location.pathname+location.search);showPage('myres')}}
   const t=new URLSearchParams(location.search).get('reset');
   if(t){resetToken=t;openAuth('reset')}
 })();
