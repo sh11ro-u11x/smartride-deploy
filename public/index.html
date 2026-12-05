@@ -867,7 +867,7 @@ body.hx-seen .hx-in>*,body.hx-seen .hx-glow{animation:none!important}
   <div id="bgph" aria-hidden="true"></div>
   <header class="topbar">
     <a class="brand" href="/" aria-label="Let's Ride home" onclick="return navGo(event,'home')" title="Let's Ride Scooter Rental"><img class="blogo" src="/img/letsride-logo.png" alt="Let's Ride Scooter Rental"></a>
-    <nav class="tnav">
+    <nav class="tnav" aria-label="Main">
       <a data-pg="home" href="/" class="on" onclick="return navGo(event,'home')">Home</a>
       <a data-pg="howto" href="#howto" onclick="return navGo(event,'howto')">How It Works</a>
       <a data-pg="packages" href="#packages" onclick="return navGo(event,'packages')">Packages</a>
@@ -1067,7 +1067,7 @@ body.hx-seen .hx-in>*,body.hx-seen .hx-glow{animation:none!important}
 
   
   <div class="more-menu" id="more-menu" role="navigation" aria-label="More pages" hidden><a data-pg="faq" href="#faq" onclick="closeMore();return navGo(event,'faq')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><span>FAQs</span></a><a data-pg="gallery" href="#gallery" onclick="closeMore();return navGo(event,'gallery')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg><span>Gallery</span></a></div>
-  <nav class="mobnav">
+  <nav class="mobnav" aria-label="Quick links">
     <a data-pg="home" href="/" class="on" onclick="return navGo(event,'home')"><svg class="hi hi-home" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="roof" d="M5 12l-2 0l9 -9l9 9l-2 0"/><path class="house" d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7"/><path class="door" d="M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6"/></svg>Home</a>
     <a data-pg="howto" href="#howto" onclick="return navGo(event,'howto')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2"/><circle cx="4.5" cy="12" r="1.2"/><circle cx="4.5" cy="18" r="1.2"/></svg>Guide</a>
     <a data-pg="packages" href="#packages" onclick="return navGo(event,'packages')"><svg class="hi hi-dash" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect class="r1" width="7" height="9" x="3" y="3" rx="1"/><rect class="r2" width="7" height="5" x="14" y="3" rx="1"/><rect class="r3" width="7" height="9" x="14" y="12" rx="1"/><rect class="r4" width="7" height="5" x="3" y="16" rx="1"/></svg>Packages</a>
@@ -1394,7 +1394,7 @@ function askConfirm(title,msg,ok,cb,danger){$('cf-title').textContent=title;$('c
 function doConfirm(){const cb=_cf;_cf=null;closeM('confirmModal');if(cb)cb()}
 // Reads a photo and shrinks it (max 1600px, JPEG) so uploads stay small and fast,
 // and fit the hosting limit of 4.5 MB per request.
-function readFile(file,cb){
+function readFile(file,cb,maxPx){
   if(!file)return;
   if(!/^image\//.test(file.type)){toast('Please choose a photo (JPG or PNG).','err');return}
   if(file.size>20*1024*1024){toast('That photo is too large (max 20MB).','err');return}
@@ -1402,8 +1402,8 @@ function readFile(file,cb){
   fr.onload=()=>{
     const src=fr.result,img=new Image();
     img.onload=()=>{
-      const MAX=1600,k=Math.min(1,MAX/Math.max(img.width,img.height));
-      if(k===1&&file.size<=700*1024){cb(src);return}
+      const MAX=maxPx||1600,k=Math.min(1,MAX/Math.max(img.width,img.height));
+      if(k===1&&file.size<=(maxPx?350:700)*1024){cb(src);return}
       const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
       const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);
       let out=c.toDataURL('image/jpeg',0.82);if(out.length>1.4*1024*1024)out=c.toDataURL('image/jpeg',0.68);
@@ -1434,10 +1434,12 @@ async function api(path,opts){
   else if(opts.body!==undefined){o.headers['Content-Type']='application/json';o.body=JSON.stringify(opts.body)}
   let res;try{res=await fetch(path,o)}catch(e){throw new Error('Cannot reach the server. Please check your connection.')}
   let data=null;try{data=await res.json()}catch(e){}
-  if(!res.ok){const err=new Error((data&&data.error)||'Request failed ('+res.status+')');err.status=res.status;throw err}
+  if(!res.ok){const err=new Error((data&&data.error)||(res.status===413?'Your photos are too large to send together. Please split your group into two bookings, or message us on WhatsApp.':res.status>=500?'Something went wrong on our side. Please try again in a minute.':'Request failed ('+res.status+')'));err.status=res.status;throw err}
   return data;
 }
 /* turns a photo kept as a data: URL into a file to upload. Done by hand, not with fetch(): the site's security policy (connect-src 'self') blocks fetch() on data: URLs */
+/* re-draws a photo smaller (longest side maxPx, JPEG quality q) */
+const shrinkDataUrl=(u,maxPx,q)=>new Promise(res=>{const img=new Image();img.onload=()=>{const k=Math.min(1,maxPx/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',q))};img.onerror=()=>res(u);img.src=u});
 const dataUrlToBlob=async u=>{const s=String(u||''),c=s.indexOf(','),head=s.slice(0,c),body=s.slice(c+1);const mime=(head.match(/^data:([^;,]+)/)||[])[1]||'application/octet-stream';const bin=/;base64/i.test(head)?atob(body):decodeURIComponent(body);const a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return new Blob([a],{type:mime})};
 const fill=(arr,items)=>{arr.splice(0,arr.length,...items)};
 let availN=0,availErr=false,adminLoaded=false;const ALERTED=new Set();
@@ -1774,7 +1776,7 @@ async function saveQr(){
 /* packages render */
 const PKG_SKEL='<div class="pkg-opt skel" aria-hidden="true"><i></i><i></i><i></i></div>'.repeat(4);
 function renderBookPackages(){if(!PACKAGES.length){$('bk-pkgs').innerHTML=PKG_SKEL;$('bk-pkgs').setAttribute('aria-busy','true');return}$('bk-pkgs').removeAttribute('aria-busy');
-  $('bk-pkgs').setAttribute('role','radiogroup');$('bk-pkgs').setAttribute('aria-label','Ride package');$('bk-pkgs').innerHTML=PACKAGES.map(p=>`<div class="pkg-opt ${p.key===bk.pkgKey?'sel':''}" role="radio" tabindex="0" aria-checked="${p.key===bk.pkgKey}" onclick="selPkg('${p.key}')">${p.popular?'<span class="pop">Most Popular</span>':''}<div class="pn">${esc(p.name)}</div><div class="pd">${durLabel(p.mins)}</div><div class="prow"><div class="pbox"><span>Regular</span><b>${peso(p.reg)}</b></div><div class="pbox"><span>Discounted</span><b>${peso(p.disc)}</b></div></div></div>`).join('');
+  $('bk-pkgs').setAttribute('role','radiogroup');$('bk-pkgs').setAttribute('aria-label','Ride package');$('bk-pkgs').innerHTML=PACKAGES.map(p=>`<div class="pkg-opt ${p.key===bk.pkgKey?'sel':''}" role="radio" tabindex="${p.key===bk.pkgKey?0:-1}" aria-checked="${p.key===bk.pkgKey}" onclick="selPkg('${p.key}')">${p.popular?'<span class="pop">Most Popular</span>':''}<div class="pn">${esc(p.name)}</div><div class="pd">${durLabel(p.mins)}</div><div class="prow"><div class="pbox"><span>Regular</span><b>${peso(p.reg)}</b></div><div class="pbox"><span>Discounted</span><b>${peso(p.disc)}</b></div></div></div>`).join('');
 }
 function renderPublicPackages(){renderPolicies();syncAsk();if(!PACKAGES.length){$('pub-pkgs').innerHTML=PKG_SKEL;$('pub-pkgs').setAttribute('aria-busy','true');return}$('pub-pkgs').removeAttribute('aria-busy');{const lf=$('lp-from'),mn=Math.min(...PACKAGES.map(p=>p.reg));if(lf&&isFinite(mn))lf.textContent=peso(mn)}
   $('pub-pkgs').innerHTML=PACKAGES.map(p=>`<div class="pkg-opt pkg-card ${p.popular?'sel':''}">${p.popular?'<span class="pop">Most Popular</span>':''}<div class="pn">${esc(p.name)}</div><div class="pd">${durLabel(p.mins)}</div><div class="prow"><div class="pbox"><span>Regular</span><b>${peso(p.reg)}</b></div><div class="pbox"><span>Discounted</span><b>${peso(p.disc)}</b></div></div><button class="btn btn-p" style="width:100%;margin-top:12px" aria-label="Book ${esc(p.name)}" onclick="selPkg('${p.key}');showPage('book')">Book Now</button></div>`).join('');
@@ -1857,7 +1859,7 @@ function renderRiders(){
   </div>`).join('');
 }
 function setRiderDisc(i,v){const r=bk.riders[i];r.disc=v;if(!v){r.idData='';r.idName='';r.consent=false}renderRiders()}
-function onRiderId(i,inp){readFile(inp.files[0],d=>{bk.riders[i].idData=d;bk.riders[i].idName=inp.files[0].name;renderRiders()})}
+function onRiderId(i,inp){readFile(inp.files[0],d=>{bk.riders[i].idData=d;bk.riders[i].idName=inp.files[0].name;renderRiders()},1200)}
 function removeRiderId(i){bk.riders[i].idData='';bk.riders[i].idName='';renderRiders()}
 async function _step2Next(){
   let ok=true;
@@ -1905,12 +1907,16 @@ async function _submitRes(){
   const okR=!!bk.receipt;$('e-rc').classList.toggle('show',!okR);
   const ok1=setErr('gc-num',!/^09\d{9}$/.test(gNum)),ok2=setErr('gc-name',gName.length<2),ok3=setErr('gc-ref',!/^\d{10,20}$/.test(gRef));
   if(!okR||!ok1||!ok2||!ok3){const f=document.querySelector('#bs4 .err, #e-rc.show');if(f)f.scrollIntoView({behavior:'smooth',block:'center'});return}
-  const fd=new FormData();
-  fd.append('data',JSON.stringify({ref:bk.ref,pkgKey:bk.pkgKey,date:$('bk-date').value,time:$('bk-time').value,pax:bk.pax,riders:bk.riders.map(r=>({name:r.name.trim(),disc:r.disc,consent:!!(r.disc&&r.consent)})),gcash:{number:gNum,name:gName,ref:gRef}}));
-  fd.append('receipt',await dataUrlToBlob(bk.receipt),bk.receiptName||'receipt.jpg');
-  for(let i=0;i<bk.riders.length;i++){const r=bk.riders[i];if(r.disc)fd.append('id_'+i,await dataUrlToBlob(r.idData),r.idName||'id.jpg')}
-  let total=0;for(const v of fd.values())if(v instanceof Blob)total+=v.size;
-  if(total>4.2*1024*1024){toast('The photos are too large to send together. Please re-upload smaller or clearer photos.','err');return}
+  // The host accepts at most 4.5 MB per request, so big groups with many ID photos are shrunk further before sending
+  const build=async(idPx,idQ,rcPx,rcQ)=>{const fd=new FormData();
+    fd.append('data',JSON.stringify({ref:bk.ref,pkgKey:bk.pkgKey,date:$('bk-date').value,time:$('bk-time').value,pax:bk.pax,riders:bk.riders.map(r=>({name:r.name.trim(),disc:r.disc,consent:!!(r.disc&&r.consent)})),gcash:{number:gNum,name:gName,ref:gRef}}));
+    fd.append('receipt',await dataUrlToBlob(rcPx?await shrinkDataUrl(bk.receipt,rcPx,rcQ):bk.receipt),bk.receiptName||'receipt.jpg');
+    for(let i=0;i<bk.riders.length;i++){const r=bk.riders[i];if(r.disc)fd.append('id_'+i,await dataUrlToBlob(idPx?await shrinkDataUrl(r.idData,idPx,idQ):r.idData),r.idName||'id.jpg')}
+    let total=0;for(const v of fd.values())if(v instanceof Blob)total+=v.size;return {fd,total}};
+  const LIMIT=4*1024*1024;let {fd,total}=await build();
+  if(total>LIMIT)({fd,total}=await build(1000,0.62,1400,0.72));
+  if(total>LIMIT)({fd,total}=await build(800,0.55,1200,0.65));
+  if(total>LIMIT){toast('There are too many photos to send in one booking. Please split your group into two bookings, or message us on WhatsApp.','err');return}
   try{await api('/api/reservations',{method:'POST',form:fd});$('done-ref').textContent=bk.ref;
     {const pk=pkgBy(bk.pkgKey);lastBooked={ref:bk.ref,date:$('bk-date').value,time:$('bk-time').value,minutes:pk?pk.mins:60,pkg:pk?pk.name:'Scooter ride',pax:bk.pax}}goStep(5);loadPublic().then(refreshPax).catch(()=>{})}
   catch(e){toast(e.message,'err')}
@@ -1942,7 +1948,7 @@ function timeProblem(d,t,pk){
   if(d===todayStr()&&(()=>{const[h,m]=t.split(':').map(Number);return h*60+m<earliestToday()})()){const s=nextSlotToday(pk.mins);return s?'Same-day rides start at least 30 minutes from now, so we can confirm your payment first. The earliest you can book today is '+fmt12(s)+'.':`${pk.name} can no longer be booked today. Please choose tomorrow or a later date.`}
   return '';
 }
-function syncTimeLimits(){const pk=curPkg(),last=latestStart(pk.mins),t=$('bk-time');if(!t)return;t.max=last;
+function syncTimeLimits(){const pk=curPkg(),last=latestStart(pk.mins),t=$('bk-time');if(!t)return;t.max=last;{const d=$('bk-date'),slot=d&&d.value===todayStr()?nextSlotToday(pk.mins):null;t.min=slot||'11:00'}
   $('time-hint').textContent=`Start between 11:00 AM and ${fmt12(last)} so the ride ends by 8:00 PM.`}
 
 /* ═════════ INIT ═════════ */

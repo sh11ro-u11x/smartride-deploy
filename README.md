@@ -485,6 +485,16 @@ cd /var/www/smartride && git pull && npm ci --omit=dev && pm2 restart smartride
 
 ---
 
+## Round 12 fixes
+
+- Big group bookings: ID photos are shrunk to 1200 px when picked. If all photos together are still over 4 MB (the host allows 4.5 MB per request), they are shrunk further automatically before sending. Tested with 20 riders each uploading an ID: 7.7 MB shrunk to 2.9 MB and submitted. If it's somehow still too big, the customer is told to split the group or message on WhatsApp.
+- Clearer errors: "too large" (413) and server errors (500+) now show plain messages instead of "Request failed (…)".
+- Booking emails (received, confirmed, rejected, refunded, cancelled, moved, reminder) have a **View My Bookings** button linking to `APP_URL/my-bookings`. Set `APP_URL` on Vercel to `https://smartride-deploy.vercel.app` (it falls back to that address if missing).
+- Today's time picker starts at the earliest time you can book today.
+- Package cards: one Tab stop for the group; arrow keys move between packages.
+- Top menu and bottom bar are named "Main" and "Quick links" for screen readers.
+- No database change.
+
 ## Booking submit fix (December 5)
 
 - **Fixed: "Submit Reservation" did nothing on the live site.** The receipt and ID photos were turned into files with `fetch()` on a `data:` URL, which the site's security policy (`connect-src 'self'` in vercel.json) blocks. Now converted directly in the browser. The same fix applies to staff uploading a GCash proof when starting or ending a rental.

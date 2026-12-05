@@ -59,6 +59,9 @@ const COPY = {
   rescheduled: ['Your reservation was moved', 'Your reservation now has the <b>new date and time</b> shown below. Everything else stays the same.'],
   reminder: ['Your ride is today 🛴', 'Just a reminder that your scooter ride is <b>today</b>. Please arrive a few minutes early at our counter in Fairview Terraces and show your reference number. The balance is payable on arrival.'],
 };
+// Button to the customer's My Bookings page (asks them to sign in first if needed)
+const siteUrl = () => (process.env.APP_URL || 'https://smartride-deploy.vercel.app').replace(/\/+$/, '');
+const myBookingsButton = () => `<p style="margin:18px 0 6px"><a href="${esc(siteUrl())}/my-bookings" style="background:#EFA945;color:#1a1a1a;text-decoration:none;padding:12px 22px;border-radius:8px;font-weight:bold;display:inline-block">View My Bookings</a></p>`;
 async function sendReservation(kind, r) {
   let [title, lead] = COPY[kind];
   if (kind === 'rejected' && !(r.refund && r.refund.status === 'pending')) {
@@ -68,8 +71,8 @@ async function sendReservation(kind, r) {
     ? '<p style="font-size:13px;line-height:1.6;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:10px 12px">🔒 <b>Your privacy:</b> the valid ID photo you uploaded was used only to check your discount and has now been <b>permanently deleted</b> from our system.</p>' : '';
   const why = kind === 'rejected' && r.rejectReason ? `<p style="font-size:13px;line-height:1.6;background:#fef2f2;border:1px solid #fecaca;border-radius:8px;padding:10px 12px"><b>Reason:</b> ${esc(r.rejectReason)}</p>` : '';
   const rf = kind === 'refunded' ? `<p style="font-size:13px;line-height:1.6;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:10px 12px"><b>Refunded:</b> ${peso(r.fee)}${r.refund && r.refund.ref ? ` · GCash reference <b>${esc(r.refund.ref)}</b>` : ''}</p>` : '';
-  const html = shell(title, `<p style="font-size:14px;line-height:1.6">Hi ${esc(r.holderName)},<br>${lead}</p>${why}${rf}${idNote}${detailsTable(r)}${kind === 'confirmed' || kind === 'rescheduled' ? '<p style="font-size:13px;line-height:1.6">📅 Open the attached calendar file to add this ride to your phone\'s calendar.</p>' : ''}<p style="font-size:12px;color:#6b7280;line-height:1.6">Reservation fees secure your slot and are deducted from the final rental payment. They are refunded if we reject or can't confirm your booking, and are not refunded for cancellations or no-shows.</p>`);
-  const text = `Hi ${r.holderName},\n${title}${kind === 'rejected' && r.rejectReason ? '\nReason: ' + r.rejectReason : ''}\nReference: ${r.ref}\n${r.pkgName} · ${r.dateLabel} at ${r.timeLabel} · ${r.riders.length} scooter(s)\nTotal ${peso(r.total)} · Fee paid ${peso(r.fee)} · Balance ${peso(r.balance)}`;
+  const html = shell(title, `<p style="font-size:14px;line-height:1.6">Hi ${esc(r.holderName)},<br>${lead}</p>${why}${rf}${idNote}${detailsTable(r)}${myBookingsButton()}${kind === 'confirmed' || kind === 'rescheduled' ? '<p style="font-size:13px;line-height:1.6">📅 Open the attached calendar file to add this ride to your phone\'s calendar.</p>' : ''}<p style="font-size:12px;color:#6b7280;line-height:1.6">Reservation fees secure your slot and are deducted from the final rental payment. They are refunded if we reject or can't confirm your booking, and are not refunded for cancellations or no-shows.</p>`);
+  const text = `Hi ${r.holderName},\n${title}${kind === 'rejected' && r.rejectReason ? '\nReason: ' + r.rejectReason : ''}\nReference: ${r.ref}\n${r.pkgName} · ${r.dateLabel} at ${r.timeLabel} · ${r.riders.length} scooter(s)\nTotal ${peso(r.total)} · Fee paid ${peso(r.fee)} · Balance ${peso(r.balance)}\nView My Bookings: ${siteUrl()}/my-bookings`;
   const extra = kind === 'confirmed' || kind === 'rescheduled' ? calendarInvite(r) : null;
   return send(r.holderEmail, `${title} — ${r.ref}`, html, text, extra);
 }
