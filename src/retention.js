@@ -28,7 +28,7 @@ async function runRetention() {
     const [files] = await c.query('SELECT id, id_file FROM reservation_riders WHERE reservation_id IN (?) AND id_file IS NOT NULL', [ids]);
     for (const f of files) {
       await c.query("DELETE FROM files WHERE name=? AND kind='ids'", [f.id_file]);
-      await c.query("UPDATE reservation_riders SET id_file=NULL, id_deleted_at=NOW(), id_checked_by='System (reservation expired)' WHERE id=?", [f.id]);
+      await c.query("UPDATE reservation_riders SET id_file=NULL, id_deleted_at=NOW(), id_checked_by_id=NULL WHERE id=?", [f.id]);
     }
     out.idsDeleted = files.length;
     out.expiredIds = ids;

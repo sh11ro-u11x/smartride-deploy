@@ -18,9 +18,9 @@ async function snapshot() {
     q(`SELECT package_name, COUNT(*) AS rentals, SUM(amount) AS rental_value FROM rentals WHERE started_at >= ${LAST30} GROUP BY package_name ORDER BY rentals DESC`),
     q(`SELECT HOUR(started_at) AS hour, COUNT(*) AS rentals FROM rentals WHERE started_at >= ${LAST30} GROUP BY hour ORDER BY hour`),
     q(`SELECT DAYNAME(started_at) AS weekday, COUNT(*) AS rentals FROM rentals WHERE started_at >= ${LAST30} GROUP BY weekday`),
-    q(`SELECT SUM(type='Discounted') AS discounted_payments, COUNT(*) AS rental_payments FROM payments WHERE type IN ('Regular','Discounted') AND paid_at >= ${LAST30}`),
+    q(`SELECT SUM(type='discounted') AS discounted_payments, COUNT(*) AS rental_payments FROM payments WHERE type IN ('regular','discounted') AND paid_at >= ${LAST30}`),
     q(`SELECT status, COUNT(*) AS n FROM reservations WHERE created_at >= ${LAST30} GROUP BY status`),
-    q("SELECT priority, status, COUNT(*) AS n FROM maintenance_logs WHERE status <> 'Resolved' GROUP BY priority, status"),
+    q("SELECT priority, status, COUNT(*) AS n FROM maintenance_logs WHERE status <> 'resolved' GROUP BY priority, status"),
     q('SELECT name, minutes, regular_rate, discount_rate FROM packages WHERE active=1'),
     q(`SELECT ROUND(AVG(amount)) AS avg_rental_value FROM rentals WHERE started_at >= ${LAST30}`),
   ]);

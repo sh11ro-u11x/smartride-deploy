@@ -13,7 +13,7 @@ const { retentionIfDue } = require('../retention');
 // A scooter is Rented while it has an active rental, Maintenance while an issue is Ongoing, otherwise Available.
 async function syncScooter(c, scooterId) {
   const [a] = await c.query("SELECT 1 FROM rentals WHERE scooter_id=? AND status='active' LIMIT 1", [scooterId]);
-  const [m] = await c.query("SELECT 1 FROM maintenance_logs WHERE scooter_id=? AND status='Ongoing' LIMIT 1", [scooterId]);
+  const [m] = await c.query("SELECT 1 FROM maintenance_logs WHERE scooter_id=? AND status='ongoing' LIMIT 1", [scooterId]);
   await c.query('UPDATE scooters SET status=? WHERE id=?', [a.length ? 'rented' : m.length ? 'maintenance' : 'available', scooterId]);
 }
 const findScooter = async (c, unit) => ((await c.query('SELECT * FROM scooters WHERE unit=? AND deleted_at IS NULL FOR UPDATE', [String(unit)]))[0][0]);
@@ -30,13 +30,13 @@ router.get('/admin/bootstrap', staff, asyncH(async (req, res) => {
     q(`${shape.RENTAL_SQL} WHERE r.status='active' OR r.id > (SELECT CAST(COALESCE(MAX(id),0) AS SIGNED)-200 FROM rentals) ORDER BY r.id`),
     q(`SELECT m.*, s.unit, DATE_FORMAT(m.reported_at,'%b %e, %Y') AS rep FROM maintenance_logs m JOIN scooters s ON s.id=m.scooter_id ORDER BY m.id DESC LIMIT 300`),
     q(`SELECT r.*, u.first_name, u.last_name, u.phone AS uphone, u.email AS uemail,
-         DATE_FORMAT(r.res_date,'%Y-%m-%d') AS d, TIME_FORMAT(r.res_time,'%H:%i') AS t, UNIX_TIMESTAMP(r.created_at)*1000 AS created_ms, DATE_FORMAT(r.refunded_at,'%b %e, %Y %l:%i %p') AS refunded_label
+         DATE_FORMAT(r.res_date,'%Y-%m-%d') AS d, TIME_FORMAT(r.res_time,'%H:%i') AS t, UNIX_TIMESTAMP(r.created_at)*1000 AS created_ms, DATE_FORMAT(r.refunded_at,'%b %e, %Y %l:%i %p') AS refunded_label, ${shape.REFUNDER_SQL}
        FROM reservations r JOIN users u ON u.id=r.user_id ORDER BY r.id DESC LIMIT 300`),
     q(`SELECT p.*, DATE_FORMAT(paid_at,'%Y-%m-%d') AS d, DATE_FORMAT(paid_at,'%l:%i %p') AS t FROM payments p ORDER BY p.id DESC LIMIT 3000`),
     isOwner ? q(`SELECT h.*, p.name, DATE_FORMAT(h.changed_at,'%b %e, %Y') AS d FROM price_history h JOIN packages p ON p.id=h.package_id ORDER BY h.id DESC LIMIT 100`) : Promise.resolve([]),
   ]);
   const ids = resRows.map((r) => r.id);
-  const riders = ids.length ? await q("SELECT *, DATE_FORMAT(id_deleted_at,'%b %e, %Y %l:%i %p') AS del_label FROM reservation_riders WHERE reservation_id IN (?) ORDER BY id", [ids]) : [];
+  const riders = ids.length ? await q("SELECT rr.*, DATE_FORMAT(rr.id_deleted_at,'%b %e, %Y %l:%i %p') AS del_label, CONCAT(cu.first_name,' ',cu.last_name) AS checked_by_name FROM reservation_riders rr LEFT JOIN users cu ON cu.id=rr.id_checked_by_id WHERE rr.reservation_id IN (?) ORDER BY rr.id", [ids]) : [];
   res.json({
     packages: packages.map(shape.pkg),
     renters: renters.map((u) => ({ id: u.id, first: u.first_name, last: u.last_name, phone: u.phone, email: u.email })),
@@ -50,7 +50,7 @@ router.get('/admin/bootstrap', staff, asyncH(async (req, res) => {
 }));
 
 /* ───────── reservations ───────── */
-async function decide(ref, to, checker, reason, refund) {
+async function decide(ref, to, checkerId, checker, reason, refund) {
   const info = await tx(async (c) => {
     const [rows] = await c.query(
       `SELECT r.*, u.first_name, u.last_name FROM reservations r JOIN users u ON u.id=r.user_id WHERE r.ref=? FOR UPDATE`, [ref]);
@@ -64,11 +64,11 @@ async function decide(ref, to, checker, reason, refund) {
     const [ids] = await c.query('SELECT id, id_file FROM reservation_riders WHERE reservation_id=? AND id_file IS NOT NULL', [r.id]);
     for (const x of ids) {
       await c.query('DELETE FROM files WHERE name=? AND kind=?', [x.id_file, 'ids']);
-      await c.query('UPDATE reservation_riders SET id_file=NULL, id_deleted_at=NOW(), id_checked_by=? WHERE id=?', [checker, x.id]);
+      await c.query('UPDATE reservation_riders SET id_file=NULL, id_deleted_at=NOW(), id_checked_by_id=? WHERE id=?', [checkerId, x.id]);
     }
     if (to === 'confirmed') {   // the GCash reservation fee now counts as a payment
       await c.query(
-        "INSERT INTO payments (reservation_id,customer_name,package_name,method,amount,type,proof_file,gcash_ref) VALUES (?,?,?,'GCash',?,'Reservation Fee',?,?)",
+        "INSERT INTO payments (reservation_id,customer_name,package_name,method,amount,type,proof_file,gcash_ref) VALUES (?,?,?,'gcash',?,'reservation_fee',?,?)",
         [r.id, r.first_name + ' ' + r.last_name, 'Reservation fee', r.fee, r.receipt_file, r.gcash_ref || null]);
     }
     return r;
@@ -79,13 +79,13 @@ async function decide(ref, to, checker, reason, refund) {
     if (m && to === 'rejected' && refund) await mail.notifyRefundDue(m, `Reservation ${m.ref} was rejected by ${checker} with a refund.`);
   } catch (e) { console.error('[mail]', e.message); }
 }
-router.post('/reservations/:ref/confirm', staff, asyncH(async (req, res) => { await decide(req.params.ref, 'confirmed', req.user.first_name + ' ' + req.user.last_name); res.json({ ok: true }); }));
+router.post('/reservations/:ref/confirm', staff, asyncH(async (req, res) => { await decide(req.params.ref, 'confirmed', req.user.id, req.user.first_name + ' ' + req.user.last_name); res.json({ ok: true }); }));
 router.post('/reservations/:ref/reject', staff, asyncH(async (req, res) => {
   const reason = str((req.body || {}).reason, 500);
   if (reason.length < 5) throw new HttpError(400, 'Please tell the customer why the reservation was rejected.');
   const refund = (req.body || {}).refund;
   if (typeof refund !== 'boolean') throw new HttpError(400, 'Please choose whether the reservation fee will be refunded.');
-  await decide(req.params.ref, 'rejected', req.user.first_name + ' ' + req.user.last_name, reason, refund);
+  await decide(req.params.ref, 'rejected', req.user.id, req.user.first_name + ' ' + req.user.last_name, reason, refund);
   res.json({ ok: true });
 }));
 
@@ -108,8 +108,8 @@ router.post('/reservations/:ref/refunded', owner, asyncH(async (req, res) => {
     const [[r]] = await c.query('SELECT id, status, refund_status FROM reservations WHERE ref=? FOR UPDATE', [req.params.ref]);
     if (!r) throw new HttpError(404, 'Reservation not found.');
     if (r.refund_status !== 'pending') throw new HttpError(409, r.refund_status === 'refunded' ? 'This refund was already marked as sent.' : 'This reservation has no refund to send.');
-    await c.query("UPDATE reservations SET refund_status='refunded', refund_ref=?, refunded_at=NOW(), refunded_by=? WHERE id=?",
-      [gref || null, req.user.first_name + ' ' + req.user.last_name, r.id]);
+    await c.query("UPDATE reservations SET refund_status='refunded', refund_ref=?, refunded_at=NOW(), refunded_by_id=? WHERE id=?",
+      [gref || null, req.user.id, r.id]);
     return r.id;
   });
   try { const m = await shape.loadForMail(id); if (m) await mail.sendReservation('refunded', m); } catch (e) { console.error('[mail]', e.message); }
@@ -196,7 +196,7 @@ router.post('/rentals/start', staff, upload.single('proof'), asyncH(async (req, 
         await c.query("UPDATE scooters SET status='rented' WHERE id=?", [scs[i].id]);
         if (dues[i] > 0) {
           await c.query('INSERT INTO payments (rental_id,reservation_id,customer_name,package_name,method,amount,type,proof_file) VALUES (?,?,?,?,?,?,?,?)',
-            [ins.insertId, resv ? resv.id : null, r.name, pkg.name, method === 'gcash' ? 'GCash' : 'Cash', dues[i], r.disc ? 'Discounted' : 'Regular', method === 'gcash' ? proofFile : null]);
+            [ins.insertId, resv ? resv.id : null, r.name, pkg.name, method, dues[i], r.disc ? 'discounted' : 'regular', method === 'gcash' ? proofFile : null]);
         }
       }
       if (resv) await c.query("UPDATE reservations SET status='started' WHERE id=?", [resv.id]);
@@ -234,8 +234,8 @@ router.post('/rentals/:code/end', staff, upload.single('proof'), asyncH(async (r
     if (fee > 0) {
       if (gcash && !proofFile) throw new HttpError(400, `This rental has a ${fee} peso overtime fee. Please attach the GCash receipt, or choose Cash.`);
       if (gcash && !/^\d{10,20}$/.test(gRef)) throw new HttpError(400, 'Please enter the GCash reference number from the overtime receipt.');
-      await c.query("INSERT INTO payments (rental_id,reservation_id,customer_name,package_name,method,amount,type,proof_file,gcash_ref) VALUES (?,?,?,?,?,?,'Overtime',?,?)",
-        [r.id, r.reservation_id, r.renter_name, `${r.package_name} — Overtime (${late} min)`, gcash ? 'GCash' : 'Cash', fee, gcash ? proofFile : null, gcash ? gRef : null]);
+      await c.query("INSERT INTO payments (rental_id,reservation_id,customer_name,package_name,method,amount,type,proof_file,gcash_ref) VALUES (?,?,?,?,?,?,'overtime',?,?)",
+        [r.id, r.reservation_id, r.renter_name, `${r.package_name} — Overtime (${late} min)`, gcash ? 'gcash' : 'cash', fee, gcash ? proofFile : null, gcash ? gRef : null]);
     }
     out = { ok: true, overtime: fee, late };
     await c.query('UPDATE scooters SET trips=trips+1, hours=hours+TIMESTAMPDIFF(SECOND,(SELECT started_at FROM rentals WHERE id=?),NOW())/3600 WHERE id=?', [r.id, r.scooter_id]);
@@ -285,21 +285,22 @@ router.post('/scooters/:unit/resolve', staff, asyncH(async (req, res) => {
   await tx(async (c) => {
     const s = await findScooter(c, req.params.unit);
     if (!s) throw new HttpError(404, 'Scooter not found.');
-    await c.query("UPDATE maintenance_logs SET status='Resolved' WHERE scooter_id=? AND status='Ongoing'", [s.id]);
+    await c.query("UPDATE maintenance_logs SET status='resolved' WHERE scooter_id=? AND status='ongoing'", [s.id]);
     await syncScooter(c, s.id);
   });
   res.json({ ok: true });
 }));
 
 /* ───────── maintenance ───────── */
-const PRI = ['High', 'Medium', 'Low'], STA = ['Ongoing', 'Scheduled', 'Resolved'];
+const PRI = ['high', 'medium', 'low'], STA = ['ongoing', 'scheduled', 'resolved'];   // the screens send 'High', 'Ongoing', …
 async function saveMaint(req, res, id) {
-  const b = body(req), issue = str(b.issue, 500), status = STA.includes(b.status) ? b.status : 'Ongoing', priority = PRI.includes(b.priority) ? b.priority : 'High';
+  const b = body(req), issue = str(b.issue, 500), st = String(b.status || '').toLowerCase(), pr = String(b.priority || '').toLowerCase(),
+    status = STA.includes(st) ? st : 'ongoing', priority = PRI.includes(pr) ? pr : 'high';
   if (!issue) throw new HttpError(400, 'Issue description is required.');
   await tx(async (c) => {
     const s = await findScooter(c, b.unit);
     if (!s) throw new HttpError(404, 'Scooter not found.');
-    if (status === 'Ongoing' && s.status === 'rented') throw new HttpError(409, `${s.unit} is currently rented — end the rental first.`);
+    if (status === 'ongoing' && s.status === 'rented') throw new HttpError(409, `${s.unit} is currently rented — end the rental first.`);
     let old = null;
     if (id) {
       const m = (await c.query('SELECT * FROM maintenance_logs WHERE id=? FOR UPDATE', [id]))[0][0];
@@ -320,7 +321,7 @@ router.post('/maintenance/:code/resolve', staff, asyncH(async (req, res) => {
   await tx(async (c) => {
     const m = (await c.query('SELECT * FROM maintenance_logs WHERE id=? FOR UPDATE', [idFrom(req.params.code)]))[0][0];
     if (!m) throw new HttpError(404, 'Log not found.');
-    await c.query("UPDATE maintenance_logs SET status='Resolved' WHERE id=?", [m.id]);
+    await c.query("UPDATE maintenance_logs SET status='resolved' WHERE id=?", [m.id]);
     await syncScooter(c, m.scooter_id);
   });
   res.json({ ok: true });

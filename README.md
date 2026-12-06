@@ -680,3 +680,21 @@ It asks you to type `RESET` before deleting anything.
 
 ## Credits
 Animated icons (home, dashboard, map pin, clock, mail, download, lock, wallet, plug, discount badge) are adapted from **itshover** (https://www.itshover.com), licensed under Apache-2.0 — see `public/img/ITSHOVER-LICENSE.txt`. The original React/Motion animations were rewritten as plain SVG + CSS, so the site needs no React. They play when the button or card around them is hovered or focused, and stop when the device is set to reduce motion.
+
+---
+
+## Upgrade — December 2026 data-integrity update
+
+This update changes the database structure. Run it **once** on each database after pulling the new code:
+
+```
+npm run db:init          # your laptop (XAMPP) — try this first
+npm run db:init:cloud    # the live TiDB Cloud database
+```
+
+What it does (safe to run more than once — every step checks first):
+1. **Foreign keys for every relationship.** 13 new constraints, so a rental, payment, booking or photo can never point to a record that doesn't exist. Broken references are cleaned (set to empty) before the keys are added.
+2. **Staff IDs instead of typed names.** `reservations.refunded_by` → `refunded_by_id` and `reservation_riders.id_checked_by` → `id_checked_by_id`. Existing names are matched to the staff/owner accounts automatically.
+3. **One lowercase style for stored values.** Payment method/type and maintenance priority/status are stored in lowercase (`gcash`, `reservation_fee`, `ongoing` …). The screens still show the same labels (GCash, Reservation Fee, Ongoing).
+
+Then push the code to GitHub so Vercel redeploys. Run the database step **before** the new code goes live.

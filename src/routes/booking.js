@@ -44,7 +44,7 @@ router.get('/availability', asyncH(async (req, res) => {
 
 // Customer: their own reservations (newest first)
 router.get('/my/reservations', customer, asyncH(async (req, res) => {
-  const rows = await q(`SELECT r.*, DATE_FORMAT(r.res_date,'%Y-%m-%d') AS d, TIME_FORMAT(r.res_time,'%H:%i') AS t, p.minutes, DATE_FORMAT(r.refunded_at,'%b %e, %Y %l:%i %p') AS refunded_label
+  const rows = await q(`SELECT r.*, DATE_FORMAT(r.res_date,'%Y-%m-%d') AS d, TIME_FORMAT(r.res_time,'%H:%i') AS t, p.minutes, DATE_FORMAT(r.refunded_at,'%b %e, %Y %l:%i %p') AS refunded_label, ${shape.REFUNDER_SQL}
                           FROM reservations r LEFT JOIN packages p ON p.id=r.package_id
                          WHERE r.user_id=? ORDER BY r.res_date DESC, r.res_time DESC LIMIT 100`, [req.user.id]);
   const ids = rows.map((r) => r.id);
@@ -73,7 +73,7 @@ router.post('/my/reservations/:ref/cancel', customer, asyncH(async (req, res) =>
     const [ids] = await c.query('SELECT id, id_file FROM reservation_riders WHERE reservation_id=? AND id_file IS NOT NULL', [r.id]);
     for (const x of ids) {   // RA 10173: the ID photo is no longer needed
       await c.query("DELETE FROM files WHERE name=? AND kind='ids'", [x.id_file]);
-      await c.query("UPDATE reservation_riders SET id_file=NULL, id_deleted_at=NOW(), id_checked_by='System (cancelled by customer)' WHERE id=?", [x.id]);
+      await c.query("UPDATE reservation_riders SET id_file=NULL, id_deleted_at=NOW(), id_checked_by_id=NULL WHERE id=?", [x.id]);   // removed by the system (customer cancelled)
     }
     return r.id;
   });
