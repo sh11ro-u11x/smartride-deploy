@@ -36,7 +36,7 @@ function alertsCount(){const pend=RESERVATIONS.filter(r=>r.status==='pending').l
 function renderTopbar(){
   if(!adminUser)return;const {pend,refs,n}=alertsCount(),owner=adminUser.role==='owner';
   const h=new Date().getHours(),greet=h<12?'Good morning':h<18?'Good afternoon':'Good evening';
-  $('adm-top').innerHTML=`<div class="greet">${greet}, <b>${esc(adminUser.name.split(' ')[0])}</b></div><div class="upill"><div class="av">${esc(ini(adminUser.name))}</div><div><b>${esc(adminUser.name)}</b><small>${owner?'Owner':'Staff'}</small></div></div>`;
+  $('adm-top').innerHTML=`<div class="greet">${greet}, <b>${esc(adminUser.name.split(' ')[0])}</b></div><div class="upill"><div class="av">${esc(ini(adminUser.name))}</div><div><b>${esc(adminUser.name)}</b><small>${owner?'Admin':'Staff'}</small></div></div>`;
   $('adm-top').querySelector('.upill').insertAdjacentHTML('beforebegin',thmBtn());
   const mb=$('mb-r');if(mb)mb.innerHTML=thmBtn()+`<div class="av" title="${esc(adminUser.name)}">${esc(ini(adminUser.name))}</div>`;
 }
@@ -73,7 +73,7 @@ function renderUpcoming(){
 const tabsHtml=(items,cur,fn)=>items.map(([k,l])=>`<button class="tab ${cur===k?'on':''}" onclick="${fn}('${k}')">${l}</button>`).join('');
 function imgBox(src,label){return src?`<img class="idimg" src="${src}" alt="${esc(label)}" onerror="this.outerHTML='<div class=&quot;idph&quot;><span>This image is no longer available. It may have been deleted under the data-retention rules.</span></div>'">`:`<div class="idph"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg><div>${esc(label)}</div><small>Sample record — no image on file</small></div>`}
 
-/* ── IoT timers ── */
+/* ── rental timers (on-screen; IoT hardware planned) ── */
 function timerInfo(r){
   if(r.endsAt==null)return{text:'OPEN',cls:'idle',done:false};
   const rem=Math.round((r.endsAt-Date.now())/1000);
@@ -91,7 +91,7 @@ function updateTimers(){
   });
 }
 setInterval(()=>{
-  RENTALS.forEach(r=>{if(r.status==='active'&&!r.alerted&&timerInfo(r).done){r.alerted=true;ALERTED.add(r.id);if(adminUser)toast(`⏰ ${r.unit} time's up — LCD alert triggered (${r.renter})`,'alert')}});
+  RENTALS.forEach(r=>{if(r.status==='active'&&!r.alerted&&timerInfo(r).done){r.alerted=true;ALERTED.add(r.id);if(adminUser)toast(`⏰ ${r.unit} time's up (${r.renter})`,'alert')}});
   updateTimers();
 },1000);
 
@@ -239,7 +239,7 @@ function renderAddRental(){
   }).join('');
   h+=`<div class="g2" style="margin-bottom:12px"><div class="fg"><label class="fl">Payment Method</label><select class="inp" onchange="onAdMethod(this.value)"><option value="cash" ${ad.method==='cash'?'selected':''}>Cash</option><option value="gcash" ${ad.method==='gcash'?'selected':''}>GCash</option></select></div><div class="fg"><label class="fl" id="ad-amtl">Total Amount</label><input class="inp" id="ad-amount" readonly style="font-size:16px"></div></div><div class="note n-or" id="ad-bd" style="margin-bottom:12px"></div>`;
   if(ad.method==='gcash')h+=`<div style="margin-bottom:12px"><label class="fl">GCash Proof of Payment <span class="req">*</span></label>${ad.proof?`<div class="upv"><img src="${ad.proof}" alt="Proof"><div class="t"><b>GCash Receipt Uploaded</b><span>${esc(ad.proofName)}</span></div><button class="btn-xs ic-dl" onclick="ad.proof='';ad.proofName='';renderAddRental()">Remove</button></div>`:`<div class="upz" onclick="$('ad-proof').click()"><b>Upload GCash Receipt</b><small>Screenshot or photo of payment — PNG, JPG</small></div>`}<input type="file" id="ad-proof" accept="image/*" class="hidden" onchange="onAdProof(this)"></div>`;
-  h+=`<div class="iot" style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><span style="font-size:10.5px;font-weight:700;color:var(--pt);text-transform:uppercase;letter-spacing:.5px">⏱ IoT LCD Timer</span><span class="iotb"><svg class="hi hi-plug ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="up" d="M17 12l-5 -5l1.5 -1.5a3.536 3.536 0 1 1 5 5l-1.5 1.5z"/><path class="up" d="M18.5 5.5l2.5 -2.5"/><path class="low" d="M7 12l5 5l-1.5 1.5a3.536 3.536 0 1 1 -5 -5l1.5 -1.5z"/><path class="low" d="M3 21l2.5 -2.5"/><path class="low leg" d="M10 11l-2 2"/><path class="low leg" d="M13 14l-2 2"/></svg> Hardware Sync</span></div><div id="ad-iot"></div></div>
+  h+=`<div class="iot" style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><span style="font-size:10.5px;font-weight:700;color:var(--pt);text-transform:uppercase;letter-spacing:.5px">⏱ Rental Timer</span><span class="iotb"><svg class="hi hi-plug ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="up" d="M17 12l-5 -5l1.5 -1.5a3.536 3.536 0 1 1 5 5l-1.5 1.5z"/><path class="up" d="M18.5 5.5l2.5 -2.5"/><path class="low" d="M7 12l5 5l-1.5 1.5a3.536 3.536 0 1 1 -5 -5l1.5 -1.5z"/><path class="low" d="M3 21l2.5 -2.5"/><path class="low leg" d="M10 11l-2 2"/><path class="low leg" d="M13 14l-2 2"/></svg> Hardware Sync</span></div><div id="ad-iot"></div></div>
   <div class="note n-am" style="margin-bottom:16px;font-size:11px">Late return policy: 15–30 min over adds 30-min rate. 45 min–1 hr over adds 1-hr rate.</div>
   <div style="display:flex;gap:10px"><button class="btn btn-s" onclick="resetAd();rentalTab('active')">Cancel</button><button class="btn btn-p" onclick="startRental()">▶ Start Rental & Sync Timer</button></div>`;
   $('ad-form').innerHTML=h;refreshAd();
@@ -252,7 +252,7 @@ function refreshAd(){
   $('ad-amount').value=peso(due);
   $('ad-timeout').value=p.mins?(ad.timeIn?fmt12(addMins(ad.timeIn,p.mins)):'—'):'Open (Unlimited)';
   $('ad-bd').innerHTML=isRes?`${esc(p.name)} · Full total <b>${peso(total)}</b> − reservation fee paid via GCash <b>${peso(res.fee)}</b> = balance <b>${peso(due)}</b>`:`${esc(p.name)} · ${ad.n} scooter${ad.n>1?'s':''} · Regular <b>${peso(p.reg)}</b> | Discounted <b>${peso(p.disc)}</b>`;
-  $('ad-iot').innerHTML=p.mins?`<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><div class="tp">${fmtHMS(p.mins*60)}</div><div><div style="font-size:11px;font-weight:700;color:var(--pt)">Will sync to the LCD of ${ad.n} scooter${ad.n>1?'s':''} on Start Rental</div><div style="font-size:10.5px;color:var(--gr);margin-top:2px">Countdown starts immediately on the hardware</div></div></div>`:`<div style="display:flex;align-items:center;gap:12px"><div class="tp">∞ Open</div><div style="font-size:11px;color:var(--gr)">Endless Ride — no countdown on the LCD</div></div>`;
+  $('ad-iot').innerHTML=p.mins?`<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><div class="tp">${fmtHMS(p.mins*60)}</div><div><div style="font-size:11px;font-weight:700;color:var(--pt)">Timer for ${ad.n} scooter${ad.n>1?'s':''}, set on Start Rental</div><div style="font-size:10.5px;color:var(--gr);margin-top:2px">The countdown starts as soon as the rental starts</div></div></div>`:`<div style="display:flex;align-items:center;gap:12px"><div class="tp">∞ Open</div><div style="font-size:11px;color:var(--gr)">Endless Ride — no countdown on the LCD</div></div>`;
 }
 /* end rental / timer */
 let endRid=null,tmRid=null;
@@ -290,14 +290,14 @@ function scTile(s){
   const badge={available:'<span class="sp sp-a">Available</span>',rented:'<span class="sp sp-o">Rented</span>',maintenance:'<span class="sp sp-m">Maintenance</span>'}[s.status];
   let mid,btn;
   if(s.status==='rented'&&r){
-    mid=`<div class="tbox"><div class="l">⏱ LCD Timer · Live</div><div class="tm" data-timer="${r.id}"></div><div class="rn">${esc(r.renter)}</div></div>`;
+    mid=`<div class="tbox"><div class="l">⏱ Timer · Live</div><div class="tm" data-timer="${r.id}"></div><div class="rn">${esc(r.renter)}</div></div>`;
     btn=`<button class="btn-xs ic-or" onclick="openTimer('${r.id}')">⏱ Timer</button><button class="btn-xs ic-dl" onclick="askEnd('${r.id}')">End Rental</button>`;
   }else if(s.status==='maintenance'){
     const m=MAINT.find(x=>x.unit===s.unit&&x.status==='Ongoing');
-    mid=`<div class="tbox off"><div class="l">⏱ LCD Timer</div><div class="tm idle">OFFLINE</div><div class="rn" style="color:var(--gr)">${esc(m?m.issue:'Under maintenance')}</div></div>`;
+    mid=`<div class="tbox off"><div class="l">⏱ Timer</div><div class="tm idle">OFFLINE</div><div class="rn" style="color:var(--gr)">${esc(m?m.issue:'Under maintenance')}</div></div>`;
     btn=`<button class="btn-xs ic-gn" onclick="resolveUnit('${s.unit}')">✓ Resolve</button>`;
   }else{
-    mid=`<div class="tbox off"><div class="l">⏱ LCD Timer</div><div class="tm idle">IDLE</div></div>`;
+    mid=`<div class="tbox off"><div class="l">⏱ Timer</div><div class="tm idle">IDLE</div></div>`;
     btn=`<button class="btn-xs ic-or" onclick="startForUnit('${s.unit}')">▶ Start Rental</button>`;
   }
   return`<div class="tile ${s.status}"><div class="tile-hd"><div class="u"><b>${s.unit}</b><small>${esc(s.color)} · E-Scooter</small></div>${badge}</div>
@@ -458,9 +458,19 @@ function renderAnalytics(){
   $('an-split').innerHTML=ring(peso(g),'GCash '+Math.round(g/t*100)+'%','var(--bl)')+ring(peso(ca),'Cash '+Math.round(ca/t*100)+'%','var(--gr)');
   const by={};TP.forEach(p=>by[p.customer]=(by[p.customer]||0)+p.amount);
   $('an-top').innerHTML=Object.entries(by).sort((a,b)=>b[1]-a[1]).slice(0,4).map(([n,v])=>`<div style="display:flex;justify-content:space-between;background:var(--bg);border-radius:7px;padding:8px 10px;font-size:12.5px"><span>${esc(n)}</span><b>${peso(v)}</b></div>`).join('');
-  const rev=TP.reduce((s,p)=>s+p.amount,0);
-  const d1=new Date();d1.setDate(d1.getDate()-6);const range=fmtLong(d1)+' – '+fmtLong(new Date());
-  const reps=[['Weekly Revenue Report',range,`Total revenue recorded today so far is ${peso(rev)} across ${TP.length} payments. Power Hour Ride remains the anchor package. GCash accounts for ${Math.round(g/t*100)}% of payments.`],['Customer Activity Report',range,`${RENTERS.length} renter profiles on file. ${RESERVATIONS.filter(r=>r.status==='pending').length} reservation(s) are awaiting verification and ${RESERVATIONS.filter(r=>r.status==='confirmed').length} are confirmed and ready to start.`],['Fleet Utilization Report',range,`${c('rented')} of ${SC.length} scooters are rented right now, ${c('available')} are available and ${c('maintenance')} are in maintenance. Resolve open maintenance logs before the weekend peak.`],['AI Business Summary','Generated '+fmtLong(new Date()),`Revenue is trending upward. Friday 2–5 PM is the peak window — keep the fleet available. Consider a student loyalty promo and GCash-only weekend promos.`]];
+  /* daily revenue for the last 7 days, from recorded payments only */
+  const days=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);days.push(d)}
+  const vals=days.map(d=>PAYMENTS.filter(p=>p.date===dstr(d)).reduce((a,p)=>a+p.amount,0)),mx=Math.max(1,...vals);
+  $('an-rev').innerHTML=vals.map((v,i)=>`<i class="${i===6?'h':''}" style="height:${Math.max(2,Math.round(v/mx*100))}%" title="${peso(v)}"></i>`).join('');
+  $('an-rev').setAttribute('role','img');$('an-rev').setAttribute('aria-label','Daily revenue, last 7 days: '+days.map((d,i)=>d.toLocaleDateString('en-US',{weekday:'short'})+' '+peso(vals[i])).join(', '));
+  $('an-rev-l').innerHTML=days.map((d,i)=>`<span>${i===6?'Today':d.toLocaleDateString('en-US',{weekday:'short'})}</span>`).join('');
+  const wk=vals.reduce((a,v)=>a+v,0);$('an-rev-t').textContent='Total: '+peso(wk);
+  const d1=days[0],range=fmtLong(d1)+' – '+fmtLong(new Date());
+  const WP=PAYMENTS.filter(p=>days.some(d=>dstr(d)===p.date)),wg=WP.filter(p=>p.method==='GCash').reduce((s,p)=>s+p.amount,0);
+  const byPkg={};WP.forEach(p=>byPkg[p.pkg]=(byPkg[p.pkg]||0)+p.amount);
+  const topPkg=Object.entries(byPkg).sort((a,b)=>b[1]-a[1])[0];
+  const openM_=MAINT.filter(m=>m.status!=='Resolved').length;
+  const reps=[['Weekly Revenue Report',range,WP.length?`Revenue recorded in the last 7 days is ${peso(wk)} across ${WP.length} payment${WP.length>1?'s':''}. ${topPkg?`${topPkg[0]} earned the most (${peso(topPkg[1])}). `:''}GCash accounts for ${Math.round(wg/(wk||1)*100)}% of this revenue.`:'No payments were recorded in the last 7 days.'],['Customer Activity Report',range,`${RENTERS.length} renter profiles on file. ${RESERVATIONS.filter(r=>r.status==='pending').length} reservation(s) are awaiting verification and ${RESERVATIONS.filter(r=>r.status==='confirmed').length} are confirmed and ready to start.`],['Fleet Utilization Report','As of '+fmtLong(new Date()),`${c('rented')} of ${SC.length} scooters are rented right now, ${c('available')} are available and ${c('maintenance')} are in maintenance. ${openM_} maintenance issue${openM_===1?' is':'s are'} still open.`]];
   $('an-reports').innerHTML=reps.map((r,i)=>`<div class="card pad"><b style="font:700 13px var(--font)">${r[0]}</b><div class="hint" style="margin:3px 0 10px">${r[1]}</div><button class="btn-xs ic-ed" onclick="viewReport(${i})">View</button></div>`).join('');
   window._reps=reps;
 }
@@ -487,7 +497,7 @@ function rejectRes(ref){const r=resBy(ref);rejRef=ref;
   document.querySelectorAll('input[name=rej-rf]').forEach(x=>x.checked=false);setErr('rej-rf',false);rejRefundNote();
   $('rej-id').textContent=r.riders.some(x=>x.idData)?'The uploaded ID photo(s) will be permanently deleted.':'';openM('rejModal')}
 function rejRefundNote(){const v=(document.querySelector('input[name=rej-rf]:checked')||{}).value;setErr('rej-rf',false);
-  $('rej-note').firstChild.textContent=v==='yes'?'The customer is emailed this reason. Their fee goes to Refunds to send until the owner returns it. ':v==='no'?'The customer is emailed this reason and told no refund is due because no valid payment was received. ':'The customer is emailed this reason. '}
+  $('rej-note').firstChild.textContent=v==='yes'?'The customer is emailed this reason. Their fee goes to Refunds to send until the Admin returns it. ':v==='no'?'The customer is emailed this reason and told no refund is due because no valid payment was received. ':'The customer is emailed this reason. '}
 function pickReason(b){document.querySelectorAll('#rej-chips .chip').forEach(c=>c.classList.toggle('on',c===b));const rf=document.querySelector('input[name=rej-rf][value='+b.dataset.refund+']');if(rf){rf.checked=true;rejRefundNote()}$('rej-reason').value=b.textContent;setErr('rej-reason',false);$('rej-reason').focus()}
 async function saveReject(){const reason=$('rej-reason').value.trim(),rv=(document.querySelector('input[name=rej-rf]:checked')||{}).value;const okR=setErr('rej-reason',reason.length<5),okF=setErr('rej-rf',!rv);if(!okR||!okF)return;
   const b=$('rej-btn');if(b.disabled)return;setBusy(b,true,'Rejecting…');
@@ -523,7 +533,7 @@ async function startRental(){
   fd.append('data',JSON.stringify({source:ad.source,resRef:ad.resRef,pkgKey:ad.pkgKey,timeIn:ad.timeIn,method:ad.method,units:ad.units,riders:ad.riders.map(r=>({renterId:r.renterId,disc:!!r.disc}))}));
   if(ad.method==='gcash'&&ad.proof)fd.append('proof',await dataUrlToBlob(ad.proof),ad.proofName||'proof.jpg');
   const n=ad.n;
-  if(await act(()=>api('/api/rentals/start',{method:'POST',form:fd}))){resetAd();toast(`Rental started — ${n} scooter${n>1?'s':''}, LCD timer synced ✓`);rentalTab('active')}
+  if(await act(()=>api('/api/rentals/start',{method:'POST',form:fd}))){resetAd();toast(`Rental started — ${n} scooter${n>1?'s':''}, timer started ✓`);rentalTab('active')}
 }
 let endProof=null;
 function endPay(){const g=(document.querySelector('input[name="end-m"]:checked')||{}).value==='gcash';$('end-gc').classList.toggle('hidden',!g)}
@@ -537,12 +547,12 @@ async function confirmEnd(){
     const fd=new FormData();fd.append('method','gcash');fd.append('gcashRef',gRef);fd.append('proof',await dataUrlToBlob(endProof.data),endProof.name||'receipt.jpg');req={method:'POST',form:fd}}
   closeM('endModal');endRid=null;endProof=null;
   const out=await act(()=>api('/api/rentals/'+id+'/end',req));
-  if(out)toast(out.overtime>0?`✓ ${r?r.unit:'Scooter'} rental ended — overtime fee ${peso(out.overtime)} recorded (${method==='gcash'?'GCash':'Cash'})`:`✓ ${r?r.unit:'Scooter'} rental ended — LCD timer stopped`);
+  if(out)toast(out.overtime>0?`✓ ${r?r.unit:'Scooter'} rental ended — overtime fee ${peso(out.overtime)} recorded (${method==='gcash'?'GCash':'Cash'})`:`✓ ${r?r.unit:'Scooter'} rental ended — timer stopped`);
 }
 async function applyTimer(){
   const r=rentalBy(tmRid);if(!r)return;const h=parseInt($('tm-h').value)||0,m=parseInt($('tm-m').value)||0,secs=h*3600+m*60;
   closeM('timerModal');
-  if(await act(()=>api('/api/rentals/'+r.id+'/timer',{method:'POST',body:{seconds:secs}})))toast(secs?`⏱ Timer set to ${fmtHMS(secs)} on ${r.unit} — LCD synced`:`${r.unit} set to open ride (no timer)`,'info');
+  if(await act(()=>api('/api/rentals/'+r.id+'/timer',{method:'POST',body:{seconds:secs}})))toast(secs?`⏱ Timer set to ${fmtHMS(secs)} on ${r.unit}`:`${r.unit} set to open ride (no timer)`,'info');
 }
 async function saveScooter(){
   const u=$('scm-unit').value.trim().toUpperCase();
