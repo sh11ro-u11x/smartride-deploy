@@ -47,21 +47,30 @@ function renderTopbar(){
   const mb=$('mb-r');if(mb)mb.innerHTML=thmBtn()+`<div class="av" title="${esc(adminUser.name)}">${esc(ini(adminUser.name))}</div>`;
   updateAbn();
 }
+let dashSel=6,dashPicked=false;
+function dashPick(i,kb){dashSel=i;dashPicked=true;revenueChart();if(!kb)return;const h=document.querySelector(`#dash-chart [data-day="${i}"]`);if(h)h.focus({preventScroll:true})}
+function dashKey(e,i){if(e.key==='Enter'||e.key===' '){e.preventDefault();dashPick(i,1)}else if(e.key==='ArrowRight'&&i<6){e.preventDefault();dashPick(i+1,1)}else if(e.key==='ArrowLeft'&&i>0){e.preventDefault();dashPick(i-1,1)}}
 function revenueChart(){
   const days=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);days.push(dstr(d))}
   const vals=days.map(d=>PAYMENTS.filter(p=>p.date===d).reduce((a,p)=>a+p.amount,0));
-  const W=640,H=210,L=44,R=12,T=24,B=30,max=Math.max(100,...vals),step=Math.pow(10,Math.floor(Math.log10(max))),top=Math.ceil(max/step)*step;
+  const cnt=days.map(d=>PAYMENTS.filter(p=>p.date===d).length);
+  const box=$('dash-chart'),ph=typeof isPhone==='function'&&isPhone();
+  /* on phones the chart is drawn at its real width so its labels keep their size */
+  const W=ph?Math.max(260,Math.round(box.clientWidth-24)):640,H=ph?190:210,L=ph?38:44,R=12,T=24,B=30,max=Math.max(100,...vals),step=Math.pow(10,Math.floor(Math.log10(max))),top=Math.ceil(max/step)*step;
   const x=i=>L+i*(W-L-R)/6,y=v=>T+(H-T-B)*(1-v/top);
   const pts=vals.map((v,i)=>[x(i),y(v)]);
   let d=`M${pts[0][0]},${pts[0][1]}`;for(let i=0;i<pts.length-1;i++){const p0=pts[i-1]||pts[i],p1=pts[i],p2=pts[i+1],p3=pts[i+2]||p2;const c1=[p1[0]+(p2[0]-p0[0])/6,p1[1]+(p2[1]-p0[1])/6],c2=[p2[0]-(p3[0]-p1[0])/6,p2[1]-(p3[1]-p1[1])/6];d+=` C${c1[0].toFixed(1)},${Math.min(y(0),c1[1]).toFixed(1)} ${c2[0].toFixed(1)},${Math.min(y(0),c2[1]).toFixed(1)} ${p2[0]},${p2[1]}`}
   const grid=[0,.25,.5,.75,1].map(f=>{const v=top*f,yy=y(v);return `<line class="gl" x1="${L}" x2="${W-R}" y1="${yy}" y2="${yy}"/><text class="ax" x="${L-8}" y="${yy+4}" text-anchor="end">${v>=1000?(v/1000)+'k':v}</text>`}).join('');
-  const lab=days.map((dd,i)=>`<text class="ax ${i===6?'on':''}" x="${x(i)}" y="${H-8}" text-anchor="middle">${i===6?'Today':fmtDate(dd)}</text>`).join('');
-  const tx=x(6),ty=y(vals[6]),tip=peso(vals[6]),tw=tip.length*7+16;
-  $('dash-chart').innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Revenue for the last 7 days: ${days.map((dd,i)=>fmtDate(dd)+' '+peso(vals[i])).join(', ')}">
+  const S=dashSel,dl=i=>i===6?'Today':fmtDate(days[i]).replace(/,? \d{4}$/,'');
+  const lab=days.map((dd,i)=>`<text class="ax ${i===S?'on':''}" x="${x(i)}" y="${H-8}" text-anchor="middle">${i===6?'Today':fmtDate(dd)}</text>`).join('');
+  const tx=x(S),ty=y(vals[S]),tip=dashPicked?`${dl(S)} · ${peso(vals[S])}`:peso(vals[S]),tw=tip.length*(ph?7.4:7)+16,tl=(ph||dashPicked)?Math.min(W-tw-2,Math.max(2,tx-tw/2)):tx-tw/2;
+  const cw=(W-L-R)/6,hits=days.map((dd,i)=>`<rect class="hit" data-day="${i}" x="${Math.max(0,x(i)-cw/2)}" y="0" width="${cw}" height="${H}" tabindex="${i===S?0:-1}" role="button" aria-pressed="${i===S}" aria-label="${dl(i)}: ${peso(vals[i])} from ${cnt[i]} payment${cnt[i]===1?'':'s'}" onclick="dashPick(${i})" onkeydown="dashKey(event,${i})"/>`).join('');
+  $('dash-chart').innerHTML=`<svg viewBox="0 0 ${W} ${H}" aria-label="Revenue for the last 7 days. Select a day to see its total.">
     ${grid}<rect x="${tx-18}" y="${T}" width="36" height="${H-T-B}" rx="8" fill="var(--a-soft)"/>
     <path d="${d} L${x(6)},${y(0)} L${x(0)},${y(0)} Z" fill="rgba(239,169,69,.12)"/><path d="${d}" fill="none" stroke="var(--p)" stroke-width="3" stroke-linecap="round"/>
     <circle cx="${tx}" cy="${ty}" r="5" fill="var(--wh)" stroke="var(--pt)" stroke-width="3"/>
-    <g class="tip"><rect x="${tx-tw/2}" y="${Math.max(0,ty-34)}" width="${tw}" height="22" rx="6"/><text x="${tx}" y="${Math.max(0,ty-34)+15}" text-anchor="middle">${tip}</text></g>${lab}</svg>`;
+    <g class="tip"><rect x="${tl}" y="${Math.max(0,ty-34)}" width="${tw}" height="22" rx="6"/><text x="${tl+tw/2}" y="${Math.max(0,ty-34)+15}" text-anchor="middle">${tip}</text></g>${lab}${hits}</svg>
+    <div class="sr-only" aria-live="polite">${dashPicked?`${dl(S)}: ${peso(vals[S])} from ${cnt[S]} payment${cnt[S]===1?'':'s'}`:''}</div>`;
 }
 function renderFleet(){
   const n=SC.length||1,a=SC.filter(s=>s.status==='available').length,r=SC.filter(s=>s.status==='rented').length,m=SC.filter(s=>s.status==='maintenance').length;
@@ -91,6 +100,7 @@ function updateTimers(){
   document.querySelectorAll('[data-timer]').forEach(el=>{
     const r=rentalBy(el.dataset.timer);if(!r||r.status!=='active')return;
     const t=timerInfo(r);el.textContent=t.text;el.classList.remove('running','warning','expired','idle');el.classList.add(t.cls);
+    el.classList.toggle('pulse',!!r.pulseUntil&&Date.now()<r.pulseUntil);
   });
   document.querySelectorAll('[data-tstatus]').forEach(el=>{
     const r=rentalBy(el.dataset.tstatus);if(!r)return;const t=timerInfo(r);
@@ -98,15 +108,23 @@ function updateTimers(){
   });
 }
 setInterval(()=>{
-  RENTALS.forEach(r=>{if(r.status==='active'&&!r.alerted&&timerInfo(r).done){r.alerted=true;ALERTED.add(r.id);if(adminUser)toast(`⏰ ${r.unit} time's up (${r.renter})`,'alert')}});
+  RENTALS.forEach(r=>{if(r.status==='active'&&!r.alerted&&timerInfo(r).done){r.alerted=true;ALERTED.add(r.id);r.pulseUntil=Date.now()+3200;if(adminUser)toast(`⏰ ${r.unit} time's up (${r.renter})`,'alert')}});
+  /* heads-up 5 minutes before a rental ends (not for rentals already that close when the panel opened) */
+  if(adminUser&&RENTALS.length){RENTALS.forEach(r=>{if(r.status!=='active'||r.endsAt==null||WARNED.has(r.id))return;const left=(r.endsAt-Date.now())/1000;
+    if(left<=300){WARNED.add(r.id);if(warnReady&&left>0)toast(`⏳ ${r.unit} has 5 minutes left (${r.renter})`,'alert')}});warnReady=true}
   updateTimers();
 },1000);
 
+const WARNED=new Set();let warnReady=false;
 /* ── Dashboard ── */
-function activeRows(actions){
-  const act=RENTALS.filter(r=>r.status==='active');
+function activeRows(actions,lim){
+  const all=RENTALS.filter(r=>r.status==='active'),act=lim?all.slice(0,lim):all;
   if(!act.length)return`<tr><td colspan="10" class="empty">No active rentals.</td></tr>`;
-  return act.map(r=>`<tr><td>${r.id}</td><td>${esc(r.renter)}</td><td><b>${r.unit}</b></td><td>${esc(r.pkgName)}</td><td>${r.startLabel}</td><td>${r.timeOut}</td><td><span class="tm sm" data-timer="${r.id}"></span></td><td><b>${peso(r.amount)}</b></td><td><span data-tstatus="${r.id}"></span></td>${actions?`<td><div class="acts"><button class="btn-xs ic-or" onclick="openTimer('${r.id}')">⏱ Timer</button><button class="btn-xs ic-dl" onclick="askEnd('${r.id}')">End</button></div></td>`:''}</tr>`).join('');
+  const more=lim&&all.length>lim?`<tr class="more-row"><td colspan="10"><button type="button" class="btn btn-s" onclick="showAP('rentals');rentalTab('active')">See all ${all.length} active rentals</button></td></tr>`:'';
+  return more?act.map(r=>activeRow(r,actions)).join('')+more:act.map(r=>activeRow(r,actions)).join('');
+}
+function activeRow(r,actions){
+  return [r].map(r=>`<tr><td>${r.id}</td><td>${esc(r.renter)}</td><td><b>${r.unit}</b></td><td>${esc(r.pkgName)}</td><td>${r.startLabel}</td><td>${r.timeOut}</td><td><span class="tm sm" data-timer="${r.id}"></span></td><td><b>${peso(r.amount)}</b></td><td><span data-tstatus="${r.id}"></span></td>${actions?`<td><div class="acts"><button class="btn-xs ic-or" onclick="openTimer('${r.id}')">⏱ Timer</button><button class="btn-xs ic-dl" onclick="askEnd('${r.id}')">End</button></div></td>`:''}</tr>`)[0];
 }
 function renderDashboard(){
   const av=SC.filter(s=>s.status==='available').length,act=RENTALS.filter(r=>r.status==='active').length;
@@ -116,7 +134,7 @@ function renderDashboard(){
   const st=(ic,l,v,s,cls)=>`<div class="stat ${cls||''}"><div class="ic">${ic}</div><div><div class="l">${l}</div><div class="v">${v}</div>${s?`<div class="s">${s}</div>`:''}</div></div>`;
   $('dash-stats').innerHTML=st(`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg>`,"Today's Revenue",peso(rev),'','dark')+st(`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M9 2h6"/></svg>`,'Active Rentals',act,'')+st(`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M9 17h6l-2-9h3"/><path d="M6 14l3-7"/></svg>`,'Available Scooters',av,'of '+SC.length+' units')+st(`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>`,'Pending',pend,'Reservations to verify')+(refs?`<button class="stat stat-btn" onclick="showAP('reservations');setResTab('refunds')"><div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></div><div><div class="l">Refunds to Send</div><div class="v">${refs}</div><div class="s" style="color:var(--rd)">${peso(refAmt)} to return by GCash →</div></div></button>`:'');
   revenueChart();renderFleet();renderUpcoming();
-  $('dash-rows').innerHTML=activeRows(false);
+  $('dash-rows').innerHTML=activeRows(false,isPhone()?3:0);
 }
 
 /* ── Reservations ── */
@@ -128,8 +146,10 @@ function renderReservations(){
   const T=[['pending','Pending ('+n('pending')+')'],['confirmed','Confirmed ('+n('confirmed')+')'],['rejected','Rejected ('+n('rejected')+')'],['expired','Expired ('+n('expired')+')'],['cancelled','Cancelled ('+n('cancelled')+')'],['refunds','Refunds to send ('+RESERVATIONS.filter(r=>r.refund&&r.refund.status==='pending').length+')'],['all','All ('+RESERVATIONS.length+')']];
   if(isPhone())T.splice(2,0,T.splice(5,1)[0]);
   $('res-tabs').innerHTML=tabsHtml(T,resCur,'setResTab');
-  const list=RESERVATIONS.filter(r=>resCur==='all'||(resCur==='refunds'?r.refund&&r.refund.status==='pending':r.status===resCur));
-  $('res-list').innerHTML=list.length?list.map(resCard).join(''):`<div class="card empty">${resCur==='refunds'?'No refunds waiting to be sent.':'No '+(resCur==='all'?'':resCur+' ')+'reservations.'}</div>`;
+  const qv=(($('res-q')||{}).value||'').trim().toLowerCase(),qd=qv.replace(/\D/g,'');
+  const hit=r=>!qv||[r.ref,r.holder&&r.holder.name,r.holder&&r.holder.email,r.gcash&&r.gcash.name,...(r.riders||[]).map(x=>x.name)].some(v=>String(v||'').toLowerCase().includes(qv))||(qd.length>=4&&[r.holder&&r.holder.phone,r.gcash&&r.gcash.number,r.gcash&&r.gcash.ref].some(v=>String(v||'').replace(/\D/g,'').includes(qd)));
+  const list=RESERVATIONS.filter(r=>(resCur==='all'||(resCur==='refunds'?r.refund&&r.refund.status==='pending':r.status===resCur))&&hit(r));
+  $('res-list').innerHTML=list.length?list.map(resCard).join(''):`<div class="card empty">${qv?`No ${resCur==='all'?'':resCur==='refunds'?'refund ':resCur+' '}reservations match “${esc(qv)}”. <button type="button" class="vlink" onclick="$('res-q').value='';renderReservations()">Clear search</button>`:resCur==='refunds'?'No refunds waiting to be sent.':'No '+(resCur==='all'?'':resCur+' ')+'reservations.'}</div>`;
 }
 function resCard(r){
   const pn=r.pkgName||(pkgBy(r.pkgKey)||{}).name||r.pkgKey;
@@ -458,7 +478,9 @@ function buildSalesXlsx(year,month,sap){
 }
 
 /* ── Analytics ── */
-let anCur='charts';
+let anCur='charts',anSel=6,anPicked=false;
+function anPick(i,kb){anSel=i;anPicked=true;renderAnalytics();if(!kb)return;const c=document.querySelector(`#an-rev [data-day="${i}"]`);if(c)c.focus({preventScroll:true})}
+function anKey(e,i){if(e.key==='Enter'||e.key===' '){e.preventDefault();anPick(i,1)}else if(e.key==='ArrowRight'&&i<6){e.preventDefault();anPick(i+1,1)}else if(e.key==='ArrowLeft'&&i>0){e.preventDefault();anPick(i-1,1)}}
 function setAnTab(k){anCur=k;renderAnalytics()}
 function renderAnalytics(){
   $('an-tabs').innerHTML=tabsHtml([['charts','Charts'],['ai','AI Insights'],['reports','Reports']],anCur,'setAnTab');
@@ -474,10 +496,12 @@ function renderAnalytics(){
   /* daily revenue for the last 7 days, from recorded payments only */
   const days=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);days.push(d)}
   const vals=days.map(d=>PAYMENTS.filter(p=>p.date===dstr(d)).reduce((a,p)=>a+p.amount,0)),mx=Math.max(1,...vals);
-  $('an-rev').innerHTML=vals.map((v,i)=>`<i class="${i===6?'h':''}" style="height:${Math.max(2,Math.round(v/mx*100))}%" title="${peso(v)}"></i>`).join('');
-  $('an-rev').setAttribute('role','img');$('an-rev').setAttribute('aria-label','Daily revenue, last 7 days: '+days.map((d,i)=>d.toLocaleDateString('en-US',{weekday:'short'})+' '+peso(vals[i])).join(', '));
-  $('an-rev-l').innerHTML=days.map((d,i)=>`<span>${i===6?'Today':d.toLocaleDateString('en-US',{weekday:'short'})}</span>`).join('');
-  const wk=vals.reduce((a,v)=>a+v,0);$('an-rev-t').textContent='Total: '+peso(wk);
+  const S=anSel,cnt=days.map(d=>PAYMENTS.filter(p=>p.date===dstr(d)).length),nm=i=>i===6?'Today':days[i].toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
+  $('an-rev').innerHTML=vals.map((v,i)=>`<span class="col" data-day="${i}" role="button" tabindex="${i===S?0:-1}" aria-pressed="${i===S}" aria-label="${nm(i)}: ${peso(v)} from ${cnt[i]} payment${cnt[i]===1?'':'s'}" title="${nm(i)}: ${peso(v)}" onclick="anPick(${i})" onkeydown="anKey(event,${i})"><i class="${i===S?'h':''}" style="height:${Math.max(2,Math.round(v/mx*100))}%"></i></span>`).join('');
+  $('an-rev').removeAttribute('role');$('an-rev').setAttribute('aria-label','Daily revenue, last 7 days. Select a day to see its total.');
+  $('an-rev-l').innerHTML=days.map((d,i)=>`<span class="${i===S?'on':''}" onclick="anPick(${i})">${i===6?'Today':d.toLocaleDateString('en-US',{weekday:'short'})}</span>`).join('');
+  const wk=vals.reduce((a,v)=>a+v,0);$('an-rev-t').innerHTML=anPicked?`<b>${nm(S)}: ${peso(vals[S])}</b> from ${cnt[S]} payment${cnt[S]===1?'':'s'} · Week total ${peso(wk)}`:'Total: '+peso(wk);
+  $('an-rev-t').setAttribute('aria-live','polite');
   const d1=days[0],range=fmtLong(d1)+' – '+fmtLong(new Date());
   const WP=PAYMENTS.filter(p=>days.some(d=>dstr(d)===p.date)),wg=WP.filter(p=>p.method==='GCash').reduce((s,p)=>s+p.amount,0);
   const byPkg={};WP.forEach(p=>byPkg[p.pkg]=(byPkg[p.pkg]||0)+p.amount);
@@ -630,7 +654,7 @@ function buildAbn(){
   if(!adminUser)return;const owner=adminUser.role==='owner',adm=$('admin');
   let nav=$('abn');if(!nav){nav=document.createElement('nav');nav.id='abn';nav.className='abn';nav.setAttribute('aria-label','Management sections');adm.appendChild(nav)}
   const item=(id,l)=>`<button type="button" class="abn-i" data-ap="${id}" onclick="${id==='more'?'toggleAbnMore()':`showAP('${id}')`}"${id==='more'?' aria-haspopup="true" aria-expanded="false" aria-controls="abn-more"':''}><span class="abn-ic">${SVGI(id==='more'?MORE_IC:ICONS[id])}<span class="abn-n" data-n="${id}" hidden></span></span><span class="abn-l">${l}</span></button>`;
-  nav.innerHTML=item('dashboard','Home')+item('reservations','Bookings')+item('rentals','Rentals')+item('scooters','Scooters')+item('more','More');
+  nav.innerHTML=item('dashboard','Dashboard')+item('reservations','Bookings')+item('rentals','Rentals')+item('scooters','Scooters')+item('more','More');
   let sh=$('abn-more');if(!sh){sh=document.createElement('div');sh.id='abn-more';sh.className='abn-sheet';sh.hidden=true;adm.appendChild(sh);
     const ov=document.createElement('div');ov.id='abn-ov';ov.className='abn-ov';ov.hidden=true;ov.onclick=closeAbnMore;adm.appendChild(ov)}
   const row=(id,l,sub)=>`<button type="button" class="abn-row" data-ap="${id}" onclick="showAP('${id}')"><span class="abn-ric">${SVGI(ICONS[id],20)}</span><span><b>${l}</b><small>${sub}</small></span></button>`;
@@ -648,10 +672,12 @@ function updateAbn(){
 }
 function toggleAbnMore(open){
   const sh=$('abn-more'),ov=$('abn-ov'),b=document.querySelector('#abn [data-ap="more"]');if(!sh)return;
-  const on=open===undefined?sh.hidden:open;sh.hidden=!on;ov.hidden=!on;if(b)b.setAttribute('aria-expanded',on);
-  if(on){const f=sh.querySelector('.abn-row');if(f)f.focus()}
+  const on=open===undefined?sh.hidden:open;if(b)b.setAttribute('aria-expanded',on);
+  clearTimeout(sh._t);sh.classList.remove('closing');ov.classList.remove('closing');
+  if(on){sh.hidden=false;ov.hidden=false;const f=sh.querySelector('.abn-row');if(f)f.focus()}
+  else if(!sh.hidden){const quick=window.matchMedia('(prefers-reduced-motion: reduce)').matches;if(quick){sh.hidden=true;ov.hidden=true}else{sh.classList.add('closing');ov.classList.add('closing');sh._t=setTimeout(()=>{sh.hidden=true;ov.hidden=true;sh.classList.remove('closing');ov.classList.remove('closing')},150)}}
 }
-function closeAbnMore(){const sh=$('abn-more');if(sh&&!sh.hidden)toggleAbnMore(false)}
+function closeAbnMore(){const sh=$('abn-more');if(sh&&!sh.hidden&&!sh.classList.contains('closing'))toggleAbnMore(false)}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('abn-more')&&!$('abn-more').hidden){closeAbnMore();const b=document.querySelector('#abn [data-ap="more"]');if(b)b.focus()}});
 window.addEventListener('popstate',e=>{
   if(!adminUser||$('admin').classList.contains('hidden'))return;
@@ -672,7 +698,9 @@ new MutationObserver(ms=>ms.forEach(m=>{const t=m.target.closest&&m.target.close
   if(!t.dataset.fw){t.dataset.fw=1;t.addEventListener('scroll',()=>tabFade(t),{passive:true})}
   const on=t.querySelector('.tab.on');if(on&&isPhone()){const l=on.offsetLeft-t.offsetLeft,r=l+on.offsetWidth;if(l<t.scrollLeft||r>t.scrollLeft+t.clientWidth)t.scrollLeft=Math.max(0,l-24)}
   requestAnimationFrame(()=>tabFade(t))})).observe($('admScroll'),{childList:true,subtree:true});
-window.addEventListener('resize',()=>document.querySelectorAll('#admin .tabs').forEach(tabFade));
+let rzT=0,wasPhone=null;
+window.addEventListener('resize',()=>{document.querySelectorAll('#admin .tabs').forEach(tabFade);clearTimeout(rzT);rzT=setTimeout(()=>{if(!adminUser)return;const ph=isPhone();
+  if(curAP==='dashboard'&&(ph||wasPhone!==ph))renderDashboard();if(curAP==='reservations'&&wasPhone!==ph)renderReservations();wasPhone=ph;updateTimers()},150)});
 /* payments: filters fold away on phones */
 function togglePayFilter(){const f=document.querySelector('#ap-payments .pf'),b=$('pay-fbtn');if(!f)return;const on=!f.classList.contains('open');f.classList.toggle('open',on);if(b)b.setAttribute('aria-expanded',on)}
 let payLim=25;
