@@ -57,6 +57,10 @@ async function decide(ref, to, checkerId, checker, reason, refund) {
     const r = rows[0];
     if (!r) throw new HttpError(404, 'Reservation not found.');
     if (r.status !== 'pending') throw new HttpError(409, 'Only pending reservations can be confirmed or rejected.');
+    if (to === 'confirmed') {   // a discount is only given after staff check and verify the rider's ID
+      const [[{ n }]] = await c.query('SELECT COUNT(*) AS n FROM reservation_riders WHERE reservation_id=? AND discount_type IS NOT NULL AND id_verified=0', [r.id]);
+      if (Number(n)) throw new HttpError(409, `Please verify ${n > 1 ? 'all ' + n + ' discount IDs' : 'the discount ID'} before confirming. If an ID isn't valid, reject the booking instead.`);
+    }
     if (to === 'rejected') await c.query('UPDATE reservations SET status=?, reject_reason=?, refund_status=? WHERE id=?', ['rejected', reason, refund ? 'pending' : 'none', r.id]);
     else await c.query('UPDATE reservations SET status=? WHERE id=?', [to, r.id]);
     // Privacy (RA 10173): the valid-ID photos were only needed to check the discount, so they are

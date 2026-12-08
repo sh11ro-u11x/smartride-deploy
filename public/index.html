@@ -2205,7 +2205,7 @@ async function _doLogin(){
   }catch(e){if(e.status===401)$('lg-fail').classList.remove('hidden');else toast(e.message,'err')}
 }
 /* the management screens' code is a separate file, fetched only for staff and owner accounts */
-const STAFF_JS='/staff.js?v=20261208e';let staffP=null;
+const STAFF_JS='/staff.js?v=20261208f';let staffP=null;
 function loadStaffCode(){return staffP||(staffP=new Promise((ok,no)=>{const sc=document.createElement('script');sc.src=STAFF_JS;
   sc.onload=()=>{window.__staffLoaded=true;document.querySelectorAll('img[data-src]').forEach(i=>{i.src=i.dataset.src});ok()};sc.onerror=()=>{staffP=null;no(new Error('Could not load the management screens. Check your connection and try again.'))};document.head.appendChild(sc)}))}
 async function onSignedIn(u,quiet){

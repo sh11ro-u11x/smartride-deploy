@@ -201,7 +201,8 @@ function openReceipt(ref){const r=resBy(ref);$('rc-title').textContent='GCash Re
 function openIds(ref){
   const r=resBy(ref);
   $('id-title').textContent='Valid ID — '+r.holder.name;$('id-meta').textContent='Reference: '+r.ref;
-  $('id-body').innerHTML=r.riders.map((x,i)=>x.disc?`<div class="idc"><div class="idc-hd"><b>${esc(x.name)}</b><span class="sp sp-w">${DISC[x.disc]}</span>${x.verified?'<span class="sp sp-a">Verified</span>':''}</div>${imgBox(x.idData,DISC[x.disc]+' ID')}<button class="btn-xs ${x.verified?'ic-gr':'ic-gn'}" onclick="verifyId('${r.ref}',${i})">${x.verified?'Undo verification':'✓ Mark ID as verified'}</button></div>`:'').join('');
+  $('id-body').innerHTML=r.riders.map((x,i)=>x.disc?`<div class="idc"><div class="idc-hd"><b>${esc(x.name)}</b><span class="sp sp-w">${DISC[x.disc]}</span>${x.verified?'<span class="sp sp-a">Verified</span>':''}</div>${imgBox(x.idData,DISC[x.disc]+' ID')}<button class="btn-xs ${x.verified?'ic-gr':'ic-gn'}" onclick="verifyId('${r.ref}',${i})">${x.verified?'Undo verification':'✓ Mark ID as verified'}</button></div>`:'').join('')
+    +(r.status==='pending'?(r.riders.every(x=>!x.disc||x.verified)?`<button class="btn btn-p" style="margin-top:12px;width:100%" onclick="closeM('idModal');confirmRes('${r.ref}')">All IDs verified — Confirm reservation</button>`:`<div class="hint" style="margin-top:10px">Mark every ID as verified to confirm this reservation.</div>`):'');
   openM('idModal');
 }
 function startFromRes(ref){resetAd();ad.source='reservation';onAdRes(ref,true);rtCur='addrental';showAP('rentals')}
@@ -607,7 +608,9 @@ function openModalPkg(){['np-name','np-mins','np-reg','np-disc'].forEach(i=>$(i)
 function confirmRes(ref){
   const r=resBy(ref),unv=r.riders.filter(x=>x.disc&&!x.verified).length,hasId=r.riders.some(x=>x.idData);
   const del=hasId?' The uploaded ID photo(s) will be permanently deleted for the customer\'s privacy, so check them first.':'';
-  askConfirm('Confirm reservation',(unv?`${unv} discount ID(s) have not been marked as verified. Confirm ${ref} anyway?`:`Confirm reservation ${ref}? A confirmation email is sent to the customer.`)+del,'Confirm',()=>act(()=>api('/api/reservations/'+ref+'/confirm',{method:'POST'}),'Reservation confirmed ✓ — email sent to the customer'));
+  // Every discount ID must be checked and marked as verified first (the photo is deleted on confirm)
+  if(unv){askConfirm('Verify the ID first',`${unv} discount ID${unv>1?'s':''} for ${ref} ${unv>1?'have':'has'} not been verified yet. Open the ID, check it, and mark it as verified before confirming. If an ID isn't valid, reject the booking with a reason instead.`,'Review ID'+(unv>1?'s':''),()=>openIds(ref));return}
+  askConfirm('Confirm reservation',`Confirm reservation ${ref}? A confirmation email is sent to the customer.`+del,'Confirm',()=>act(()=>api('/api/reservations/'+ref+'/confirm',{method:'POST'}),'Reservation confirmed ✓ — email sent to the customer'));
 }
 let rejRef=null,refRef=null;
 function rejectRes(ref){const r=resBy(ref);rejRef=ref;
