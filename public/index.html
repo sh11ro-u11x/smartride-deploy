@@ -139,7 +139,7 @@ textarea.inp{resize:none;height:64px}
 .how{display:flex;gap:16px;padding-bottom:22px;border-left:2px solid var(--p);margin-left:13px;padding-left:22px;position:relative}
 .how:last-child{padding-bottom:0}
 .how i{position:absolute;left:-13px;top:0;width:26px;height:26px;background:var(--p);border-radius:50%;display:flex;align-items:center;justify-content:center;font:700 11px var(--font);color:var(--ink);font-style:normal}
-.how b{display:block;font:700 14px var(--font);margin-bottom:3px}.how span{font-size:13px;color:var(--gr);line-height:1.6}
+.how>div>b{display:block;font:700 14px var(--font);margin-bottom:3px}.how span{font-size:13px;color:var(--gr);line-height:1.6}
 /* MODAL / TOAST */
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:flex-end;justify-content:center;z-index:1000;backdrop-filter:blur(3px)}
 .modal.open{display:flex}
@@ -373,7 +373,7 @@ h1.pt{font:800 19px var(--font);margin-bottom:3px}
 body{font-size:15px;line-height:1.5}
 .sub{font-size:14px;line-height:1.55}
 .how span{font-size:14px;line-height:1.6}
-.how b{font-size:15px}
+.how>div>b{font-size:15px}
 .faq p,.mycard .meta,.visit>div{font-size:14px}
 .btn{transition:background-color .2s var(--ease),border-color .2s var(--ease),box-shadow .2s var(--ease),transform .2s var(--ease)}
 .btn-p:hover{box-shadow:0 4px 14px rgba(239,169,69,.35)}
@@ -684,6 +684,7 @@ body.on-hero .tnav :is(a,button):hover{background:rgba(255,255,255,.08);color:#f
 body.on-hero .tnav :is(a,button).on{color:#FFC56E}
 @media(min-width:720px){body.on-hero .tnav{padding:4px;border-radius:99px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}body.on-hero .tnav :is(a,button){border-radius:99px}}
 body.on-hero .thm{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.18);color:#fff}
+body.on-hero #admin .thm{background:var(--a-soft);border-color:transparent;color:var(--dk)}
 body.on-hero #authArea .btn-s{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.22);color:#fff}
 body.on-hero .chip-u{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.18);color:#fff}
 /* faded photo behind the other pages */
@@ -856,6 +857,168 @@ body.hx-seen .hx-in>*,body.hx-seen .hx-glow{animation:none!important}
 .gl-dur{position:absolute;right:10px;bottom:10px;background:rgba(0,0,0,.65);color:#fff;font:700 12px var(--font);padding:3px 8px;border-radius:99px}
 .gl-v.started .gl-play{display:none}
 @media(max-width:420px){.gl-pi{width:46px;height:46px}}
+
+/* ═════ STAFF/ADMIN ON PHONES & TABLETS (below 900px). Desktop rules above are untouched. ═════ */
+.m-only{display:none}.abn,.abn-sheet,.abn-ov{display:none}
+@media(max-width:899px){
+  .m-only{display:inline-flex}.pay-more.m-only{display:flex}.m-only[hidden]{display:none}
+  /* bottom navigation replaces the side drawer */
+  .adm-mbar>button{display:none}
+  .adm-mbar{padding:8px 14px;min-height:56px}
+  .mb-r .thm,.mb-r .av{width:44px;height:44px}
+  #admin .adm-main{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+  #admin .adm-scroll{padding:16px 14px 28px;scroll-padding-bottom:24px}
+  .abn{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:800;background:var(--wh);border-top:1px solid var(--bd);padding:0 max(4px,env(safe-area-inset-left)) env(safe-area-inset-bottom) max(4px,env(safe-area-inset-right));box-shadow:0 -4px 18px rgba(0,0,0,.05)}
+  .abn-i{flex:1 1 0;min-width:0;height:64px;border:none;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--a-muted);font:600 12px var(--font2);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:color .15s}
+  .abn-ic{position:relative;display:flex;align-items:center;justify-content:center;width:52px;height:30px;border-radius:99px;transition:background-color .2s}
+  .abn-i.on{color:var(--dk)}.abn-i.on .abn-ic{background:var(--p);color:var(--ink)}
+  .abn-i:focus-visible{outline:3px solid var(--pt);outline-offset:-3px;border-radius:12px}
+  .abn-l{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  .abn-n{position:absolute;top:-3px;right:4px;min-width:18px;height:18px;padding:0 5px;border-radius:99px;background:var(--rd);color:#fff;font:700 11px/18px var(--font2);text-align:center;box-shadow:0 0 0 2px var(--wh)}
+  .abn-n[hidden]{display:none}
+  .abn-ov{position:fixed;inset:0;z-index:801;background:rgba(0,0,0,.4);display:block}.abn-ov[hidden]{display:none}
+  .abn-sheet{position:fixed;left:0;right:0;bottom:0;z-index:802;display:block;background:var(--wh);border-radius:20px 20px 0 0;padding:8px 12px calc(12px + env(safe-area-inset-bottom));box-shadow:0 -12px 40px rgba(0,0,0,.18);max-height:80dvh;overflow-y:auto;animation:sheetUp .2s ease-out}
+  .abn-sheet[hidden]{display:none}
+  @keyframes sheetUp{from{transform:translateY(24px);opacity:.6}to{transform:none;opacity:1}}
+  .abn-grab{width:40px;height:4px;border-radius:99px;background:var(--bd);margin:2px auto 10px}
+  .abn-who{display:flex;align-items:center;gap:12px;padding:6px 8px 14px;border-bottom:1px solid var(--a-line);margin-bottom:6px}
+  .abn-who b{display:block;font:700 15px var(--font)}.abn-who small{font-size:12.5px;color:var(--a-muted)}
+  .abn-row{display:flex;align-items:center;gap:14px;width:100%;min-height:60px;padding:8px;border:none;background:none;border-radius:12px;text-align:left;cursor:pointer;color:var(--dk)}
+  .abn-row:active,.abn-row:focus-visible{background:var(--a-soft)}.abn-row:focus-visible{outline:3px solid var(--pt);outline-offset:-3px}
+  .abn-row.on{background:var(--a-soft)}
+  .abn-row b{display:block;font:700 15px var(--font)}.abn-row small{display:block;font-size:12.5px;color:var(--a-muted);margin-top:1px}
+  .abn-ric{width:42px;height:42px;border-radius:12px;background:var(--a-soft);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .abn-row.on .abn-ric{background:var(--p);color:var(--ink)}
+  .abn-out{margin-top:6px;border-top:1px solid var(--a-line);border-radius:0 0 12px 12px;color:var(--rd)}.abn-out .abn-ric{background:var(--rdl,#fdecec);color:var(--rd)}
+  body:has(#admin:not(.hidden)) .toasts{bottom:calc(76px + env(safe-area-inset-bottom))}
+  /* headings and tab bars */
+  #admin .aph{margin-bottom:12px}#admin .aph p{font-size:13px}
+  #admin .tabs{margin:0 -14px 12px;padding:2px 14px 4px;scrollbar-width:none;scroll-snap-type:x proximity}
+  #admin .tabs::-webkit-scrollbar{display:none}
+  #admin .tabs .tab{scroll-snap-align:start;flex-shrink:0}
+  #admin .tabs.fade-r{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent)}
+  #admin .tabs.fade-l{-webkit-mask-image:linear-gradient(90deg,transparent,#000 36px);mask-image:linear-gradient(90deg,transparent,#000 36px)}
+  #admin .tabs.fade-l.fade-r{-webkit-mask-image:linear-gradient(90deg,transparent,#000 36px,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(90deg,transparent,#000 36px,#000 calc(100% - 36px),transparent)}
+  /* readable text: nothing under 12px */
+  #admin .sp{font-size:12px;padding:4px 10px}
+  #admin .hint,#admin .note{font-size:12.5px!important}
+  #admin .iotb{font-size:12px}
+  #admin .chl{font-size:12px}
+  #admin #ad-iot div{font-size:12.5px!important}#admin #ad-iot .tp{font-size:20px!important}
+  #admin .stat .s{font-size:12px}
+  #admin .tile-hd small,#admin .tbox .rn,#admin .tbox .l,#admin .mini .l{font-size:12px}
+  #admin .btn-xs{min-height:44px;font-size:13px}
+  #admin .btn-sm{min-height:44px}
+  #admin .inp{min-height:44px}
+  #admin .fl,#admin .rf,#admin .stat .l,#admin .av,#admin .pbx span{font-size:12px!important}
+  #admin .pbx input{min-height:44px;font-size:18px}
+  #admin .stat .l{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.3}
+  #admin .chartbox svg text,#admin .chart svg text{font-size:12px}
+  #admin .dash-side small,#admin [style*="font-size:10px"],#admin [style*="font-size:10.5px"],#admin [style*="font-size:11px"],#admin [style*="font-size:9.5px"]{font-size:12px!important}
+  #admin .seg button{min-height:44px}
+  #admin .sidebar,#admin .sb-ov{display:none}
+  /* tables turn into cards */
+  #admin .tw{overflow:visible}
+  #admin table.dt{min-width:0;display:block;font-size:13.5px}
+  #admin table.dt thead{display:none}
+  #admin table.dt tbody{display:flex;flex-direction:column;gap:10px;padding:2px 0 4px}
+  #admin .card table.dt tbody{padding:2px 12px 14px}
+  #admin table.dt tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 14px;background:var(--a-soft);border-radius:14px;padding:12px 14px}
+  #admin table.dt td{display:block;padding:0!important;border:none!important;min-width:0;overflow-wrap:anywhere;white-space:normal!important}
+  #admin table.dt td::before{content:attr(data-label);display:block;font-size:12px;font-weight:600;color:var(--a-muted);margin-bottom:2px}
+  #admin table.dt td[colspan]{grid-column:1/-1;text-align:center;padding:18px 8px!important}
+  #admin table.dt td[colspan]::before,#admin table.dt td:has(>.acts)::before{content:none}
+  #admin table.dt td:has(>.acts){grid-column:1/-1}
+  #admin table.dt .acts{display:flex;gap:8px;flex-wrap:wrap}
+  #admin table.dt .acts>button{flex:1 1 0;min-width:96px}
+  /* live rental cards: scooter + big timer first */
+  #admin #dash-rows tr,#admin #act-rows tr{grid-template-areas:"u t" "c s" "p a" "i o" "x x"}
+  #admin #dash-rows td:nth-child(1),#admin #act-rows td:nth-child(1){display:none}
+  #admin #dash-rows td:nth-child(2),#admin #act-rows td:nth-child(2){grid-area:c}
+  #admin #dash-rows td:nth-child(3),#admin #act-rows td:nth-child(3){grid-area:u;font-size:17px}
+  #admin #dash-rows td:nth-child(4),#admin #act-rows td:nth-child(4){grid-area:p}
+  #admin #dash-rows td:nth-child(5),#admin #act-rows td:nth-child(5){grid-area:i}
+  #admin #dash-rows td:nth-child(6),#admin #act-rows td:nth-child(6){grid-area:o}
+  #admin #dash-rows td:nth-child(7),#admin #act-rows td:nth-child(7){grid-area:t;text-align:right}
+  #admin #dash-rows td:nth-child(7) .tm,#admin #act-rows td:nth-child(7) .tm{font-size:22px}
+  #admin #dash-rows td:nth-child(8),#admin #act-rows td:nth-child(8){grid-area:a}
+  #admin #dash-rows td:nth-child(9),#admin #act-rows td:nth-child(9){grid-area:s;text-align:right}
+  #admin #act-rows td:nth-child(10){grid-area:x}
+  #admin #dash-rows td:nth-child(2)::before,#admin #act-rows td:nth-child(2)::before,#admin #dash-rows td:nth-child(3)::before,#admin #act-rows td:nth-child(3)::before,#admin #dash-rows td:nth-child(9)::before,#admin #act-rows td:nth-child(9)::before,#admin #dash-rows td:nth-child(4)::before,#admin #act-rows td:nth-child(4)::before{content:none}
+  #admin #dash-rows td:nth-child(7)::before,#admin #act-rows td:nth-child(7)::before{text-align:right}
+  /* completed rentals: two short lines */
+  #admin #done-rows tr{grid-template-areas:"c a" "u s" "i e"}
+  #admin #done-rows td:nth-child(1){display:none}
+  #admin #done-rows td:nth-child(2){grid-area:c;font-weight:700}#admin #done-rows td:nth-child(3){grid-area:u}
+  #admin #done-rows td:nth-child(4){display:none}#admin #done-rows td:nth-child(5){grid-area:i}#admin #done-rows td:nth-child(6){grid-area:e}
+  #admin #done-rows td:nth-child(7){grid-area:a;text-align:right}#admin #done-rows td:nth-child(8){grid-area:s;text-align:right}
+  #admin #done-rows td:nth-child(-n+3)::before,#admin #done-rows td:nth-child(7)::before,#admin #done-rows td:nth-child(8)::before{content:none}
+  /* payments: compact rows */
+  #admin #pay-rows tr{grid-template-areas:"c a" "d m" "p t" "k x";gap:6px 12px;padding:12px 14px}
+  #admin #pay-rows td::before{content:none}
+  #admin #pay-rows td:nth-child(1){grid-area:k;align-self:center;font-size:12.5px;color:var(--a-muted)}
+  #admin #pay-rows td:nth-child(2){grid-area:c;font-weight:700;font-size:14.5px}
+  #admin #pay-rows td:nth-child(3){grid-area:d;font-size:12.5px}
+  #admin #pay-rows td:nth-child(4){grid-area:p;font-size:12.5px}
+  #admin #pay-rows td:nth-child(5){grid-area:m;text-align:right}
+  #admin #pay-rows td:nth-child(6){grid-area:a;text-align:right;font-size:15px}
+  #admin #pay-rows td:nth-child(7){grid-area:t;text-align:right}
+  #admin #pay-rows td:nth-child(8){grid-area:x;grid-column:auto}
+  #admin #pay-rows td:nth-child(8) .acts{justify-content:flex-end;flex-wrap:nowrap}
+  #admin #pay-rows td:nth-child(8) .acts>button{flex:0 0 auto;min-width:0;padding:8px 14px}
+  #admin #pay-rows td[colspan]{grid-area:auto}
+  #ap-payments .ch>div{width:100%;flex-wrap:wrap}
+  #ap-payments #pay-q{flex:1 1 100%;width:auto!important;font-size:16px!important;min-height:44px}
+  #ap-payments .ch .btn{flex:1}
+  #ap-payments .pf{padding:10px 16px}
+  #ap-payments .pf>.fg,#ap-payments .pf>.acts{display:none}
+  #ap-payments .pf.open>.fg{display:flex;flex:1 1 40%}
+  #ap-payments .pf.open>.acts{display:flex;flex:1 1 100%;flex-wrap:wrap;gap:8px}
+  #ap-payments .pf.open>.acts .btn{flex:1 1 40%}
+  #ap-payments .pf .inp{width:100%;font-size:16px}
+  #ap-payments .pf .sum{margin:0;font-size:13px}
+  .pay-more{width:calc(100% - 24px);margin:0 12px 14px;justify-content:center;min-height:48px}
+  /* scooters: compact cards, two across on tablets */
+  #admin .sc-grid{grid-template-columns:1fr;gap:10px}
+  #admin .tile{border-radius:14px}
+  #admin .tile-hd{padding:12px 14px 6px;border-bottom:none;align-items:center}
+  #admin .tile-hd b{font-size:16px}
+  #admin .tile-bd{flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px;padding:4px 14px 14px;background:transparent}
+  #admin .tile-bd .tbox{flex:1 1 100%;display:flex;align-items:center;gap:10px;text-align:left;padding:8px 12px;order:1}
+  #admin .tile-bd .tbox .tm{font-size:22px;letter-spacing:1px}
+  #admin .tile-bd .tbox .rn{margin:0 0 0 auto;font-size:13px}
+  #admin .tile.available .tbox{display:none}
+  #admin .tile-bd .tbox .l{display:none}
+  #pay-fbtn{gap:6px;align-items:center;justify-content:center}
+  #admin .tile.maintenance .tbox .tm,#admin .tile.maintenance .tbox .l{display:none}
+  #admin .tile.maintenance .tbox .rn{margin:0;white-space:normal;font-size:13px}
+  #admin .tile-bd .mini2{order:0;flex:1 1 100%;display:flex;gap:16px;margin-top:-2px}
+  #admin .tile-bd .mini{background:none;border:none;padding:0;display:flex;gap:6px;align-items:baseline}
+  #admin .tile-bd .mini .l{text-transform:none;font-weight:500;color:var(--a-muted);font-size:12.5px}
+  #admin .tile-bd .mini .v{font-size:13px}
+  #admin .tile-bd .tbtn{display:contents}
+  #admin .tile-bd .tbtn .btn-xs{order:2;flex:1 1 auto;padding:8px 12px}
+  #admin .tile-bd .tbtn+.tbtn .btn-xs{flex:0 1 auto}
+  /* forms: action buttons stay in reach */
+  #admin .sticky-act{position:sticky;bottom:0;z-index:5;background:var(--wh);margin:0 -16px -18px;padding:12px 16px calc(12px);border-top:1px solid var(--a-line);border-radius:0 0 var(--r2) var(--r2)}
+  #admin .sticky-act .btn{flex:1;min-height:48px}
+  #rt-addrental,#rt-addrenter{max-width:none!important}
+  #admin .stepper button{min-width:44px;min-height:44px}
+  /* packages: both rates side by side */
+  #admin .pkc .g2{grid-template-columns:1fr 1fr}
+  #admin #pk-grid{grid-template-columns:1fr!important;gap:10px!important}
+  #admin .pkc{padding:14px}
+  #admin #pk-hist tr{grid-template-columns:repeat(2,minmax(0,1fr))}
+  /* dashboard side panel spacing */
+  #admin .dash-side{margin-top:4px}
+}
+@media(min-width:600px) and (max-width:899px){
+  #admin .sc-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #admin #pk-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .abn{padding-left:calc((100% - 560px)/2);padding-right:calc((100% - 560px)/2)}
+  .abn-sheet{left:50%;right:auto;width:520px;transform:translateX(-50%);animation:none}
+}
+@media(max-width:359px){.abn-ic{width:44px}#admin .tile-bd .tbtn .btn-xs{padding:8px 8px}}
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "LocalBusiness", "name": "Let's Ride Scooter Rental", "url": "https://smartride-deploy.vercel.app/", "image": "https://smartride-deploy.vercel.app/img/og-image.png", "address": {"@type": "PostalAddress", "streetAddress": "Ayala Malls Fairview Terraces", "addressLocality": "Quezon City", "addressCountry": "PH"}, "priceRange": "₱125–₱750", "telephone": "+639152175526", "sameAs": ["https://www.facebook.com/letsridescooterrental"]}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Do I need to book online?", "acceptedAnswer": {"@type": "Answer", "text": "No — walk-ins are welcome while scooters are free. Booking online holds your scooters for the date and time you choose, so you skip the line."}}, {"@type": "Question", "name": "How do I book a scooter?", "acceptedAnswer": {"@type": "Answer", "text": "Sign in, choose a package, date, time and number of scooters, then pay the ₱100-per-scooter reservation fee by GCash and upload your receipt. It takes about two minutes."}}, {"@type": "Question", "name": "How can I contact you?", "acceptedAnswer": {"@type": "Answer", "text": "Message us on WhatsApp (+63 915 217 5526) or our Facebook page, email us, or visit our counter at Ayala Malls Fairview Terraces. We reply during opening hours, 11:00 AM to 8:00 PM."}}, {"@type": "Question", "name": "Can I book for a group?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Pick how many scooters you need on the first step. Your account is the contact for the whole booking; rider names are optional unless a rider claims a discount."}}, {"@type": "Question", "name": "How will I know my booking is confirmed?", "acceptedAnswer": {"@type": "Answer", "text": "We check your GCash receipt and email you, usually within 30 minutes during our opening hours (11:00 AM – 8:00 PM). You can also follow the status in My Bookings."}}, {"@type": "Question", "name": "How much is the reservation fee?", "acceptedAnswer": {"@type": "Answer", "text": "₱100 per scooter, paid by GCash when you book. It is deducted from your total, and you pay the balance at our counter."}}, {"@type": "Question", "name": "How do I pay the balance?", "acceptedAnswer": {"@type": "Answer", "text": "At our counter when you pick up your scooter, by cash or GCash."}}, {"@type": "Question", "name": "What GCash details do I need to enter?", "acceptedAnswer": {"@type": "Answer", "text": "The GCash number you paid from, the name on that account and the reference number printed on your receipt. We use them to match your payment and, if needed, to send a refund back."}}, {"@type": "Question", "name": "Can I get a refund?", "acceptedAnswer": {"@type": "Answer", "text": "If we reject your booking or don't confirm it before your date, your fee is refunded in full to the GCash number you paid from. There is no refund for cancellations, no-shows, or if the GCash receipt wasn't a valid payment. See our Booking Policies."}}, {"@type": "Question", "name": "How long does a refund take?", "acceptedAnswer": {"@type": "Answer", "text": "Usually 24–48 hours. My Bookings shows Refund pending, then Refunded with the GCash reference once it has been sent, and we email you too."}}, {"@type": "Question", "name": "What are your hours?", "acceptedAnswer": {"@type": "Answer", "text": "We're open 11:00 AM to 8:00 PM, and every ride must end by 8:00 PM. Latest start times: Fast Half Ride 7:30 PM, Power Hour Ride 7:00 PM, Triple Play and Endless Ride 5:00 PM."}}, {"@type": "Question", "name": "What if I return the scooter late?", "acceptedAnswer": {"@type": "Answer", "text": "Under 15 minutes late is free. After that, overtime is added — see the table in our Booking Policies."}}, {"@type": "Question", "name": "Can I change or cancel my booking?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Sign in and open My Bookings to move it to another date or time, or to cancel, any time before your ride starts. A cancelled booking's fee is not refunded."}}, {"@type": "Question", "name": "Who can get the discounted rate?", "acceptedAnswer": {"@type": "Answer", "text": "Senior Citizens, PWDs and Students. Pick the discount for that rider when booking and upload a photo of a valid ID. Bring the same ID when you pick up your scooter."}}, {"@type": "Question", "name": "What happens to my ID photo?", "acceptedAnswer": {"@type": "Answer", "text": "Only our staff and the owner can see it, and only to check your discount. It is permanently deleted as soon as your booking is confirmed or rejected."}}, {"@type": "Question", "name": "How is my personal data protected?", "acceptedAnswer": {"@type": "Answer", "text": "We follow the Data Privacy Act of 2012 (RA 10173): we collect only what a booking needs, keep it private, and erase it on a fixed schedule. Read our Privacy Notice."}}]}]}</script>
 </head>
@@ -994,7 +1157,7 @@ body.hx-seen .hx-in>*,body.hx-seen .hx-glow{animation:none!important}
 
   <!-- HOW -->
   <section class="page" id="pg-howto"><div class="inner" style="max-width:620px">
-    <div class="phead"><span class="fq-eye">Guide</span><h1 class="fq-title">How It Works</h1><p class="fq-sub">Six quick steps from choosing a ride to getting your confirmation.</p></div>
+    <div class="phead"><span class="fq-eye">Step by step</span><h1 class="fq-title">How It Works</h1><p class="fq-sub">Six quick steps from choosing a ride to getting your confirmation.</p></div>
     <div class="how"><i>1</i><div><b>Register or Sign In</b><span>Create a free account or sign in. Your account is the contact for the whole booking — we send every update to your email.</span></div></div>
     <div class="how"><i>2</i><div><b>Choose Package, Date & Time</b><span>Select from our ride packages and how many scooters you need.</span></div></div>
     <div class="how"><i>3</i><div><b>Add Your Details</b><span>Add an optional name for each rider and pick a discount for anyone who qualifies. Senior Citizens, PWDs and Students upload a valid ID.</span></div></div>
@@ -1069,7 +1232,7 @@ body.hx-seen .hx-in>*,body.hx-seen .hx-glow{animation:none!important}
   <div class="more-menu" id="more-menu" role="navigation" aria-label="More pages" hidden><a data-pg="faq" href="#faq" onclick="closeMore();return navGo(event,'faq')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><span>FAQs</span></a><a data-pg="gallery" href="#gallery" onclick="closeMore();return navGo(event,'gallery')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg><span>Gallery</span></a></div>
   <nav class="mobnav" aria-label="Quick links">
     <a data-pg="home" href="/" class="on" onclick="return navGo(event,'home')"><svg class="hi hi-home" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="roof" d="M5 12l-2 0l9 -9l9 9l-2 0"/><path class="house" d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7"/><path class="door" d="M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6"/></svg>Home</a>
-    <a data-pg="howto" href="#howto" onclick="return navGo(event,'howto')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2"/><circle cx="4.5" cy="12" r="1.2"/><circle cx="4.5" cy="18" r="1.2"/></svg>Guide</a>
+    <a data-pg="howto" href="#howto" onclick="return navGo(event,'howto')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2"/><circle cx="4.5" cy="12" r="1.2"/><circle cx="4.5" cy="18" r="1.2"/></svg>How It Works</a>
     <a data-pg="packages" href="#packages" onclick="return navGo(event,'packages')"><svg class="hi hi-dash" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect class="r1" width="7" height="9" x="3" y="3" rx="1"/><rect class="r2" width="7" height="5" x="14" y="3" rx="1"/><rect class="r3" width="7" height="9" x="14" y="12" rx="1"/><rect class="r4" width="7" height="5" x="3" y="16" rx="1"/></svg>Packages</a>
     <a data-pg="book" href="#book" onclick="return navGo(event,'book')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="12" y1="13" x2="12" y2="19"/><line x1="9" y1="16" x2="15" y2="16"/></svg>Book</a>
     <button type="button" id="mnav-more" class="mnav-more" aria-haspopup="true" aria-expanded="false" aria-controls="more-menu" onclick="toggleMore()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>More</button>
@@ -1114,7 +1277,7 @@ body.hx-seen .hx-in>*,body.hx-seen .hx-glow{animation:none!important}
       <section class="apage" id="ap-rentals">
         <div class="aph"><h1>Rentals</h1><p>Track live rentals and their countdown timers.</p></div>
         <div class="tabs" id="rt-tabs"></div>
-        <div id="rt-active" class="card"><div class="ch"><b>Active Rentals</b><span class="iotb"><svg class="hi hi-plug ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="up" d="M17 12l-5 -5l1.5 -1.5a3.536 3.536 0 1 1 5 5l-1.5 1.5z"/><path class="up" d="M18.5 5.5l2.5 -2.5"/><path class="low" d="M7 12l5 5l-1.5 1.5a3.536 3.536 0 1 1 -5 -5l1.5 -1.5z"/><path class="low" d="M3 21l2.5 -2.5"/><path class="low leg" d="M10 11l-2 2"/><path class="low leg" d="M13 14l-2 2"/></svg> Live</span></div><div class="tw"><table class="dt"><thead><tr><th>#</th><th>Customer</th><th>Scooter</th><th>Package</th><th>Time In</th><th>Time Out</th><th>Timer</th><th>Amount</th><th>Status</th><th>Actions</th></tr></thead><tbody id="act-rows"></tbody></table></div></div>
+        <div id="rt-active" class="card"><div class="ch"><b>Active Rentals</b></div><div class="tw"><table class="dt"><thead><tr><th>#</th><th>Customer</th><th>Scooter</th><th>Package</th><th>Time In</th><th>Time Out</th><th>Timer</th><th>Amount</th><th>Status</th><th>Actions</th></tr></thead><tbody id="act-rows"></tbody></table></div></div>
         <div id="rt-addrenter" class="card pad hidden" style="max-width:640px">
           <div class="ch" style="padding:0 0 14px;margin-bottom:16px"><b>Add New Renter</b></div>
           <div class="stack">
@@ -1130,7 +1293,7 @@ body.hx-seen .hx-in>*,body.hx-seen .hx-glow{animation:none!important}
               <div style="display:flex;gap:8px"><input class="inp" id="nr-pass" type="password" placeholder="Min. 8 characters" autocomplete="new-password"><button class="btn btn-s btn-sm" type="button" onclick="togglePw('nr-pass',this)">Show</button></div>
               <div class="em" id="e-nr-pass">Password is required (min. 8 characters).</div><div class="hint">The renter can use this email and password to sign in on the reservation website.</div></div>
             <div class="fg"><label class="fl">Notes (optional)</label><textarea class="inp" id="nr-notes" placeholder="Any notes about this customer..."></textarea></div>
-            <div style="display:flex;gap:10px"><button class="btn btn-s" onclick="clearRenter()">Clear</button><button class="btn btn-p" onclick="saveRenter()">Save Renter</button></div>
+            <div class="sticky-act" style="display:flex;gap:10px"><button class="btn btn-s" onclick="clearRenter()">Clear</button><button class="btn btn-p" onclick="saveRenter()">Save Renter</button></div>
           </div>
         </div>
         <div id="rt-addrental" class="card pad hidden" style="max-width:820px"><div id="ad-form"></div></div>
@@ -1139,7 +1302,7 @@ body.hx-seen .hx-in>*,body.hx-seen .hx-glow{animation:none!important}
 
       <!-- SCOOTERS (with Maintenance merged) -->
       <section class="apage" id="ap-scooters">
-        <div class="aph" style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap"><div><h1>Scooters</h1><p>Fleet status, rental timers and maintenance in one place.</p></div><div style="display:flex;gap:8px;align-items:center"><span class="iotb"><svg class="hi hi-plug ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="up" d="M17 12l-5 -5l1.5 -1.5a3.536 3.536 0 1 1 5 5l-1.5 1.5z"/><path class="up" d="M18.5 5.5l2.5 -2.5"/><path class="low" d="M7 12l5 5l-1.5 1.5a3.536 3.536 0 1 1 -5 -5l1.5 -1.5z"/><path class="low" d="M3 21l2.5 -2.5"/><path class="low leg" d="M10 11l-2 2"/><path class="low leg" d="M13 14l-2 2"/></svg> Live</span><button class="btn btn-p btn-sm" onclick="openScooterModal(null)">+ Add Scooter</button></div></div>
+        <div class="aph" style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap"><div><h1>Scooters</h1><p>Fleet status, rental timers and maintenance in one place.</p></div><div style="display:flex;gap:8px;align-items:center"><button class="btn btn-p btn-sm" onclick="openScooterModal(null)">+ Add Scooter</button></div></div>
         <div class="tabs" id="sc-tabs"></div>
         <div class="sc-grid" id="sc-grid"></div>
         <div id="maint-sec" class="card hidden" style="margin-top:20px">
@@ -1152,9 +1315,9 @@ body.hx-seen .hx-in>*,body.hx-seen .hx-glow{animation:none!important}
       <section class="apage" id="ap-payments">
         <div class="aph"><h1>Payments</h1><p>All payment transactions.</p></div>
         <div class="tabs" id="pay-tabs"></div>
-        <div class="card"><div class="ch"><b>Payment Transactions</b><div style="display:flex;gap:8px"><input class="inp" style="width:170px;padding:7px 11px;font-size:12px" id="pay-q" aria-label="Search payments by customer" placeholder="Search customer..." oninput="renderPayments()"><button class="btn btn-s btn-sm" onclick="openExport()">Export to Excel</button></div></div>
-        <div class="pf"><div class="fg"><label class="fl">From</label><input class="inp" type="date" id="pay-from" onchange="renderPayments()"></div><div class="fg"><label class="fl">To</label><input class="inp" type="date" id="pay-to" onchange="renderPayments()"></div><div class="acts" style="align-self:flex-end"><button class="btn btn-s btn-sm" onclick="setPayRange('today')">Today</button><button class="btn btn-s btn-sm" onclick="setPayRange('7')">Last 7 Days</button><button class="btn btn-s btn-sm" onclick="setPayRange('month')">This Month</button><button class="btn btn-s btn-sm" onclick="setPayRange('all')">Clear</button></div><div class="sum" id="pay-sum"></div></div>
-        <div class="tw"><table class="dt"><thead><tr><th>Ref #</th><th>Customer</th><th>Date & Time</th><th>Package</th><th>Method</th><th>Amount</th><th>Type</th><th>Actions</th></tr></thead><tbody id="pay-rows"></tbody></table></div></div>
+        <div class="card"><div class="ch"><b>Payment Transactions</b><div style="display:flex;gap:8px"><input class="inp" style="width:170px;padding:7px 11px;font-size:12px" id="pay-q" aria-label="Search payments by customer" placeholder="Search customer..." oninput="payLim=25;renderPayments()"><button type="button" class="btn btn-s btn-sm m-only" id="pay-fbtn" aria-expanded="false" aria-controls="pay-pf" onclick="togglePayFilter()">Filter</button><button class="btn btn-s btn-sm" onclick="openExport()">Export to Excel</button></div></div>
+        <div class="pf" id="pay-pf"><div class="fg"><label class="fl">From</label><input class="inp" type="date" id="pay-from" onchange="renderPayments()"></div><div class="fg"><label class="fl">To</label><input class="inp" type="date" id="pay-to" onchange="renderPayments()"></div><div class="acts" style="align-self:flex-end"><button class="btn btn-s btn-sm" onclick="setPayRange('today')">Today</button><button class="btn btn-s btn-sm" onclick="setPayRange('7')">Last 7 Days</button><button class="btn btn-s btn-sm" onclick="setPayRange('month')">This Month</button><button class="btn btn-s btn-sm" onclick="setPayRange('all')">Clear</button></div><div class="sum" id="pay-sum"></div></div>
+        <div class="tw"><table class="dt"><thead><tr><th>Ref #</th><th>Customer</th><th>Date & Time</th><th>Package</th><th>Method</th><th>Amount</th><th>Type</th><th>Actions</th></tr></thead><tbody id="pay-rows"></tbody></table></div><button type="button" class="btn btn-s pay-more m-only" id="pay-more" hidden onclick="payLim+=25;renderPayments()"></button></div>
       </section>
 
       <!-- ANALYTICS -->
@@ -1163,8 +1326,8 @@ body.hx-seen .hx-in>*,body.hx-seen .hx-glow{animation:none!important}
         <div class="tabs" id="an-tabs"></div>
         <div id="an-charts" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px">
           <div class="card pad"><b style="font:700 12px var(--font)">Daily Revenue (Last 7 Days)</b><div class="chart" id="an-rev" style="margin-top:12px"></div><div class="chl" id="an-rev-l"></div><div class="hint" id="an-rev-t"></div></div>
-          <div class="card pad"><b style="font:700 12px var(--font)">Fleet Status (live)</b><div id="an-fleet" style="display:flex;gap:16px;justify-content:center;margin-top:16px"></div></div>
-          <div class="card pad"><b style="font:700 12px var(--font)">Payment Split (live)</b><div id="an-split" style="display:flex;gap:16px;justify-content:center;margin-top:16px"></div></div>
+          <div class="card pad"><b style="font:700 12px var(--font)">Fleet Status (Right Now)</b><div id="an-fleet" style="display:flex;gap:16px;justify-content:center;margin-top:16px"></div></div>
+          <div class="card pad"><b style="font:700 12px var(--font)">Payment Split (Today)</b><div id="an-split" style="display:flex;gap:16px;justify-content:center;margin-top:16px"></div></div>
           <div class="card pad"><b style="font:700 12px var(--font)">Top Renters Today</b><div id="an-top" style="margin-top:12px;display:flex;flex-direction:column;gap:6px"></div></div>
         </div>
         <div id="an-ai" class="card pad hidden" style="max-width:720px">
@@ -1267,7 +1430,7 @@ body.hx-seen .hx-in>*,body.hx-seen .hx-glow{animation:none!important}
   <div style="display:flex;gap:10px;margin-top:16px"><button class="btn btn-o" style="flex:1" onclick="closeM('refModal')">Not yet</button><button class="btn btn-p" style="flex:1" id="ref-btn" onclick="saveRefund()">Yes, I've sent it</button></div>
 </div></div>
 <div class="modal" id="confirmModal"><div class="mbox"><div class="mt" id="cf-title">Confirm</div><div class="ms" id="cf-msg" style="margin-bottom:20px"></div><div style="display:flex;gap:10px;justify-content:flex-end"><button class="btn btn-s" onclick="closeM('confirmModal')">Cancel</button><button class="btn btn-p" id="cf-ok" onclick="doConfirm()">Confirm</button></div></div></div>
-<div class="modal" id="endModal"><div class="mbox"><button class="mx" aria-label="Close" onclick="closeM('endModal')">✕</button><div class="mt">End Rental</div><div class="ms" id="end-sub"></div><div id="end-sum" style="background:var(--bg);border-radius:var(--r);padding:12px 14px;margin-bottom:14px"></div><div class="note n-am" style="margin-bottom:16px">Ending the rental stops the timer and marks the scooter as Available.</div><div style="display:flex;gap:10px;justify-content:flex-end"><button class="btn btn-s" onclick="closeM('endModal')">Cancel</button><button class="btn btn-d" onclick="confirmEnd()">End Rental & Stop Timer</button></div></div></div>
+<div class="modal" id="endModal"><div class="mbox"><button class="mx" aria-label="Close" onclick="closeM('endModal')">✕</button><div class="mt">End Rental</div><div class="ms" id="end-sub"></div><div id="end-sum" style="background:var(--bg);border-radius:var(--r);padding:12px 14px;margin-bottom:14px"></div><div class="note n-am" style="margin-bottom:16px">Ending the rental stops the timer and marks the scooter as Available.</div><div style="display:flex;gap:10px;justify-content:flex-end"><button class="btn btn-s" onclick="closeM('endModal')">Cancel</button><button class="btn btn-d" id="end-btn" onclick="confirmEnd()">End Rental & Stop Timer</button></div></div></div>
 <div class="modal" id="timerModal"><div class="mbox">
   <button class="mx" onclick="closeM('timerModal')">✕</button><div class="mt">Set Rental Timer</div><div class="ms" id="tm-sub"></div>
   <div class="note n-or" style="margin-bottom:14px">The new time replaces the rental’s countdown, and the alert appears when it runs out.</div>
@@ -1294,7 +1457,7 @@ body.hx-seen .hx-in>*,body.hx-seen .hx-glow{animation:none!important}
   <div class="stack"><div class="g2"><div class="fg"><label class="fl">Transaction Month</label><select class="inp" id="ex-month" onchange="exPreview()"></select></div><div class="fg"><label class="fl">Year</label><input class="inp" type="number" id="ex-year" min="2001" max="2099" oninput="exPreview()"></div></div>
   <div class="fg"><label class="fl">SAP Lease Out Number (optional)</label><input class="inp" id="ex-sap" placeholder="Enter your SAP lease out number"></div>
   <div class="note n-or" id="ex-prev"></div><div class="hint">Includes every payment recorded in the selected month, regardless of the filters on this page.</div>
-  <div style="display:flex;gap:10px;justify-content:flex-end"><button class="btn btn-s" onclick="closeM('exportModal')">Cancel</button><button class="btn btn-p" onclick="doExport()"><svg class="hi hi-dl ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="tray" d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path class="stem" d="M12 15V3"/><path class="head" d="m7 10 5 5 5-5"/></svg> Download Excel</button></div></div></div></div>
+  <div style="display:flex;gap:10px;justify-content:flex-end"><button class="btn btn-s" onclick="closeM('exportModal')">Cancel</button><button class="btn btn-p" id="ex-btn" onclick="doExport()"><svg class="hi hi-dl ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="tray" d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path class="stem" d="M12 15V3"/><path class="head" d="m7 10 5 5 5-5"/></svg> Download Excel</button></div></div></div></div>
 <div class="qrview" id="qrView" onclick="if(event.target===this)closeQr()">
   <button class="qx" onclick="closeQr()" aria-label="Close">✕</button>
   <img src="/img/gcash-qr.png" alt="Let's Ride GCash QR code — full size" loading="lazy" decoding="async" width="1050" height="2048">
@@ -1376,7 +1539,7 @@ function fmtHMS(s){s=Math.max(0,Math.floor(s));return pad(Math.floor(s/3600))+':
 function durLabel(m){if(!m)return'Unlimited until 8 PM';if(m<60)return m+' minutes';if(m%60===0){const h=m/60;return h+(h>1?' hours':' hour')}return Math.floor(m/60)+'h '+m%60+'m'}
 const DISC={senior:'Senior Citizen',pwd:'PWD',student:'Student'};
 function setErr(id,show,msg){const i=$(id),e=$('e-'+id);if(i){i.classList.toggle('err',!!show);if(show)i.setAttribute('aria-invalid','true');else i.removeAttribute('aria-invalid')}if(e){if(msg)e.textContent=msg;e.classList.toggle('show',!!show)}return !show}
-function toast(msg,type){const t=document.createElement('div');t.className='toast '+(type||'');t.textContent=msg;$('toasts').appendChild(t);setTimeout(()=>{t.classList.add('out');setTimeout(()=>t.remove(),180)},type==='alert'?8000:3600)}
+function toast(msg,type){const t=document.createElement('div');t.className='toast '+(type||'');t.dataset.t=Date.now();t.textContent=msg;$('toasts').appendChild(t);setTimeout(()=>{t.classList.add('out');setTimeout(()=>t.remove(),180)},type==='alert'?8000:3600)}
 const modalStack=[];
 function openM(id){const m=$(id);if(m.classList.contains('open'))return;modalStack.push({id,back:document.activeElement});m.classList.add('open');
   setTimeout(()=>{if(m.contains(document.activeElement))return;const vis=sel=>[...m.querySelectorAll(sel)].find(x=>x.offsetParent!==null);const t=m.querySelector('.mt');const f=vis('input:not([type=hidden]):not([disabled]),select,textarea')||(t&&t.offsetParent?(t.tabIndex=-1,t):null)||vis('button:not(.mx)');if(f)f.focus({preventScroll:true})},30)}
@@ -1391,7 +1554,9 @@ document.addEventListener('keydown',e=>{
 document.addEventListener('click',e=>{if(e.target.classList&&e.target.classList.contains('modal')&&e.target.classList.contains('open')&&e.target.id!=='confirmModal')closeM(e.target.id)});
 let _cf=null;
 function askConfirm(title,msg,ok,cb,danger){$('cf-title').textContent=title;$('cf-msg').textContent=msg;const b=$('cf-ok');b.textContent=ok||'Confirm';b.className='btn '+(danger?'btn-d':'btn-p');_cf=cb;openM('confirmModal')}
-function doConfirm(){const cb=_cf;_cf=null;closeM('confirmModal');if(cb)cb()}
+function doConfirm(){const cb=_cf,b=$('cf-ok');if(b.disabled)return;_cf=null;if(!cb){closeM('confirmModal');return}
+  let r;try{r=cb()}catch(e){closeM('confirmModal');throw e}
+  if(r&&typeof r.then==='function'){setBusy(b,true,'Working…');r.finally(()=>{setBusy(b,false);if(!_cf)closeM('confirmModal')})}else if(!_cf)closeM('confirmModal')}
 // Reads a photo and shrinks it (max 1600px, JPEG) so uploads stay small and fast,
 // and fit the hosting limit of 4.5 MB per request.
 function readFile(file,cb,maxPx){
@@ -1448,8 +1613,8 @@ let CONTACT='';
 function otRates(){const f=(m,d)=>{const p=PACKAGES.find(x=>x.mins===m);return p?p.reg:d};return{r30:f(30,125),r60:f(60,200)}}
 function renderPolicies(){
   const{r30,r60}=otRates();
-  const sh=$('pol-short');if(sh)sh.innerHTML=`<b><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8v4l2 2"/><path d="M3.05 11a9 9 0 1 1 .5 4M3 4v5h5"/></svg>Overtime</b><ul class="ot-l"><li><span>Under 15 min late</span><b>Free</b></li><li><span>15–44 min</span><b>+${peso(r30)}</b></li><li><span>45–60 min</span><b>+${peso(r60)}</b></li><li><span>Over 1 hour, per full hour</span><b>+${peso(r60)}</b></li></ul>`;
-  const t=$('pol-ot');if(t)t.innerHTML=[['Less than 15 min','Free (grace period)'],['15 – 44 min','+'+peso(r30)+' (30-min rate)'],['45 – 60 min','+'+peso(r60)+' (1-hour rate)'],['Over 1 hour','+'+peso(r60)+' for each full hour; leftover minutes follow the rows above'],['Example: 1 hr 20 min late',peso(r60)+' + '+peso(r30)+' = '+peso(r60+r30)]].map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('');
+  const sh=$('pol-short');if(sh)sh.innerHTML=`<b><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8v4l2 2"/><path d="M3.05 11a9 9 0 1 1 .5 4M3 4v5h5"/></svg>Overtime</b><ul class="ot-l"><li><span>Under 15 min late</span><b>Free</b></li><li><span>15–44 min</span><b>+${peso(r30)}</b></li><li><span>45–60 min</span><b>+${peso(r60)}</b></li><li><span>Over 1 hour, per full hour</span><b>+${peso(r60)}</b></li><li class="ot-ex"><span>Example: 1 hr 15 min late</span><b>${peso(r60)} + ${peso(r30)} = ${peso(r60+r30)}</b></li></ul>`;
+  const t=$('pol-ot');if(t)t.innerHTML=[['Less than 15 min','Free (grace period)'],['15 – 44 min','+'+peso(r30)+' (30-min rate)'],['45 – 60 min','+'+peso(r60)+' (1-hour rate)'],['Over 1 hour','+'+peso(r60)+' for each full hour; leftover minutes follow the rows above'],['Example: 1 hr 15 min late',peso(r60)+' + '+peso(r30)+' = '+peso(r60+r30)]].map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('');
 }
 /* FAQ answers open and close smoothly (instantly when motion is reduced) */
 document.addEventListener('click',e=>{
@@ -1579,7 +1744,7 @@ function icsFor(ref){const r=MYRES.find(x=>x.ref===ref);if(r)icsDownload({ref:r.
 function icsLast(){if(lastBooked)icsDownload(lastBooked)}
 /* ── busy state: disables a button and shows a spinner while the server works (stops double submits) ── */
 function setBusy(btn,on,label){
-  if(!btn)return;
+  if(!btn||(on&&btn.classList.contains('busy')))return;
   if(on){btn.dataset.lbl=btn.innerHTML;btn.disabled=true;btn.classList.add('busy');btn.setAttribute('aria-busy','true');btn.innerHTML='<span class="spin" aria-hidden="true"></span>'+(label||'Please wait…')}
   else{btn.disabled=false;btn.classList.remove('busy');btn.removeAttribute('aria-busy');if(btn.dataset.lbl!=null){btn.innerHTML=btn.dataset.lbl;delete btn.dataset.lbl}}
 }
@@ -1633,7 +1798,7 @@ function showPage(id,fromHistory){
   if(id==='book')loadPublic().then(()=>{renderBookPackages();refreshPax()}).catch(()=>{});
   window.scrollTo(0,0);heroTop();
 }
-window.addEventListener('popstate',()=>showPage((location.hash||'#home').slice(1),true));
+window.addEventListener('popstate',()=>{if(adminUser&&!$('admin').classList.contains('hidden'))return;showPage((location.hash||'#home').slice(1),true)});
 
 /* theme */
 const THM_SVG='<svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
@@ -1685,7 +1850,7 @@ async function _doLogin(){
   }catch(e){if(e.status===401)$('lg-fail').classList.remove('hidden');else toast(e.message,'err')}
 }
 /* the management screens' code is a separate file, fetched only for staff and owner accounts */
-const STAFF_JS='/staff.js?v=20261202b';let staffP=null;
+const STAFF_JS='/staff.js?v=20261208m';let staffP=null;
 function loadStaffCode(){return staffP||(staffP=new Promise((ok,no)=>{const sc=document.createElement('script');sc.src=STAFF_JS;
   sc.onload=()=>{window.__staffLoaded=true;document.querySelectorAll('img[data-src]').forEach(i=>{i.src=i.dataset.src});ok()};sc.onerror=()=>{staffP=null;no(new Error('Could not load the management screens. Check your connection and try again.'))};document.head.appendChild(sc)}))}
 async function onSignedIn(u,quiet){
@@ -1776,12 +1941,12 @@ async function saveQr(){
 /* packages render */
 const PKG_SKEL='<div class="pkg-opt skel" aria-hidden="true"><i></i><i></i><i></i></div>'.repeat(4);
 function renderBookPackages(){if(!PACKAGES.length){$('bk-pkgs').innerHTML=PKG_SKEL;$('bk-pkgs').setAttribute('aria-busy','true');return}$('bk-pkgs').removeAttribute('aria-busy');
-  $('bk-pkgs').setAttribute('role','radiogroup');$('bk-pkgs').setAttribute('aria-label','Ride package');$('bk-pkgs').innerHTML=PACKAGES.map(p=>`<div class="pkg-opt ${p.key===bk.pkgKey?'sel':''}" role="radio" tabindex="${p.key===bk.pkgKey?0:-1}" aria-checked="${p.key===bk.pkgKey}" onclick="selPkg('${p.key}')">${p.popular?'<span class="pop">Most Popular</span>':''}<div class="pn">${esc(p.name)}</div><div class="pd">${durLabel(p.mins)}</div><div class="prow"><div class="pbox"><span>Regular</span><b>${peso(p.reg)}</b></div><div class="pbox"><span>Discounted</span><b>${peso(p.disc)}</b></div></div></div>`).join('');
+  $('bk-pkgs').setAttribute('role','radiogroup');$('bk-pkgs').setAttribute('aria-label','Ride package');$('bk-pkgs').innerHTML=PACKAGES.map(p=>`<div class="pkg-opt ${p.key===bk.pkgKey?'sel':''}" role="radio" tabindex="${p.key===bk.pkgKey?0:-1}" aria-checked="${p.key===bk.pkgKey}" onclick="selPkg('${p.key}')">${p.popular?'<span class="pop">Most Popular</span>':''}<div class="pn">${esc(p.name)}</div><div class="pd">${durLabel(p.mins)}${p.mins?'':' · start by '+fmt12(latestStart(0))}</div><div class="prow"><div class="pbox"><span>Regular</span><b>${peso(p.reg)}</b></div><div class="pbox"><span>Discounted</span><b>${peso(p.disc)}</b></div></div></div>`).join('');
 }
 function renderPublicPackages(){renderPolicies();syncAsk();if(!PACKAGES.length){$('pub-pkgs').innerHTML=PKG_SKEL;$('pub-pkgs').setAttribute('aria-busy','true');return}$('pub-pkgs').removeAttribute('aria-busy');{const lf=$('lp-from'),mn=Math.min(...PACKAGES.map(p=>p.reg));if(lf&&isFinite(mn))lf.textContent=peso(mn)}
-  $('pub-pkgs').innerHTML=PACKAGES.map(p=>`<div class="pkg-opt pkg-card ${p.popular?'sel':''}">${p.popular?'<span class="pop">Most Popular</span>':''}<div class="pn">${esc(p.name)}</div><div class="pd">${durLabel(p.mins)}</div><div class="prow"><div class="pbox"><span>Regular</span><b>${peso(p.reg)}</b></div><div class="pbox"><span>Discounted</span><b>${peso(p.disc)}</b></div></div><button class="btn btn-p" style="width:100%;margin-top:12px" aria-label="Book ${esc(p.name)}" onclick="selPkg('${p.key}');showPage('book')">Book Now</button></div>`).join('');
+  $('pub-pkgs').innerHTML=PACKAGES.map(p=>`<div class="pkg-opt pkg-card ${p.popular?'sel':''}">${p.popular?'<span class="pop">Most Popular</span>':''}<div class="pn">${esc(p.name)}</div><div class="pd">${durLabel(p.mins)}${p.mins?'':' · start by '+fmt12(latestStart(0))}</div><div class="prow"><div class="pbox"><span>Regular</span><b>${peso(p.reg)}</b></div><div class="pbox"><span>Discounted</span><b>${peso(p.disc)}</b></div></div><button class="btn btn-p" style="width:100%;margin-top:12px" aria-label="Book ${esc(p.name)}" onclick="selPkg('${p.key}');showPage('book')">Book Now</button></div>`).join('');
   document.querySelectorAll('.vcontact').forEach(vc=>vc.innerHTML='<span class="clinks"><a class="clink" href="https://wa.me/639152175526" target="_blank" rel="noopener" title="Chat on WhatsApp"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.3-.4.8-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.2-.2-.4-.3z"/></svg><span class="sr-only">WhatsApp </span>+63 915 217 5526</a><a class="clink" href="https://www.facebook.com/letsridescooterrental" target="_blank" rel="noopener"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 22v-8h2.7l.4-3.2h-3.1V8.8c0-.9.3-1.6 1.6-1.6h1.7V4.4c-.3 0-1.3-.1-2.5-.1-2.5 0-4.1 1.5-4.1 4.2v2.3H7.4V14h2.8v8h3.3z"/></svg>Facebook page</a></span>'+(CONTACT?'<a class="plink cmail" href="mailto:'+esc(CONTACT)+'">'+esc(CONTACT).replace('@','@<wbr>')+'</a>':'')+'<span class="cnote">or visit our counter at Fairview Terraces</span>');
-  const fo=$('faq-ot');if(fo){const{r30,r60}=otRates();fo.innerHTML='Under 15 minutes late is free. 15–44 minutes late adds '+peso(r30)+', 45–60 minutes adds '+peso(r60)+', and over an hour adds '+peso(r60)+' for each full hour, plus the rates above for leftover minutes. See our <button type="button" class="plink" onclick="openPolicies()">Booking Policies</button>.'}
+  const fo=$('faq-ot');if(fo){const{r30,r60}=otRates();fo.innerHTML='Under 15 minutes late is free. 15–44 minutes late adds '+peso(r30)+', 45–60 minutes adds '+peso(r60)+', and over an hour adds '+peso(r60)+' for each full hour, plus the rates above for leftover minutes (example: 1 hr 15 min late = '+peso(r60)+' + '+peso(r30)+' = '+peso(r60+r30)+'). See our <button type="button" class="plink" onclick="openPolicies()">Booking Policies</button>.'}
 }
 function selPkg(k){bk.pkgKey=k;renderBookPackages();syncTimeLimits();checkAvail();refreshPax();renderEstimate()}
 const availCount=()=>availN;
@@ -1811,13 +1976,40 @@ function setPax(v){
 function adjPax(d){setPax(bk.pax+d)}
 
 /* steps */
+/* B1: keep an in-progress booking (steps 2–4) across a refresh, for up to an hour */
+let curStep=1,bkReady=false;const BK_KEY='sr_booking';
+function saveBooking(){
+  if(!bkReady)return;
+  try{if(curStep<2||curStep>4){sessionStorage.removeItem(BK_KEY);return}
+    const st={v:1,at:Date.now(),step:curStep,bk,date:$('bk-date').value,time:$('bk-time').value,holdEnd,gc:['gc-num','gc-name','gc-ref'].map(i=>$(i).value),uid:currentUser&&currentUser.id};
+    try{sessionStorage.setItem(BK_KEY,JSON.stringify(st))}
+    catch(e){st.bk=Object.assign({},bk,{receipt:'',receiptName:'',riders:bk.riders.map(r=>Object.assign({},r,{idData:'',idName:''}))});sessionStorage.setItem(BK_KEY,JSON.stringify(st))}
+  }catch(e){}
+}
+function restoreBooking(){
+  let st;try{st=JSON.parse(sessionStorage.getItem(BK_KEY)||'null')}catch(e){}
+  if(!st||st.v!==1||!currentUser||(st.uid&&st.uid!==currentUser.id)||Date.now()-st.at>3600e3||!st.bk||(st.step>=3&&!st.bk.ref)||!pkgBy(st.bk.pkgKey)){try{sessionStorage.removeItem(BK_KEY)}catch(e){}return}
+  bk=st.bk;$('bk-date').value=st.date;$('bk-time').value=st.time;
+  renderBookPackages();refreshPax();syncTimeLimits();
+  if(st.step>=2)renderRiders();
+  if(st.step>=3)buildSummary();
+  if(st.step>=4){['gc-num','gc-name','gc-ref'].forEach((i,k)=>{$(i).value=(st.gc||[])[k]||''});renderReceiptPrev()}
+  const left=st.holdEnd?Math.round((st.holdEnd-Date.now())/1000):0;
+  if(st.holdEnd){if(left>0)startHold(left);else{holdEnd=st.holdEnd;tickHold()}}
+  goStep(st.step);
+  if(document.body.dataset.pg==='book')toast('We kept your booking in progress'+(bk.ref?' (Ref '+bk.ref+')':'')+'.','info');
+}
+window.addEventListener('pagehide',saveBooking);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)saveBooking()});
 function goStep(n){
+  curStep=n;{const now=Date.now();document.querySelectorAll('#toasts .toast').forEach(t=>{if(now-(+t.dataset.t||0)>600)t.remove()})}
   if(n===4&&currentUser){if(!$('gc-num').value)$('gc-num').value=currentUser.phone||'';if(!$('gc-name').value)$('gc-name').value=currentUser.name||''}
   document.querySelectorAll('.bstep').forEach(s=>s.classList.toggle('active',s.id==='bs'+n));
   const names=['Select Ride','Your Details','Summary','Receipt'];$('scap').textContent=n<5?'Step '+n+' of 4 · '+names[n-1]:'Booking submitted';
   for(let i=1;i<=5;i++){const sn=$('sn'+i),sc=$('sc'+i);sn.classList.remove('active','done');
     if(i<n){sn.classList.add('done');sc.textContent='✓'}else{if(i===n)sn.classList.add('active');sc.textContent=i<5?i:'✓'}
     if(i<5)$('sline'+i).classList.toggle('done',i<n)}
+  saveBooking();
   window.scrollTo(0,0);
 }
 async function step1Next(){
@@ -1957,6 +2149,7 @@ if(location.hash&&location.hash!=='#home'&&location.hash.slice(1)!=='myres')show
 (async function init(){
   try{await loadPublic();renderBookPackages();renderPublicPackages();refreshPax();if(document.body.dataset.pg==='home')heroOpen()}catch(e){toast(e.message,'err')}
   try{const d=await api('/api/auth/me');if(d.user)await onSignedIn(d.user,true)}catch(e){}
+  if(currentUser&&!adminUser)restoreBooking();bkReady=true;
   if(location.hash==='#myres'){if(currentUser)showPage('myres',true);else{history.replaceState(null,'',location.pathname+location.search);showPage('myres')}}
   const t=new URLSearchParams(location.search).get('reset');
   if(t){resetToken=t;openAuth('reset')}

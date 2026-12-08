@@ -12,22 +12,28 @@ const ICONS={
 const NAV=[['dashboard','Dashboard'],['reservations','Reservations'],['rentals','Rentals'],['scooters','Scooters'],['payments','Payments'],['analytics','Analytics','owner'],['packages','Packages','owner']];
 let curAP='dashboard';
 const RENDER={dashboard:()=>renderDashboard(),reservations:()=>renderReservations(),rentals:()=>renderRentalsPage(),scooters:()=>renderScooters(),payments:()=>renderPayments(),analytics:()=>renderAnalytics(),packages:()=>renderPkgAdmin()};
-function enterAdmin(u,quiet){adminUser=u;$('site').classList.add('hidden');$('admin').classList.remove('hidden');buildSidebar();renderTopbar();showAP('dashboard');if(!quiet)toast('Signed in as '+(u.role==='owner'?'Owner':'Staff')+' ✓')}
-async function adminLogout(){try{await api('/api/auth/logout',{method:'POST'})}catch(e){}adminLoaded=false;adminUser=null;$('admin').classList.add('hidden');$('site').classList.remove('hidden');toggleSb(false);window.scrollTo(0,0)}
+function enterAdmin(u,quiet){adminUser=u;$('site').classList.add('hidden');$('admin').classList.remove('hidden');buildSidebar();renderTopbar();{let last='dashboard';try{last=sessionStorage.getItem('sr_ap')||'dashboard'}catch(e){}if(!RENDER[last])last='dashboard';showAP(last,'init');if(curAP!==last)showAP('dashboard','init')}if(!quiet)toast('Signed in as '+(u.role==='owner'?'Owner':'Staff')+' ✓')}
+async function adminLogout(){try{await api('/api/auth/logout',{method:'POST'})}catch(e){}adminLoaded=false;adminUser=null;try{sessionStorage.removeItem('sr_ap')}catch(e){}closeAbnMore();$('admin').classList.add('hidden');$('site').classList.remove('hidden');toggleSb(false);window.scrollTo(0,0)}
 function buildSidebar(){
   const owner=adminUser.role==='owner';
   $('sidebar').innerHTML=`<div class="sb-logo"><img class="slogo" src="/img/scooter-logo.png" alt=""><div><div class="bname">SmartRide</div><div class="btag" style="display:block">Management</div></div></div>`
   +NAV.filter(n=>!n[2]||owner).map(n=>`<div class="nav-i" data-ap="${n[0]}" onclick="showAP('${n[0]}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[n[0]]}</svg>${n[1]}</div>`).join('')
   +`<div class="sb-bot"><div class="nav-i" role="button" tabindex="0" onclick="adminLogout()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>Log Out</div></div>`;
   if(typeof themeLogos==='function')themeLogos();
+  buildAbn();
 }
 function toggleSb(open){$('sidebar').classList.toggle('open',open);$('sbOv').classList.toggle('open',open)}
-function showAP(id){
+function showAP(id,how){
   if((id==='packages'||id==='analytics')&&(!adminUser||adminUser.role!=='owner'))return;
-  curAP=id;
+  if(!RENDER[id])id='dashboard';
+  const changed=curAP!==id;curAP=id;
   document.querySelectorAll('.apage').forEach(p=>p.classList.toggle('active',p.id==='ap-'+id));
   document.querySelectorAll('.nav-i').forEach(n=>n.classList.toggle('on',n.dataset.ap===id));
-  toggleSb(false);RENDER[id]();updateTimers();$('admScroll').scrollTop=0;
+  document.querySelectorAll('#abn [data-ap]').forEach(n=>{const on=n.dataset.ap===id||(n.dataset.ap==='more'&&MORE_AP.includes(id));n.classList.toggle('on',on);if(on)n.setAttribute('aria-current','page');else n.removeAttribute('aria-current')});
+  toggleSb(false);closeAbnMore();RENDER[id]();updateTimers();$('admScroll').scrollTop=0;window.scrollTo(0,0);
+  try{sessionStorage.setItem('sr_ap',id)}catch(e){}
+  /* phone Back button moves between sections instead of leaving the panel */
+  try{if(how==='init')history.replaceState(Object.assign({},history.state,{ap:id}),'');else if(how!=='pop'&&changed)history.pushState({ap:id},'')}catch(e){}
 }
 function refreshAP(){if(adminUser&&RENDER[curAP]){RENDER[curAP]();updateTimers()}renderTopbar()}
 /* ── top bar, stats with icons, revenue chart, fleet card, upcoming list (Maglo-style) ── */
@@ -39,6 +45,7 @@ function renderTopbar(){
   $('adm-top').innerHTML=`<div class="greet">${greet}, <b>${esc(adminUser.name.split(' ')[0])}</b></div><div class="upill"><div class="av">${esc(ini(adminUser.name))}</div><div><b>${esc(adminUser.name)}</b><small>${owner?'Admin':'Staff'}</small></div></div>`;
   $('adm-top').querySelector('.upill').insertAdjacentHTML('beforebegin',thmBtn());
   const mb=$('mb-r');if(mb)mb.innerHTML=thmBtn()+`<div class="av" title="${esc(adminUser.name)}">${esc(ini(adminUser.name))}</div>`;
+  updateAbn();
 }
 function revenueChart(){
   const days=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);days.push(dstr(d))}
@@ -73,7 +80,7 @@ function renderUpcoming(){
 const tabsHtml=(items,cur,fn)=>items.map(([k,l])=>`<button class="tab ${cur===k?'on':''}" onclick="${fn}('${k}')">${l}</button>`).join('');
 function imgBox(src,label){return src?`<img class="idimg" src="${src}" alt="${esc(label)}" onerror="this.outerHTML='<div class=&quot;idph&quot;><span>This image is no longer available. It may have been deleted under the data-retention rules.</span></div>'">`:`<div class="idph"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg><div>${esc(label)}</div><small>Sample record — no image on file</small></div>`}
 
-/* ── rental timers (on-screen; IoT hardware planned) ── */
+/* ── rental timers (on-screen) ── */
 function timerInfo(r){
   if(r.endsAt==null)return{text:'OPEN',cls:'idle',done:false};
   const rem=Math.round((r.endsAt-Date.now())/1000);
@@ -107,7 +114,7 @@ function renderDashboard(){
   const pend=RESERVATIONS.filter(r=>r.status==='pending').length;
   const due=adminUser.role==='owner'?RESERVATIONS.filter(r=>r.refund&&r.refund.status==='pending'):[],refs=due.length,refAmt=due.reduce((a,r)=>a+r.fee,0);
   const st=(ic,l,v,s,cls)=>`<div class="stat ${cls||''}"><div class="ic">${ic}</div><div><div class="l">${l}</div><div class="v">${v}</div>${s?`<div class="s">${s}</div>`:''}</div></div>`;
-  $('dash-stats').innerHTML=st(`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg>`,"Today's Revenue",peso(rev),'','dark')+st(`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M9 2h6"/></svg>`,'Active Rentals',act,'')+st(`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M9 17h6l-2-9h3"/><path d="M6 14l3-7"/></svg>`,'Available Scooters',av,'of '+SC.length+' units')+st(`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>`,'Pending Reservations',pend,'Awaiting verification')+(refs?`<button class="stat stat-btn" onclick="showAP('reservations');setResTab('refunds')"><div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></div><div><div class="l">Refunds to Send</div><div class="v">${refs}</div><div class="s" style="color:var(--rd)">${peso(refAmt)} to return by GCash →</div></div></button>`:'');
+  $('dash-stats').innerHTML=st(`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg>`,"Today's Revenue",peso(rev),'','dark')+st(`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M9 2h6"/></svg>`,'Active Rentals',act,'')+st(`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M9 17h6l-2-9h3"/><path d="M6 14l3-7"/></svg>`,'Available Scooters',av,'of '+SC.length+' units')+st(`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>`,'Pending',pend,'Reservations to verify')+(refs?`<button class="stat stat-btn" onclick="showAP('reservations');setResTab('refunds')"><div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></div><div><div class="l">Refunds to Send</div><div class="v">${refs}</div><div class="s" style="color:var(--rd)">${peso(refAmt)} to return by GCash →</div></div></button>`:'');
   revenueChart();renderFleet();renderUpcoming();
   $('dash-rows').innerHTML=activeRows(false);
 }
@@ -118,7 +125,9 @@ const resBy=ref=>RESERVATIONS.find(r=>r.ref===ref);
 function setResTab(k){resCur=k;renderReservations()}
 function renderReservations(){
   const n=s=>RESERVATIONS.filter(r=>r.status===s).length;
-  $('res-tabs').innerHTML=tabsHtml([['pending','Pending ('+n('pending')+')'],['confirmed','Confirmed ('+n('confirmed')+')'],['rejected','Rejected ('+n('rejected')+')'],['expired','Expired ('+n('expired')+')'],['cancelled','Cancelled ('+n('cancelled')+')'],['refunds','Refunds to send ('+RESERVATIONS.filter(r=>r.refund&&r.refund.status==='pending').length+')'],['all','All ('+RESERVATIONS.length+')']],resCur,'setResTab');
+  const T=[['pending','Pending ('+n('pending')+')'],['confirmed','Confirmed ('+n('confirmed')+')'],['rejected','Rejected ('+n('rejected')+')'],['expired','Expired ('+n('expired')+')'],['cancelled','Cancelled ('+n('cancelled')+')'],['refunds','Refunds to send ('+RESERVATIONS.filter(r=>r.refund&&r.refund.status==='pending').length+')'],['all','All ('+RESERVATIONS.length+')']];
+  if(isPhone())T.splice(2,0,T.splice(5,1)[0]);
+  $('res-tabs').innerHTML=tabsHtml(T,resCur,'setResTab');
   const list=RESERVATIONS.filter(r=>resCur==='all'||(resCur==='refunds'?r.refund&&r.refund.status==='pending':r.status===resCur));
   $('res-list').innerHTML=list.length?list.map(resCard).join(''):`<div class="card empty">${resCur==='refunds'?'No refunds waiting to be sent.':'No '+(resCur==='all'?'':resCur+' ')+'reservations.'}</div>`;
 }
@@ -239,9 +248,9 @@ function renderAddRental(){
   }).join('');
   h+=`<div class="g2" style="margin-bottom:12px"><div class="fg"><label class="fl">Payment Method</label><select class="inp" onchange="onAdMethod(this.value)"><option value="cash" ${ad.method==='cash'?'selected':''}>Cash</option><option value="gcash" ${ad.method==='gcash'?'selected':''}>GCash</option></select></div><div class="fg"><label class="fl" id="ad-amtl">Total Amount</label><input class="inp" id="ad-amount" readonly style="font-size:16px"></div></div><div class="note n-or" id="ad-bd" style="margin-bottom:12px"></div>`;
   if(ad.method==='gcash')h+=`<div style="margin-bottom:12px"><label class="fl">GCash Proof of Payment <span class="req">*</span></label>${ad.proof?`<div class="upv"><img src="${ad.proof}" alt="Proof"><div class="t"><b>GCash Receipt Uploaded</b><span>${esc(ad.proofName)}</span></div><button class="btn-xs ic-dl" onclick="ad.proof='';ad.proofName='';renderAddRental()">Remove</button></div>`:`<div class="upz" onclick="$('ad-proof').click()"><b>Upload GCash Receipt</b><small>Screenshot or photo of payment — PNG, JPG</small></div>`}<input type="file" id="ad-proof" accept="image/*" class="hidden" onchange="onAdProof(this)"></div>`;
-  h+=`<div class="iot" style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><span style="font-size:10.5px;font-weight:700;color:var(--pt);text-transform:uppercase;letter-spacing:.5px">⏱ Rental Timer</span><span class="iotb"><svg class="hi hi-plug ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="up" d="M17 12l-5 -5l1.5 -1.5a3.536 3.536 0 1 1 5 5l-1.5 1.5z"/><path class="up" d="M18.5 5.5l2.5 -2.5"/><path class="low" d="M7 12l5 5l-1.5 1.5a3.536 3.536 0 1 1 -5 -5l1.5 -1.5z"/><path class="low" d="M3 21l2.5 -2.5"/><path class="low leg" d="M10 11l-2 2"/><path class="low leg" d="M13 14l-2 2"/></svg> Hardware Sync</span></div><div id="ad-iot"></div></div>
-  <div class="note n-am" style="margin-bottom:16px;font-size:11px">Late return policy: 15–30 min over adds 30-min rate. 45 min–1 hr over adds 1-hr rate.</div>
-  <div style="display:flex;gap:10px"><button class="btn btn-s" onclick="resetAd();rentalTab('active')">Cancel</button><button class="btn btn-p" onclick="startRental()">▶ Start Rental & Sync Timer</button></div>`;
+  h+=`<div class="iot" style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><span style="font-size:10.5px;font-weight:700;color:var(--pt);text-transform:uppercase;letter-spacing:.5px">⏱ Rental Timer</span></div><div id="ad-iot"></div></div>
+  <div class="note n-am" style="margin-bottom:16px;font-size:11px">Late return: first 14 min free · 15–44 min late adds the 30-min rate · 45–60 min late adds the 1-hr rate · each extra full hour adds the 1-hr rate.</div>
+  <div class="sticky-act" style="display:flex;gap:10px"><button class="btn btn-s" onclick="resetAd();rentalTab('active')">Cancel</button><button class="btn btn-p" onclick="startRental()">▶ Start Rental</button></div>`;
   $('ad-form').innerHTML=h;refreshAd();
 }
 function refreshAd(){
@@ -252,7 +261,7 @@ function refreshAd(){
   $('ad-amount').value=peso(due);
   $('ad-timeout').value=p.mins?(ad.timeIn?fmt12(addMins(ad.timeIn,p.mins)):'—'):'Open (Unlimited)';
   $('ad-bd').innerHTML=isRes?`${esc(p.name)} · Full total <b>${peso(total)}</b> − reservation fee paid via GCash <b>${peso(res.fee)}</b> = balance <b>${peso(due)}</b>`:`${esc(p.name)} · ${ad.n} scooter${ad.n>1?'s':''} · Regular <b>${peso(p.reg)}</b> | Discounted <b>${peso(p.disc)}</b>`;
-  $('ad-iot').innerHTML=p.mins?`<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><div class="tp">${fmtHMS(p.mins*60)}</div><div><div style="font-size:11px;font-weight:700;color:var(--pt)">Timer for ${ad.n} scooter${ad.n>1?'s':''}, set on Start Rental</div><div style="font-size:10.5px;color:var(--gr);margin-top:2px">The countdown starts as soon as the rental starts</div></div></div>`:`<div style="display:flex;align-items:center;gap:12px"><div class="tp">∞ Open</div><div style="font-size:11px;color:var(--gr)">Endless Ride — no countdown on the LCD</div></div>`;
+  $('ad-iot').innerHTML=p.mins?`<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><div class="tp">${fmtHMS(p.mins*60)}</div><div><div style="font-size:11px;font-weight:700;color:var(--pt)">Timer for ${ad.n} scooter${ad.n>1?'s':''}, set on Start Rental</div><div style="font-size:10.5px;color:var(--gr);margin-top:2px">The countdown starts as soon as the rental starts</div></div></div>`:`<div style="display:flex;align-items:center;gap:12px"><div class="tp">∞ Open</div><div style="font-size:11px;color:var(--gr)">Endless Ride — no countdown; start by 5 PM</div></div>`;
 }
 /* end rental / timer */
 let endRid=null,tmRid=null;
@@ -329,7 +338,7 @@ function openMaintModal(id,unit){
 
 /* ── Payments ── */
 let payCur='all';
-function setPayTab(k){payCur=k;renderPayments()}
+function setPayTab(k){payCur=k;payLim=25;renderPayments()}
 function payFilterRows(){
   const q=($('pay-q').value||'').toLowerCase();const f=$('pay-from').value;let t=$('pay-to').value;
   if(f&&t&&f>t){t=f;$('pay-to').value=t}
@@ -342,8 +351,10 @@ function setPayRange(k){
 }
 function renderPayments(){
   $('pay-tabs').innerHTML=tabsHtml([['all','All'],['GCash','GCash'],['Cash','Cash']],payCur,'setPayTab');
-  const rows=payFilterRows();
-  $('pay-rows').innerHTML=rows.map(p=>`<tr><td style="font-weight:600">${p.ref}</td><td>${esc(p.customer)}</td><td style="color:var(--gr);white-space:nowrap">${fmtDate(p.date)} · ${p.time}</td><td style="color:var(--gr)">${esc(p.pkg)}</td><td><span class="sp ${p.method==='GCash'?'sp-o':'sp-d'}">${p.method}</span></td><td><b>${peso(p.amount)}</b></td><td><span class="sp ${p.type==='Discounted'?'sp-w':p.type==='Reservation Fee'?'sp-o':p.type==='Overtime'?'sp-l':'sp-d'}">${p.type}</span></td><td><div class="acts"><button class="btn-xs ic-ed" onclick="viewPay('${p.ref}')">View</button>${p.receipt?`<button class="btn-xs ic-gn" onclick="payReceipt('${p.ref}')">Receipt</button>`:''}</div></td></tr>`).join('')||'<tr><td colspan="8" class="empty">No payments found for this filter.</td></tr>';
+  const rows=payFilterRows(),lim=isPhone()?payLim:Infinity;
+  $('pay-rows').innerHTML=rows.slice(0,lim).map(p=>`<tr><td style="font-weight:600">${p.ref}</td><td>${esc(p.customer)}</td><td style="color:var(--gr);white-space:nowrap">${fmtDate(p.date)} · ${p.time}</td><td style="color:var(--gr)">${esc(p.pkg)}</td><td><span class="sp ${p.method==='GCash'?'sp-o':'sp-d'}">${p.method}</span></td><td><b>${peso(p.amount)}</b></td><td><span class="sp ${p.type==='Discounted'?'sp-w':p.type==='Reservation Fee'?'sp-o':p.type==='Overtime'?'sp-l':'sp-d'}">${p.type}</span></td><td><div class="acts"><button class="btn-xs ic-ed" onclick="viewPay('${p.ref}')">View</button>${p.receipt?`<button class="btn-xs ic-gn" onclick="payReceipt('${p.ref}')">Receipt</button>`:''}</div></td></tr>`).join('')||'<tr><td colspan="8" class="empty">No payments found for this filter.</td></tr>';
+  {const mb=$('pay-more');if(mb){const left=rows.length-Math.min(rows.length,lim);mb.hidden=left<=0;mb.textContent=`Show ${Math.min(25,left)} more (${left} left)`}}
+  {const fb=$('pay-fbtn');if(fb){const n=[$('pay-from').value,$('pay-to').value].filter(Boolean).length;fb.innerHTML=SVGI('<polygon points="22 3 2 3 10 12.5 10 19 14 21 14 12.5 22 3"/>',16)+(n?' Dates set':' Filter')}}
   $('pay-sum').innerHTML=`<b>${rows.length}</b> transaction${rows.length===1?'':'s'} · Total <b>${peso(rows.reduce((x,p)=>x+p.amount,0))}</b>`;
 }
 function viewPay(ref){const p=PAYMENTS.find(x=>x.ref===ref);$('inf-title').textContent='Payment Details';$('inf-sub').textContent=p.ref;$('inf-body').innerHTML=[['Customer',p.customer],['Package',p.pkg],['Amount',peso(p.amount)],['Method',p.method],['Time',p.time],['Type',p.type]].map(([a,b])=>`<div class="sumrow"><span>${a}</span><span>${esc(b)}</span></div>`).join('');openM('infoModal')}
@@ -392,11 +403,13 @@ function exPreview(){
 async function doExport(){
   const y=parseInt($('ex-year').value),m=parseInt($('ex-month').value);
   if(!(y>2000&&y<2100)){toast('Enter a valid year.','err');return}
+  const xb=$('ex-btn');if(xb&&xb.disabled)return;setBusy(xb,true,'Exporting…');await new Promise(r=>setTimeout(r,40));
   try{
     const blob=buildSalesXlsx(y,m,$('ex-sap').value.trim());
     const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Sales-Report-'+y+'-'+pad(m)+'.xlsx';document.body.appendChild(a);a.click();a.remove();
     setTimeout(()=>URL.revokeObjectURL(a.href),4000);closeM('exportModal');toast('Sales report exported ✓');
   }catch(err){console.error(err);toast('Could not create the Excel file.','err')}
+  finally{setBusy(xb,false)}
 }
 function buildSalesXlsx(year,month,sap){
   const files=zipRead(b64Bytes(XLSX_TPL)),td=new TextDecoder(),te=new TextEncoder();
@@ -478,7 +491,7 @@ function viewReport(i){const r=window._reps[i];$('inf-title').textContent=r[0];$
 
 /* ── Packages (owner) ── */
 function renderPkgAdmin(){
-  $('pk-grid').innerHTML=PACKAGES.map(p=>`<div class="card pkc"><div><b style="font:700 14px var(--font)">${esc(p.name)}</b><div class="hint">Duration: ${durLabel(p.mins)}</div></div><div class="g2"><label class="pbx" for="pk-reg-${p.key}"><span>Regular Rate</span><div>₱<input type="number" min="1" inputmode="numeric" id="pk-reg-${p.key}" value="${p.reg}" aria-label="${esc(p.name)} regular rate in pesos"></div></label><label class="pbx" for="pk-disc-${p.key}" style="background:var(--pl)"><span style="color:var(--pt)">Senior/PWD/Student</span><div>₱<input type="number" min="1" inputmode="numeric" id="pk-disc-${p.key}" value="${p.disc}" aria-label="${esc(p.name)} discounted rate in pesos"></div></label></div><div style="display:flex;gap:8px;align-items:center"><button class="btn btn-d btn-sm" onclick="deletePkg('${p.key}')">Delete</button><div style="display:flex;gap:8px;margin-left:auto"><button class="btn btn-s btn-sm" onclick="renderPkgAdmin()">Reset</button><button class="btn btn-p btn-sm" onclick="savePkg('${p.key}')">Save</button></div></div></div>`).join('');
+  $('pk-grid').innerHTML=PACKAGES.map(p=>`<div class="card pkc"><div><b style="font:700 14px var(--font)">${esc(p.name)}</b><div class="hint">Duration: ${durLabel(p.mins)}</div></div><div class="g2"><label class="pbx" for="pk-reg-${p.key}"><span>Regular Rate</span><div>₱<input type="number" min="1" inputmode="numeric" id="pk-reg-${p.key}" value="${p.reg}" aria-label="${esc(p.name)} regular rate in pesos"></div></label><label class="pbx" for="pk-disc-${p.key}" style="background:var(--pl)"><span style="color:var(--pt)">Discounted Rate</span><div>₱<input type="number" min="1" inputmode="numeric" id="pk-disc-${p.key}" value="${p.disc}" aria-label="${esc(p.name)} discounted rate in pesos"></div></label></div><div style="display:flex;gap:8px;align-items:center"><button class="btn btn-d btn-sm" onclick="deletePkg('${p.key}')">Delete</button><div style="display:flex;gap:8px;margin-left:auto"><button class="btn btn-s btn-sm" onclick="renderPkgAdmin()">Reset</button><button class="btn btn-p btn-sm" onclick="savePkg('${p.key}')">Save</button></div></div></div>`).join('');
   $('pk-hist').innerHTML=PKG_HIST.map(h=>`<tr><td style="color:var(--gr)">${h.date}</td><td>${esc(h.pkg)}</td><td>${h.by}</td><td>${peso(h.or)}</td><td>${peso(h.nr)}</td><td>${peso(h.od)}</td><td>${peso(h.nd)}</td></tr>`).join('');
 }
 function syncPkgViews(){renderBookPackages();renderPublicPackages()}
@@ -545,8 +558,9 @@ async function confirmEnd(){
   if(due&&method==='gcash'){const gRef=($('end-ref').value||'').replace(/\D/g,'');
     const okF=!!endProof;$('e-end-file').classList.toggle('show',!okF);const okR=setErr('end-ref',!/^\d{10,20}$/.test(gRef));if(!okF||!okR)return;
     const fd=new FormData();fd.append('method','gcash');fd.append('gcashRef',gRef);fd.append('proof',await dataUrlToBlob(endProof.data),endProof.name||'receipt.jpg');req={method:'POST',form:fd}}
-  closeM('endModal');endRid=null;endProof=null;
-  const out=await act(()=>api('/api/rentals/'+id+'/end',req));
+  const eb=$('end-btn');if(eb&&eb.disabled)return;setBusy(eb,true,'Ending…');let out;
+  try{out=await act(()=>api('/api/rentals/'+id+'/end',req))}finally{setBusy(eb,false)}
+  if(!out)return;closeM('endModal');endRid=null;endProof=null;
   if(out)toast(out.overtime>0?`✓ ${r?r.unit:'Scooter'} rental ended — overtime fee ${peso(out.overtime)} recorded (${method==='gcash'?'GCash':'Cash'})`:`✓ ${r?r.unit:'Scooter'} rental ended — timer stopped`);
 }
 async function applyTimer(){
@@ -605,3 +619,61 @@ async function sendAi(){
   aiBusy=false;box.scrollTop=box.scrollHeight;
 }
 
+
+/* ═════════ PHONE & TABLET LAYER (below 900px; desktop is unchanged) ═════════ */
+const isPhone=()=>window.matchMedia('(max-width:899px)').matches;
+const MORE_AP=['payments','analytics','packages'];
+const SVGI=(d,w)=>`<svg width="${w||22}" height="${w||22}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const MORE_IC='<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>';
+const LOGOUT_IC='<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>';
+function buildAbn(){
+  if(!adminUser)return;const owner=adminUser.role==='owner',adm=$('admin');
+  let nav=$('abn');if(!nav){nav=document.createElement('nav');nav.id='abn';nav.className='abn';nav.setAttribute('aria-label','Management sections');adm.appendChild(nav)}
+  const item=(id,l)=>`<button type="button" class="abn-i" data-ap="${id}" onclick="${id==='more'?'toggleAbnMore()':`showAP('${id}')`}"${id==='more'?' aria-haspopup="true" aria-expanded="false" aria-controls="abn-more"':''}><span class="abn-ic">${SVGI(id==='more'?MORE_IC:ICONS[id])}<span class="abn-n" data-n="${id}" hidden></span></span><span class="abn-l">${l}</span></button>`;
+  nav.innerHTML=item('dashboard','Home')+item('reservations','Bookings')+item('rentals','Rentals')+item('scooters','Scooters')+item('more','More');
+  let sh=$('abn-more');if(!sh){sh=document.createElement('div');sh.id='abn-more';sh.className='abn-sheet';sh.hidden=true;adm.appendChild(sh);
+    const ov=document.createElement('div');ov.id='abn-ov';ov.className='abn-ov';ov.hidden=true;ov.onclick=closeAbnMore;adm.appendChild(ov)}
+  const row=(id,l,sub)=>`<button type="button" class="abn-row" data-ap="${id}" onclick="showAP('${id}')"><span class="abn-ric">${SVGI(ICONS[id],20)}</span><span><b>${l}</b><small>${sub}</small></span></button>`;
+  sh.setAttribute('role','menu');sh.setAttribute('aria-label','More sections');
+  sh.innerHTML=`<div class="abn-grab" aria-hidden="true"></div><div class="abn-who"><div class="av">${esc(ini(adminUser.name))}</div><div><b>${esc(adminUser.name)}</b><small>${owner?'Admin':'Staff'}</small></div></div>`
+   +row('payments','Payments','Transactions, receipts, Excel export')
+   +(owner?row('analytics','Analytics','Charts, AI assistant, reports')+row('packages','Packages','Ride prices and price history'):'')
+   +`<button type="button" class="abn-row abn-out" onclick="adminLogout()"><span class="abn-ric">${SVGI(LOGOUT_IC,20)}</span><span><b>Log Out</b><small>End this session on this device</small></span></button>`;
+  updateAbn();
+}
+function updateAbn(){
+  if(!$('abn')||!adminUser)return;const {pend,refs}=alertsCount(),act=RENTALS.filter(r=>r.status==='active').length;
+  const set=(id,n,lbl)=>{const e=document.querySelector(`#abn [data-n="${id}"]`);if(!e)return;e.hidden=!n;e.textContent=n>99?'99+':n;const b=e.closest('button');if(b)b.setAttribute('aria-label',b.querySelector('.abn-l').textContent+(n?` (${n} ${lbl})`:''))};
+  set('reservations',pend+refs,pend+refs===1?'needs action':'need action');set('rentals',act,'active');
+}
+function toggleAbnMore(open){
+  const sh=$('abn-more'),ov=$('abn-ov'),b=document.querySelector('#abn [data-ap="more"]');if(!sh)return;
+  const on=open===undefined?sh.hidden:open;sh.hidden=!on;ov.hidden=!on;if(b)b.setAttribute('aria-expanded',on);
+  if(on){const f=sh.querySelector('.abn-row');if(f)f.focus()}
+}
+function closeAbnMore(){const sh=$('abn-more');if(sh&&!sh.hidden)toggleAbnMore(false)}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('abn-more')&&!$('abn-more').hidden){closeAbnMore();const b=document.querySelector('#abn [data-ap="more"]');if(b)b.focus()}});
+window.addEventListener('popstate',e=>{
+  if(!adminUser||$('admin').classList.contains('hidden'))return;
+  const open=document.querySelector('.modal.open');if(open){closeM(open.id);try{history.pushState({ap:curAP},'')}catch(x){}return}
+  if(e.state&&e.state.ap)showAP(e.state.ap,'pop');
+});
+/* tables become labelled cards on phones: copy each column title onto its cells */
+function labelTables(root){
+  (root||document).querySelectorAll('#admin table.dt').forEach(t=>{
+    const hs=[...t.querySelectorAll('thead th')].map(th=>th.textContent.trim());
+    t.querySelectorAll('tbody tr').forEach(tr=>[...tr.children].forEach((td,i)=>{if(!td.hasAttribute('colspan')&&hs[i]&&td.dataset.label!==hs[i])td.dataset.label=hs[i]}));
+  });
+}
+new MutationObserver(ms=>{if(ms.some(m=>m.target.tagName==='TBODY'))labelTables()}).observe($('admScroll'),{childList:true,subtree:true});
+/* keep the selected tab visible in a scrolling tab bar, with a fade on the side that has more */
+function tabFade(el){const more=el.scrollWidth>el.clientWidth+2;el.classList.toggle('fade-r',more&&el.scrollLeft+el.clientWidth<el.scrollWidth-4);el.classList.toggle('fade-l',more&&el.scrollLeft>4)}
+new MutationObserver(ms=>ms.forEach(m=>{const t=m.target.closest&&m.target.closest('.tabs');if(!t)return;
+  if(!t.dataset.fw){t.dataset.fw=1;t.addEventListener('scroll',()=>tabFade(t),{passive:true})}
+  const on=t.querySelector('.tab.on');if(on&&isPhone()){const l=on.offsetLeft-t.offsetLeft,r=l+on.offsetWidth;if(l<t.scrollLeft||r>t.scrollLeft+t.clientWidth)t.scrollLeft=Math.max(0,l-24)}
+  requestAnimationFrame(()=>tabFade(t))})).observe($('admScroll'),{childList:true,subtree:true});
+window.addEventListener('resize',()=>document.querySelectorAll('#admin .tabs').forEach(tabFade));
+/* payments: filters fold away on phones */
+function togglePayFilter(){const f=document.querySelector('#ap-payments .pf'),b=$('pay-fbtn');if(!f)return;const on=!f.classList.contains('open');f.classList.toggle('open',on);if(b)b.setAttribute('aria-expanded',on)}
+let payLim=25;
+labelTables();
