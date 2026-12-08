@@ -1068,6 +1068,47 @@ body.hx-seen .hx-in>*,body.hx-seen .hx-glow{animation:none!important}
   @keyframes fadeOut{to{opacity:0}}
 }
 @media(min-width:600px) and (max-width:899px){@keyframes sheetDown{to{transform:translate(-50%,100%)}}}
+
+/* ═════ Revenue chart (monthly) ═════ */
+html{caret-color:transparent}
+input,textarea,select,[contenteditable]{caret-color:auto}
+.rv-ctl{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.rv-tot{font-size:12.5px;color:var(--a-muted)}.rv-tot b{color:var(--dk);font:700 14px var(--font)}
+.mswitch{display:inline-flex;align-items:center;gap:2px;background:var(--a-soft);border-radius:10px;padding:3px}
+.mswitch span{font:600 12.5px var(--font2);color:var(--dk);min-width:108px;text-align:center}
+.mswitch button{width:30px;height:30px;border:none;background:none;border-radius:8px;font-size:18px;line-height:1;color:var(--dk);cursor:pointer;transition:background-color .15s}
+.mswitch button:hover:not(:disabled){background:var(--wh)}
+.mswitch button:disabled{opacity:.3;cursor:default}
+.rv-wrap{position:relative;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.rv-wrap svg{display:block;overflow:visible}
+.chartbox .ax{fill:var(--a-muted);font:11.5px var(--font2)}
+.rv-line{fill:none;stroke:var(--p);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.rv-line.an{stroke-dasharray:1;stroke-dashoffset:1;animation:rvDraw .9s cubic-bezier(.4,0,.2,1) forwards}
+.rv-area.an{opacity:0;animation:rvFade .5s .45s ease-out forwards}
+@keyframes rvDraw{to{stroke-dashoffset:0}}@keyframes rvFade{to{opacity:1}}
+.rv-today{fill:var(--wh);stroke:var(--pt);stroke-width:2.5}
+.rv-guide{stroke:var(--a-muted);stroke-width:1;stroke-dasharray:3 4;opacity:.55}
+.rv-x,.rv-p{transition:transform .18s cubic-bezier(.4,0,.2,1),opacity .15s;pointer-events:none}
+.rv-p circle{fill:var(--wh);stroke:var(--pt);stroke-width:3;filter:drop-shadow(0 2px 4px rgba(0,0,0,.18))}
+.rv-tip{position:absolute;left:0;top:0;pointer-events:none;background:var(--dk);color:#fff;border-radius:10px;padding:7px 11px;box-shadow:0 8px 24px rgba(0,0,0,.18);opacity:0;transition:transform .18s cubic-bezier(.4,0,.2,1),opacity .15s;white-space:nowrap;display:flex;flex-direction:column;gap:1px;min-width:96px}
+.rv-tip.on{opacity:1}
+.rv-tip small{font-size:11.5px;opacity:.75}.rv-tip b{font:700 15px var(--font)}.rv-tip span{font-size:11.5px;opacity:.75}
+[data-theme=dark] .rv-tip{background:#f4f4f5;color:#111}
+.rv-hit{position:absolute;top:0;cursor:crosshair;outline:none;border-radius:8px;touch-action:pan-y}
+.rv-hit:focus-visible{box-shadow:0 0 0 2px var(--pt)}
+/* Analytics bars: clean selection, value label above the chosen bar */
+.chart .col{position:relative}
+.chart .col:focus-visible{box-shadow:none}
+.chart .col:focus-visible i{outline:2px solid var(--pt);outline-offset:2px}
+.chart .col .bv{position:absolute;left:50%;transform:translate(-50%,4px);font:700 11.5px var(--font2);color:var(--dk);white-space:nowrap;opacity:0;animation:bvIn .2s ease-out forwards;pointer-events:none}
+@keyframes bvIn{to{opacity:1;transform:translate(-50%,0)}}
+.chart .col i.h{transition:background-color .2s}
+@media(max-width:899px){
+  .rv-ctl{width:100%;justify-content:space-between;gap:8px}
+  .mswitch button{width:40px;height:40px}
+  .rv-tip small,.rv-tip span{font-size:12px}
+  #admin .chartbox .ax{font-size:12px}
+}
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "LocalBusiness", "name": "Let's Ride Scooter Rental", "url": "https://smartride-deploy.vercel.app/", "image": "https://smartride-deploy.vercel.app/img/og-image.png", "address": {"@type": "PostalAddress", "streetAddress": "Ayala Malls Fairview Terraces", "addressLocality": "Quezon City", "addressCountry": "PH"}, "priceRange": "₱125–₱750", "telephone": "+639152175526", "sameAs": ["https://www.facebook.com/letsridescooterrental"]}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Do I need to book online?", "acceptedAnswer": {"@type": "Answer", "text": "No — walk-ins are welcome while scooters are free. Booking online holds your scooters for the date and time you choose, so you skip the line."}}, {"@type": "Question", "name": "How do I book a scooter?", "acceptedAnswer": {"@type": "Answer", "text": "Sign in, choose a package, date, time and number of scooters, then pay the ₱100-per-scooter reservation fee by GCash and upload your receipt. It takes about two minutes."}}, {"@type": "Question", "name": "How can I contact you?", "acceptedAnswer": {"@type": "Answer", "text": "Message us on WhatsApp (+63 915 217 5526) or our Facebook page, email us, or visit our counter at Ayala Malls Fairview Terraces. We reply during opening hours, 11:00 AM to 8:00 PM."}}, {"@type": "Question", "name": "Can I book for a group?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Pick how many scooters you need on the first step. Your account is the contact for the whole booking; rider names are optional unless a rider claims a discount."}}, {"@type": "Question", "name": "How will I know my booking is confirmed?", "acceptedAnswer": {"@type": "Answer", "text": "We check your GCash receipt and email you, usually within 30 minutes during our opening hours (11:00 AM – 8:00 PM). You can also follow the status in My Bookings."}}, {"@type": "Question", "name": "How much is the reservation fee?", "acceptedAnswer": {"@type": "Answer", "text": "₱100 per scooter, paid by GCash when you book. It is deducted from your total, and you pay the balance at our counter."}}, {"@type": "Question", "name": "How do I pay the balance?", "acceptedAnswer": {"@type": "Answer", "text": "At our counter when you pick up your scooter, by cash or GCash."}}, {"@type": "Question", "name": "What GCash details do I need to enter?", "acceptedAnswer": {"@type": "Answer", "text": "The GCash number you paid from, the name on that account and the reference number printed on your receipt. We use them to match your payment and, if needed, to send a refund back."}}, {"@type": "Question", "name": "Can I get a refund?", "acceptedAnswer": {"@type": "Answer", "text": "If we reject your booking or don't confirm it before your date, your fee is refunded in full to the GCash number you paid from. There is no refund for cancellations, no-shows, or if the GCash receipt wasn't a valid payment. See our Booking Policies."}}, {"@type": "Question", "name": "How long does a refund take?", "acceptedAnswer": {"@type": "Answer", "text": "Usually 24–48 hours. My Bookings shows Refund pending, then Refunded with the GCash reference once it has been sent, and we email you too."}}, {"@type": "Question", "name": "What are your hours?", "acceptedAnswer": {"@type": "Answer", "text": "We're open 11:00 AM to 8:00 PM, and every ride must end by 8:00 PM. Latest start times: Fast Half Ride 7:30 PM, Power Hour Ride 7:00 PM, Triple Play and Endless Ride 5:00 PM."}}, {"@type": "Question", "name": "What if I return the scooter late?", "acceptedAnswer": {"@type": "Answer", "text": "Under 15 minutes late is free. After that, overtime is added — see the table in our Booking Policies."}}, {"@type": "Question", "name": "Can I change or cancel my booking?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Sign in and open My Bookings to move it to another date or time, or to cancel, any time before your ride starts. A cancelled booking's fee is not refunded."}}, {"@type": "Question", "name": "Who can get the discounted rate?", "acceptedAnswer": {"@type": "Answer", "text": "Senior Citizens, PWDs and Students. Pick the discount for that rider when booking and upload a photo of a valid ID. Bring the same ID when you pick up your scooter."}}, {"@type": "Question", "name": "What happens to my ID photo?", "acceptedAnswer": {"@type": "Answer", "text": "Only our staff and the owner can see it, and only to check your discount. It is permanently deleted as soon as your booking is confirmed or rejected."}}, {"@type": "Question", "name": "How is my personal data protected?", "acceptedAnswer": {"@type": "Answer", "text": "We follow the Data Privacy Act of 2012 (RA 10173): we collect only what a booking needs, keep it private, and erase it on a fixed schedule. Read our Privacy Notice."}}]}]}</script>
 </head>
@@ -1303,7 +1344,7 @@ body.hx-seen .hx-in>*,body.hx-seen .hx-glow{animation:none!important}
         <div class="aph"><h1>Dashboard</h1><p>Live overview of today's operations.</p></div>
         <div class="dash-grid"><div class="dash-main">
         <div class="stats" id="dash-stats"></div>
-        <div class="card dash-chart"><div class="ch"><b>Revenue</b><div class="lg"><span><i class="o"></i>Revenue</span><span class="muted">Last 7 days</span></div></div><div id="dash-chart" class="chartbox"></div></div>
+        <div class="card dash-chart"><div class="ch"><b>Revenue</b><div class="rv-ctl" id="rv-ctl"></div></div><div id="dash-chart" class="chartbox"></div></div>
         <div class="card"><div class="ch"><b>Active Rental Transactions</b><button class="btn btn-p btn-sm" onclick="showAP('rentals');rentalTab('addrental')">New Rental</button></div>
         <div class="tw"><table class="dt"><thead><tr><th>#</th><th>Customer</th><th>Scooter</th><th>Package</th><th>Time In</th><th>Time Out</th><th>Timer</th><th>Amount</th><th>Status</th></tr></thead><tbody id="dash-rows"></tbody></table></div></div>
         </div>
@@ -1900,7 +1941,7 @@ async function _doLogin(){
   }catch(e){if(e.status===401)$('lg-fail').classList.remove('hidden');else toast(e.message,'err')}
 }
 /* the management screens' code is a separate file, fetched only for staff and owner accounts */
-const STAFF_JS='/staff.js?v=20261208r';let staffP=null;
+const STAFF_JS='/staff.js?v=20261208t';let staffP=null;
 function loadStaffCode(){return staffP||(staffP=new Promise((ok,no)=>{const sc=document.createElement('script');sc.src=STAFF_JS;
   sc.onload=()=>{window.__staffLoaded=true;document.querySelectorAll('img[data-src]').forEach(i=>{i.src=i.dataset.src});ok()};sc.onerror=()=>{staffP=null;no(new Error('Could not load the management screens. Check your connection and try again.'))};document.head.appendChild(sc)}))}
 async function onSignedIn(u,quiet){

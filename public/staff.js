@@ -47,30 +47,53 @@ function renderTopbar(){
   const mb=$('mb-r');if(mb)mb.innerHTML=thmBtn()+`<div class="av" title="${esc(adminUser.name)}">${esc(ini(adminUser.name))}</div>`;
   updateAbn();
 }
-let dashSel=6,dashPicked=false;
-function dashPick(i,kb){dashSel=i;dashPicked=true;revenueChart();if(!kb)return;const h=document.querySelector(`#dash-chart [data-day="${i}"]`);if(h)h.focus({preventScroll:true})}
-function dashKey(e,i){if(e.key==='Enter'||e.key===' '){e.preventDefault();dashPick(i,1)}else if(e.key==='ArrowRight'&&i<6){e.preventDefault();dashPick(i+1,1)}else if(e.key==='ArrowLeft'&&i>0){e.preventDefault();dashPick(i-1,1)}}
+/* Revenue chart: one month at a time, drawn at its real width; hover or tap a day to see its total */
+let rvMonth=null,rvSel=null,rvPinned=false,rvDrawn='';
+function rvShift(d){const m=rvMonth||{y:new Date().getFullYear(),m:new Date().getMonth()};let mm=m.m+d,yy=m.y;if(mm<0){mm=11;yy--}if(mm>11){mm=0;yy++}
+  const now=new Date();if(yy>now.getFullYear()||(yy===now.getFullYear()&&mm>now.getMonth()))return;rvMonth={y:yy,m:mm};rvSel=null;rvPinned=false;revenueChart()}
 function revenueChart(){
-  const days=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);days.push(dstr(d))}
-  const vals=days.map(d=>PAYMENTS.filter(p=>p.date===d).reduce((a,p)=>a+p.amount,0));
-  const cnt=days.map(d=>PAYMENTS.filter(p=>p.date===d).length);
-  const box=$('dash-chart'),ph=typeof isPhone==='function'&&isPhone();
-  /* on phones the chart is drawn at its real width so its labels keep their size */
-  const W=ph?Math.max(260,Math.round(box.clientWidth-24)):640,H=ph?190:210,L=ph?38:44,R=12,T=24,B=30,max=Math.max(100,...vals),step=Math.pow(10,Math.floor(Math.log10(max))),top=Math.ceil(max/step)*step;
-  const x=i=>L+i*(W-L-R)/6,y=v=>T+(H-T-B)*(1-v/top);
-  const pts=vals.map((v,i)=>[x(i),y(v)]);
-  let d=`M${pts[0][0]},${pts[0][1]}`;for(let i=0;i<pts.length-1;i++){const p0=pts[i-1]||pts[i],p1=pts[i],p2=pts[i+1],p3=pts[i+2]||p2;const c1=[p1[0]+(p2[0]-p0[0])/6,p1[1]+(p2[1]-p0[1])/6],c2=[p2[0]-(p3[0]-p1[0])/6,p2[1]-(p3[1]-p1[1])/6];d+=` C${c1[0].toFixed(1)},${Math.min(y(0),c1[1]).toFixed(1)} ${c2[0].toFixed(1)},${Math.min(y(0),c2[1]).toFixed(1)} ${p2[0]},${p2[1]}`}
-  const grid=[0,.25,.5,.75,1].map(f=>{const v=top*f,yy=y(v);return `<line class="gl" x1="${L}" x2="${W-R}" y1="${yy}" y2="${yy}"/><text class="ax" x="${L-8}" y="${yy+4}" text-anchor="end">${v>=1000?(v/1000)+'k':v}</text>`}).join('');
-  const S=dashSel,dl=i=>i===6?'Today':fmtDate(days[i]).replace(/,? \d{4}$/,'');
-  const lab=days.map((dd,i)=>`<text class="ax ${i===S?'on':''}" x="${x(i)}" y="${H-8}" text-anchor="middle">${i===6?'Today':fmtDate(dd)}</text>`).join('');
-  const tx=x(S),ty=y(vals[S]),tip=dashPicked?`${dl(S)} · ${peso(vals[S])}`:peso(vals[S]),tw=tip.length*(ph?7.4:7)+16,tl=(ph||dashPicked)?Math.min(W-tw-2,Math.max(2,tx-tw/2)):tx-tw/2;
-  const cw=(W-L-R)/6,hits=days.map((dd,i)=>`<rect class="hit" data-day="${i}" x="${Math.max(0,x(i)-cw/2)}" y="0" width="${cw}" height="${H}" tabindex="${i===S?0:-1}" role="button" aria-pressed="${i===S}" aria-label="${dl(i)}: ${peso(vals[i])} from ${cnt[i]} payment${cnt[i]===1?'':'s'}" onclick="dashPick(${i})" onkeydown="dashKey(event,${i})"/>`).join('');
-  $('dash-chart').innerHTML=`<svg viewBox="0 0 ${W} ${H}" aria-label="Revenue for the last 7 days. Select a day to see its total.">
-    ${grid}<rect x="${tx-18}" y="${T}" width="36" height="${H-T-B}" rx="8" fill="var(--a-soft)"/>
-    <path d="${d} L${x(6)},${y(0)} L${x(0)},${y(0)} Z" fill="rgba(239,169,69,.12)"/><path d="${d}" fill="none" stroke="var(--p)" stroke-width="3" stroke-linecap="round"/>
-    <circle cx="${tx}" cy="${ty}" r="5" fill="var(--wh)" stroke="var(--pt)" stroke-width="3"/>
-    <g class="tip"><rect x="${tl}" y="${Math.max(0,ty-34)}" width="${tw}" height="22" rx="6"/><text x="${tl+tw/2}" y="${Math.max(0,ty-34)+15}" text-anchor="middle">${tip}</text></g>${lab}${hits}</svg>
-    <div class="sr-only" aria-live="polite">${dashPicked?`${dl(S)}: ${peso(vals[S])} from ${cnt[S]} payment${cnt[S]===1?'':'s'}`:''}</div>`;
+  const now=new Date(),cur=rvMonth||{y:now.getFullYear(),m:now.getMonth()},isCur=cur.y===now.getFullYear()&&cur.m===now.getMonth();
+  const nd=new Date(cur.y,cur.m+1,0).getDate(),last=isCur?now.getDate():nd;
+  const days=[...Array(nd)].map((_,i)=>`${cur.y}-${pad(cur.m+1)}-${pad(i+1)}`);
+  const byDay={};PAYMENTS.forEach(p=>{if(p.date&&p.date.startsWith(days[0].slice(0,8))){const k=p.date;(byDay[k]=byDay[k]||{v:0,n:0});byDay[k].v+=p.amount;byDay[k].n++}});
+  const vals=days.map(d=>(byDay[d]||{v:0}).v),cnt=days.map(d=>(byDay[d]||{n:0}).n),total=vals.reduce((a,v)=>a+v,0);
+  const monthName=new Date(cur.y,cur.m,1).toLocaleDateString('en-US',{month:'long',year:'numeric'});
+  const firstMonth=(()=>{const ds=PAYMENTS.map(p=>p.date).filter(Boolean).sort();return ds.length?ds[0].slice(0,7):days[0].slice(0,7)})();
+  const canPrev=days[0].slice(0,7)>firstMonth,canNext=!isCur;
+  const ctl=$('rv-ctl');if(ctl)ctl.innerHTML=`<span class="rv-tot"><b>${peso(total)}</b> ${isCur?'so far this month':'in '+new Date(cur.y,cur.m,1).toLocaleDateString('en-US',{month:'long'})}</span><div class="mswitch"><button type="button" aria-label="Previous month" ${canPrev?'':'disabled'} onclick="rvShift(-1)">‹</button><span>${monthName}</span><button type="button" aria-label="Next month" ${canNext?'':'disabled'} onclick="rvShift(1)">›</button></div>`;
+  const box=$('dash-chart'),ph=isPhone(),W=Math.max(260,Math.round(box.clientWidth-(ph?24:24))),H=ph?200:230,L=ph?40:48,R=14,T=16,B=28;
+  const max=Math.max(100,...vals),step=Math.pow(10,Math.floor(Math.log10(max))),top=Math.ceil(max/step)*step;
+  const x=i=>L+i*(W-L-R)/(nd-1),y=v=>T+(H-T-B)*(1-v/top);
+  const pts=vals.slice(0,last).map((v,i)=>[x(i),y(v)]);
+  let d=pts.length?`M${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)}`:'';
+  for(let i=0;i<pts.length-1;i++){const p0=pts[i-1]||pts[i],p1=pts[i],p2=pts[i+1],p3=pts[i+2]||p2;const c1=[p1[0]+(p2[0]-p0[0])/6,Math.min(y(0),p1[1]+(p2[1]-p0[1])/6)],c2=[p2[0]-(p3[0]-p1[0])/6,Math.min(y(0),p2[1]-(p3[1]-p1[1])/6)];d+=` C${c1[0].toFixed(1)},${c1[1].toFixed(1)} ${c2[0].toFixed(1)},${c2[1].toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`}
+  const fmtK=v=>v>=1000?(+(v/1000).toFixed(2))+'k':v;
+  const grid=[0,.25,.5,.75,1].map(f=>{const v=top*f,yy=y(v).toFixed(1);return `<line class="gl" x1="${L}" x2="${W-R}" y1="${yy}" y2="${yy}"/><text class="ax" x="${L-10}" y="${+yy+4}" text-anchor="end">${fmtK(v)}</text>`}).join('');
+  const tick=ph?[1,8,15,22,nd]:[1,5,10,15,20,25,nd];const mon=new Date(cur.y,cur.m,1).toLocaleDateString('en-US',{month:'short'});
+  const lab=[...new Set(tick)].map(n=>`<text class="ax${isCur&&n===last?' on':''}" x="${x(n-1).toFixed(1)}" y="${H-6}" text-anchor="${n===1?'start':n===nd?'end':'middle'}">${n===1?mon+' 1':n}</text>`).join('');
+  const key=`${cur.y}-${cur.m}-${W}`,anim=rvDrawn!==key;rvDrawn=key;
+  const lp=pts.length?pts[pts.length-1]:[L,y(0)];
+  box.innerHTML=`<div class="rv-wrap"><svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true">
+    <defs><linearGradient id="rvG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EFA945" stop-opacity=".28"/><stop offset="1" stop-color="#EFA945" stop-opacity="0"/></linearGradient></defs>
+    ${grid}${pts.length?`<path class="rv-area${anim?' an':''}" d="${d} L${lp[0].toFixed(1)},${y(0)} L${x(0)},${y(0)} Z" fill="url(#rvG)"/><path class="rv-line${anim?' an':''}" d="${d}" pathLength="1"/>`:''}
+    ${isCur&&pts.length?`<circle class="rv-today" cx="${lp[0].toFixed(1)}" cy="${lp[1].toFixed(1)}" r="4"/>`:''}
+    <g class="rv-x" style="opacity:0"><line class="rv-guide" x1="0" x2="0" y1="${T}" y2="${y(0)}"/></g>
+    <g class="rv-p" style="opacity:0"><circle r="6"/></g>${lab}</svg>
+    <div class="rv-tip" role="status" aria-live="polite"></div>
+    <div class="rv-hit" tabindex="0" role="slider" aria-label="Daily revenue for ${monthName}. Use the arrow keys to move between days." aria-valuemin="1" aria-valuemax="${last}" aria-valuenow="${rvSel==null?last:rvSel+1}" style="left:${L-8}px;width:${W-L-R+16}px;height:${H-B+6}px"></div></div>`;
+  const hit=box.querySelector('.rv-hit'),tip=box.querySelector('.rv-tip'),gx=box.querySelector('.rv-x'),gp=box.querySelector('.rv-p');
+  const show=i=>{if(i==null){tip.classList.remove('on');gx.style.opacity=0;gp.style.opacity=0;tip.textContent='';return}
+    i=Math.max(0,Math.min(last-1,i));const px=x(i),py=y(vals[i]);
+    gx.style.transform=`translateX(${px}px)`;gx.style.opacity=1;gp.style.transform=`translate(${px}px,${py}px)`;gp.style.opacity=1;
+    const dt=new Date(cur.y,cur.m,i+1);tip.innerHTML=`<small>${dt.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})}${isCur&&i===last-1?' · Today':''}</small><b>${peso(vals[i])}</b><span>${cnt[i]} payment${cnt[i]===1?'':'s'}</span>`;
+    const tw=tip.offsetWidth||120,left=Math.min(W-tw-4,Math.max(4,px-tw/2)),top=Math.max(0,py-tip.offsetHeight-14);
+    tip.style.transform=`translate(${left}px,${top}px)`;tip.classList.add('on');hit.setAttribute('aria-valuenow',i+1);hit.setAttribute('aria-valuetext',`${dt.toLocaleDateString('en-US',{month:'short',day:'numeric'})}: ${peso(vals[i])}, ${cnt[i]} payments`)};
+  const at=e=>{const r=hit.getBoundingClientRect();return Math.round((e.clientX-r.left-8)/((W-L-R)/(nd-1)))};
+  hit.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&!rvPinned)show(at(e))});
+  hit.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'&&!rvPinned)show(null)});
+  hit.addEventListener('pointerdown',e=>{e.preventDefault();const i=Math.max(0,Math.min(last-1,at(e)));if(rvPinned&&rvSel===i){rvPinned=false;rvSel=null;show(null)}else{rvSel=i;rvPinned=true;show(i)}});
+  hit.addEventListener('keydown',e=>{const k=e.key;let i=rvSel==null?last-1:rvSel;if(k==='ArrowRight')i++;else if(k==='ArrowLeft')i--;else if(k==='Home')i=0;else if(k==='End')i=last-1;else if(k==='Escape'){rvPinned=false;rvSel=null;show(null);return}else return;e.preventDefault();rvSel=Math.max(0,Math.min(last-1,i));rvPinned=true;show(rvSel)});
+  if(rvPinned&&rvSel!=null)requestAnimationFrame(()=>show(rvSel));
 }
 function renderFleet(){
   const n=SC.length||1,a=SC.filter(s=>s.status==='available').length,r=SC.filter(s=>s.status==='rented').length,m=SC.filter(s=>s.status==='maintenance').length;
@@ -497,7 +520,7 @@ function renderAnalytics(){
   const days=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);days.push(d)}
   const vals=days.map(d=>PAYMENTS.filter(p=>p.date===dstr(d)).reduce((a,p)=>a+p.amount,0)),mx=Math.max(1,...vals);
   const S=anSel,cnt=days.map(d=>PAYMENTS.filter(p=>p.date===dstr(d)).length),nm=i=>i===6?'Today':days[i].toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
-  $('an-rev').innerHTML=vals.map((v,i)=>`<span class="col" data-day="${i}" role="button" tabindex="${i===S?0:-1}" aria-pressed="${i===S}" aria-label="${nm(i)}: ${peso(v)} from ${cnt[i]} payment${cnt[i]===1?'':'s'}" title="${nm(i)}: ${peso(v)}" onclick="anPick(${i})" onkeydown="anKey(event,${i})"><i class="${i===S?'h':''}" style="height:${Math.max(2,Math.round(v/mx*100))}%"></i></span>`).join('');
+  $('an-rev').innerHTML=vals.map((v,i)=>`<span class="col" data-day="${i}" role="button" tabindex="${i===S?0:-1}" aria-pressed="${i===S}" aria-label="${nm(i)}: ${peso(v)} from ${cnt[i]} payment${cnt[i]===1?'':'s'}" title="${nm(i)}: ${peso(v)}" onclick="anPick(${i})" onkeydown="anKey(event,${i})"><i class="${i===S?'h':''}" style="height:${Math.max(2,Math.round(v/mx*100))}%"></i>${anPicked&&i===S?`<b class="bv" style="bottom:calc(${Math.max(2,Math.round(v/mx*100))}% + 6px)">${peso(v)}</b>`:''}</span>`).join('');
   $('an-rev').removeAttribute('role');$('an-rev').setAttribute('aria-label','Daily revenue, last 7 days. Select a day to see its total.');
   $('an-rev-l').innerHTML=days.map((d,i)=>`<span class="${i===S?'on':''}" onclick="anPick(${i})">${i===6?'Today':d.toLocaleDateString('en-US',{weekday:'short'})}</span>`).join('');
   const wk=vals.reduce((a,v)=>a+v,0);$('an-rev-t').innerHTML=anPicked?`<b>${nm(S)}: ${peso(vals[S])}</b> from ${cnt[S]} payment${cnt[S]===1?'':'s'} · Week total ${peso(wk)}`:'Total: '+peso(wk);
@@ -700,7 +723,7 @@ new MutationObserver(ms=>ms.forEach(m=>{const t=m.target.closest&&m.target.close
   requestAnimationFrame(()=>tabFade(t))})).observe($('admScroll'),{childList:true,subtree:true});
 let rzT=0,wasPhone=null;
 window.addEventListener('resize',()=>{document.querySelectorAll('#admin .tabs').forEach(tabFade);clearTimeout(rzT);rzT=setTimeout(()=>{if(!adminUser)return;const ph=isPhone();
-  if(curAP==='dashboard'&&(ph||wasPhone!==ph))renderDashboard();if(curAP==='reservations'&&wasPhone!==ph)renderReservations();wasPhone=ph;updateTimers()},150)});
+  if(curAP==='dashboard')renderDashboard();if(curAP==='reservations'&&wasPhone!==ph)renderReservations();wasPhone=ph;updateTimers()},150)});
 /* payments: filters fold away on phones */
 function togglePayFilter(){const f=document.querySelector('#ap-payments .pf'),b=$('pay-fbtn');if(!f)return;const on=!f.classList.contains('open');f.classList.toggle('open',on);if(b)b.setAttribute('aria-expanded',on)}
 let payLim=25;
