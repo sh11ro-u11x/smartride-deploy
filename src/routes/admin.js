@@ -33,7 +33,7 @@ router.get('/admin/bootstrap', staff, asyncH(async (req, res) => {
          DATE_FORMAT(r.res_date,'%Y-%m-%d') AS d, TIME_FORMAT(r.res_time,'%H:%i') AS t, UNIX_TIMESTAMP(r.created_at)*1000 AS created_ms, DATE_FORMAT(r.refunded_at,'%b %e, %Y %l:%i %p') AS refunded_label, ${shape.REFUNDER_SQL}
        FROM reservations r JOIN users u ON u.id=r.user_id ORDER BY r.id DESC LIMIT 300`),
     q(`SELECT p.*, DATE_FORMAT(paid_at,'%Y-%m-%d') AS d, DATE_FORMAT(paid_at,'%l:%i %p') AS t FROM payments p ORDER BY p.id DESC LIMIT 3000`),
-    isOwner ? q(`SELECT h.*, p.name, DATE_FORMAT(h.changed_at,'%b %e, %Y') AS d FROM price_history h JOIN packages p ON p.id=h.package_id ORDER BY h.id DESC LIMIT 100`) : Promise.resolve([]),
+    isOwner ? q(`SELECT h.*, p.name, DATE_FORMAT(h.changed_at,'%b %e, %Y') AS d, TRIM(CONCAT(COALESCE(u.first_name,''),' ',COALESCE(u.last_name,''))) AS by_name FROM price_history h JOIN packages p ON p.id=h.package_id LEFT JOIN users u ON u.id=h.changed_by ORDER BY h.id DESC LIMIT 100`) : Promise.resolve([]),
   ]);
   const ids = resRows.map((r) => r.id);
   const riders = ids.length ? await q("SELECT rr.*, DATE_FORMAT(rr.id_deleted_at,'%b %e, %Y %l:%i %p') AS del_label, CONCAT(cu.first_name,' ',cu.last_name) AS checked_by_name FROM reservation_riders rr LEFT JOIN users cu ON cu.id=rr.id_checked_by_id WHERE rr.reservation_id IN (?) ORDER BY rr.id", [ids]) : [];
@@ -45,7 +45,7 @@ router.get('/admin/bootstrap', staff, asyncH(async (req, res) => {
     maintenance: maint.map(shape.maint),
     reservations: resRows.map((r) => shape.reservation(r, riders.filter((x) => x.reservation_id === r.id))),
     payments: pays.map(shape.payment),
-    priceHistory: hist.map((h) => ({ date: h.d, pkg: h.name, by: 'Owner', or: h.old_regular, nr: h.new_regular, od: h.old_discount, nd: h.new_discount })),
+    priceHistory: hist.map((h) => ({ date: h.d, pkg: h.name, by: h.by_name || 'Admin', or: h.old_regular, nr: h.new_regular, od: h.old_discount, nd: h.new_discount })),
   });
 }));
 

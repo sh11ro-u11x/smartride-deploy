@@ -689,8 +689,8 @@ body.on-hero #authArea .btn-s{background:rgba(255,255,255,.06);border-color:rgba
 body.on-hero .chip-u{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.18);color:#fff}
 /* faded photo behind the other pages */
 #bgph{position:fixed;inset:0;z-index:-1;pointer-events:none;background:center 40%/cover no-repeat;opacity:0;transition:opacity .4s ease;-webkit-mask-image:linear-gradient(180deg,#000 0%,rgba(0,0,0,.55) 55%,rgba(0,0,0,.25) 100%);mask-image:linear-gradient(180deg,#000 0%,rgba(0,0,0,.55) 55%,rgba(0,0,0,.25) 100%)}
-body:not([data-pg=home]) #bgph{opacity:.12;background-image:url(/img/bg-mall.jpg)}
-[data-theme=dark] body:not([data-pg=home]) #bgph{opacity:.1}
+body:not([data-pg=home]) #bgph{opacity:0;background-image:none}
+[data-theme=dark] body:not([data-pg=home]) #bgph{opacity:0}
 
 /* Home page = hero only, filling the screen */
 #pg-home .hx{min-height:calc(100svh - 64px);display:flex;flex-direction:column}
@@ -1109,6 +1109,154 @@ input,textarea,select,[contenteditable]{caret-color:auto}
   .rv-tip small,.rv-tip span{font-size:12px}
   #admin .chartbox .ax{font-size:12px}
 }
+
+/* ═════ PROFESSIONAL POLISH (Dec 8) ═════ */
+#site .hint,#site .sp,.chip-u .av{font-size:12px}
+@media(min-width:360px){.mobnav a,.mobnav button{font-size:12px}}
+/* labels: sentence case, readable */
+.fl{font-size:12.5px;font-weight:600;text-transform:none;letter-spacing:0;color:var(--tx2);margin-bottom:6px}
+.pbx span{font-size:12.5px;font-weight:600;text-transform:none;letter-spacing:0;color:var(--tx2)}
+.pbox span{text-transform:none;letter-spacing:0}
+/* timers: body font with even-width digits instead of a typewriter font */
+.tm,.iot .tp,#tm-prev{font-family:var(--font2)!important;font-variant-numeric:tabular-nums;letter-spacing:.2px!important;font-weight:700}
+/* home page sections */
+.lr-home{background:var(--bg)}
+.lr-sec{max-width:1080px;margin:0 auto;padding:64px 20px 8px}
+.lr-head{text-align:center;max-width:620px;margin:0 auto 26px}
+.lr-t{font:800 clamp(24px,3.2vw,32px)/1.2 var(--font);margin:10px 0 8px;letter-spacing:-.01em}
+.lr-s{color:var(--tx2);font-size:15px;line-height:1.6;margin:0}
+.lr-more{text-align:center;margin:20px 0 0}
+.lr-link{color:var(--pt);font-weight:700;text-decoration:none;font-size:14.5px;padding-block:6px;display:inline-block}
+.lr-link:hover{text-decoration:underline}
+.lr-pk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;min-height:150px}
+.lr-pc{position:relative;text-align:left;display:flex;flex-direction:column;gap:4px;padding:20px 18px 18px;border:1px solid var(--bd);border-radius:16px;background:var(--wh);cursor:pointer;color:var(--dk);box-shadow:var(--sh);transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease}
+.lr-pc:hover{transform:translateY(-3px);box-shadow:var(--sh-h);border-color:var(--p)}
+.lr-pc:focus-visible{outline:3px solid var(--pt);outline-offset:2px}
+.lr-pc.is-pop{border:2px solid var(--p)}
+.lr-pop{position:absolute;top:-11px;left:16px;background:var(--p);color:var(--ink);font:700 12px var(--font2);padding:3px 10px;border-radius:99px}
+.lr-pc .n{font:700 16px var(--font)}
+.lr-pc .d{font-size:13px;color:var(--tx2)}
+.lr-pc .pr{margin-top:12px;display:flex;flex-direction:column}
+.lr-pc .pr b{font:800 26px var(--font);letter-spacing:-.01em}
+.lr-pc .pr small{font-size:13px;color:var(--tx2)}
+.lr-pc .go{margin-top:14px;font:700 14px var(--font2);color:var(--pt)}
+.lr-steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;counter-reset:none}
+.lr-steps li{display:flex;gap:14px;background:var(--wh);border:1px solid var(--bd);border-radius:16px;padding:20px 18px;box-shadow:var(--sh)}
+.lr-steps i{flex-shrink:0;width:34px;height:34px;border-radius:50%;background:var(--p);color:var(--ink);display:flex;align-items:center;justify-content:center;font:800 15px var(--font);font-style:normal}
+.lr-steps b{display:block;font:700 16px var(--font);margin-bottom:4px}
+.lr-steps span{font-size:14px;line-height:1.6;color:var(--tx2)}
+.lr-ph{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.lr-ph a{display:block;border-radius:16px;overflow:hidden;background:#0b1520;aspect-ratio:4/5}
+.lr-ph img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s ease}
+.lr-ph a:hover img{transform:scale(1.04)}
+.lr-ph a:focus-visible{outline:3px solid var(--pt);outline-offset:2px}
+.lr-cta{max-width:1080px;margin:64px auto 0;padding:32px 36px;border-radius:20px;background:#08131d;color:#fff;display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;position:relative;overflow:hidden}
+.lr-cta::before{content:"";position:absolute;right:-120px;top:-160px;width:420px;height:420px;border-radius:50%;background:radial-gradient(closest-side,rgba(239,169,69,.35),transparent);pointer-events:none}
+.lr-cta h2{font:800 26px var(--font);margin:0 0 6px}
+.lr-cta p{margin:0;color:rgba(255,255,255,.75);font-size:15px;max-width:520px;line-height:1.6}
+.lr-cta-b{display:flex;gap:10px;flex-wrap:wrap;position:relative}
+.lr-cta .btn{text-decoration:none}.lr-cta .btn-s{background:transparent;color:#fff;border-color:rgba(255,255,255,.35)}
+.lr-cta .btn-s:hover{background:rgba(255,255,255,.08)}
+#pg-home{padding-bottom:64px}
+[data-theme=dark] .lr-cta{border:1px solid rgba(255,255,255,.1)}
+@media(max-width:899px){
+  .lr-pk{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .lr-steps{grid-template-columns:1fr}
+  .lr-sec{padding-top:48px}
+  .lr-cta{margin:48px 16px 0;padding:26px 22px}
+}
+@media(max-width:520px){
+  .lr-ph{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.lr-ph a{border-radius:12px}
+  .lr-pc{padding:16px 14px 14px}.lr-pc .pr b{font-size:22px}
+  .lr-cta-b,.lr-cta-b .btn{width:100%}
+}
+/* footer */
+.pf2{display:block;text-align:left;padding:44px 20px 20px;border-top:1px solid var(--bd);background:var(--wh)}
+.pf-grid{max-width:1080px;margin:0 auto;display:grid;grid-template-columns:1.4fr 1fr 1fr 1.2fr;gap:28px}
+.pf2 h4{font:700 14px var(--font);margin:0 0 10px;color:var(--dk)}
+.pf2 p{margin:0 0 6px;font-size:14px;line-height:1.6;color:var(--tx2)}
+.pf2 .pf-m{font-size:13px}
+.pf-brand .flogo{height:52px;width:auto;margin-bottom:10px}
+.pf-a{color:var(--pt);font-weight:600;font-size:14px;text-decoration:none;padding-block:4px;display:inline-block}
+.pf-a:hover{text-decoration:underline}
+.pf-c .clinks{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.pf-c .clink{font-size:14px}
+.pf-bot{max-width:1080px;margin:32px auto 0;padding-top:16px;border-top:1px solid var(--bd);display:flex;justify-content:space-between;gap:10px 20px;flex-wrap:wrap;font-size:13px;color:var(--gr)}
+@media(max-width:899px){.pf-grid{grid-template-columns:1fr 1fr}.pf-brand{grid-column:1/-1}}
+@media(max-width:520px){.pf-grid{grid-template-columns:1fr;gap:22px}.pf-bot{flex-direction:column}}
+/* wider public pages on desktop */
+@media(min-width:900px){#pg-packages .inner,#pg-faq .inner{max-width:1080px}#pg-faq .fq-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* phone: log out lives in the More menu */
+.more-menu button{display:flex;align-items:center;gap:12px;min-height:46px;width:100%;padding:0 14px;border:none;background:none;border-radius:10px;color:var(--rd);font-weight:600;font-size:14.5px;cursor:pointer;text-align:left}
+.more-menu button svg{width:22px;height:22px}
+.more-menu .hidden{display:none}
+@media(max-width:899px){.lo-btn{display:none!important}}
+/* My Bookings: one main action, two smaller ones side by side */
+@media(max-width:520px){.mycard .acts .btn{flex:1 1 0}.mycard .acts .btn-p{flex:1 1 100%}}
+/* ── staff panel ── */
+.sb-logo .slogo.sb-word{height:40px;width:auto}
+.mb-logo{height:32px;width:auto}.mb-tag{font:600 12px var(--font2);color:var(--a-muted);padding-left:8px;border-left:1px solid var(--bd)}
+.aph-row{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.aph-b{display:flex;gap:8px;flex-wrap:wrap}
+.aph-b .btn.on{box-shadow:0 0 0 2px var(--pt) inset}
+.btn-dq{border:none;background:none;color:var(--rd);font-weight:600;font-size:13px;padding:8px 6px;cursor:pointer;border-radius:8px}
+.btn-dq:hover{background:var(--rdl,#fdecec)}
+.btn-dq:focus-visible{outline:2px solid var(--rd);outline-offset:1px}
+.bell .n{font-size:11px}
+/* scooter tiles: compact on every screen */
+#admin .sc-grid{grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;align-items:start}
+.mb-logo{height:36px}
+#admin .tile{border-radius:14px}
+#admin .tile-hd{padding:12px 14px 6px;border-bottom:none;align-items:center}
+#admin .tile-hd b{font-size:16px}
+#admin .tile-hd small{font-size:12.5px}
+#admin .tile-bd{flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px;padding:4px 14px 14px;background:transparent}
+#admin .tile-bd .tbox{flex:1 1 100%;display:flex;align-items:center;gap:10px;text-align:left;padding:8px 12px;order:1}
+#admin .tile-bd .tbox .l{display:none}
+#admin .tile-bd .tbox .tm{font-size:20px}
+#admin .tile-bd .tbox .rn{margin:0 0 0 auto;font-size:13px}
+#admin .tile.available .tbox{display:none}
+#admin .tile.maintenance .tbox .tm{display:none}
+#admin .tile.maintenance .tbox .rn{margin:0;white-space:normal;font-size:13px}
+#admin .tile-bd .mini2{order:0;flex:1 1 100%;display:flex;gap:16px;margin-top:-2px}
+#admin .tile-bd .mini{background:none;border:none;padding:0;display:flex;gap:6px;align-items:baseline}
+#admin .tile-bd .mini .l{text-transform:none;font-weight:500;color:var(--a-muted);font-size:12.5px}
+#admin .tile-bd .mini .v{font-size:13px}
+#admin .tile-bd .tbtn{display:contents}
+#admin .tile-bd .tbtn .btn-xs{order:2;flex:1 1 auto;padding:8px 12px}
+#admin .tile-bd .tbtn+.tbtn .btn-xs{flex:0 1 auto}
+/* scooter list view */
+.vtog{display:inline-flex;background:var(--a-soft);border-radius:10px;padding:3px;gap:2px}
+.vtog button{width:36px;height:34px;border:none;background:none;border-radius:8px;color:var(--a-muted);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.vtog button[aria-pressed=true]{background:var(--wh);color:var(--dk);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.sc-list{display:flex;flex-direction:column;gap:8px}
+.sc-row{display:grid;grid-template-columns:minmax(120px,1.2fr) auto minmax(0,2fr) auto;align-items:center;gap:8px 16px;background:var(--wh);border:1px solid var(--bd);border-radius:12px;padding:10px 14px}
+.sc-row.rented{border-color:var(--p)}
+.sc-row .u b{display:block;font:700 15px var(--font)}.sc-row .u small{font-size:12.5px;color:var(--a-muted)}
+.sc-row .mid{display:flex;align-items:center;gap:10px;min-width:0;font-size:13px;color:var(--a-muted)}
+.sc-row .mid .tm{font-size:18px}
+.sc-row .mid .rn{color:var(--pt);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sc-row .mid .iss{color:var(--dk);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sc-row .acts{display:flex;gap:6px;justify-content:flex-end}
+.sc-row .acts .btn-xs{white-space:nowrap}
+.sc-row .ib{width:40px;padding:0!important;display:inline-flex;align-items:center;justify-content:center}
+@media(max-width:899px){
+  .sc-row{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"u s" "m a";padding:10px 12px}
+  .sc-row .u{grid-area:u}.sc-row>.sp{grid-area:s;justify-self:end}.sc-row .mid{grid-area:m}.sc-row .acts{grid-area:a}
+  .sc-row .ib{width:44px}
+  .vtog button{width:44px;height:44px}.btn-dq{min-height:44px;padding:10px 8px}
+  .mb-tag{display:none}
+}
+/* analytics: full-width revenue, three cards below */
+#an-charts .an-wide{grid-column:1/-1}
+#an-charts>.card>b{font-size:15px!important}
+#an-charts .an-wide #an-rev{height:190px}
+#an-charts .an-wide .chart .col{justify-content:center}
+#an-charts .an-wide .chart .col i{flex:0 0 auto;width:min(100%,72px)}
+#an-rev-l{display:flex;font-size:12.5px;padding-top:8px}#an-rev-l span{flex:1;text-align:center}#an-rev-t{font-size:13px;margin-top:8px}
+#admin .tile-bd .tbtn .ib{flex:0 0 40px;width:40px;padding:0!important;display:inline-flex;align-items:center;justify-content:center}
+.sb-logo .slogo.sb-word{height:46px}
+#an-charts .hint{font-size:13px}
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "LocalBusiness", "name": "Let's Ride Scooter Rental", "url": "https://smartride-deploy.vercel.app/", "image": "https://smartride-deploy.vercel.app/img/og-image.png", "address": {"@type": "PostalAddress", "streetAddress": "Ayala Malls Fairview Terraces", "addressLocality": "Quezon City", "addressCountry": "PH"}, "priceRange": "₱125–₱750", "telephone": "+639152175526", "sameAs": ["https://www.facebook.com/letsridescooterrental"]}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Do I need to book online?", "acceptedAnswer": {"@type": "Answer", "text": "No — walk-ins are welcome while scooters are free. Booking online holds your scooters for the date and time you choose, so you skip the line."}}, {"@type": "Question", "name": "How do I book a scooter?", "acceptedAnswer": {"@type": "Answer", "text": "Sign in, choose a package, date, time and number of scooters, then pay the ₱100-per-scooter reservation fee by GCash and upload your receipt. It takes about two minutes."}}, {"@type": "Question", "name": "How can I contact you?", "acceptedAnswer": {"@type": "Answer", "text": "Message us on WhatsApp (+63 915 217 5526) or our Facebook page, email us, or visit our counter at Ayala Malls Fairview Terraces. We reply during opening hours, 11:00 AM to 8:00 PM."}}, {"@type": "Question", "name": "Can I book for a group?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Pick how many scooters you need on the first step. Your account is the contact for the whole booking; rider names are optional unless a rider claims a discount."}}, {"@type": "Question", "name": "How will I know my booking is confirmed?", "acceptedAnswer": {"@type": "Answer", "text": "We check your GCash receipt and email you, usually within 30 minutes during our opening hours (11:00 AM – 8:00 PM). You can also follow the status in My Bookings."}}, {"@type": "Question", "name": "How much is the reservation fee?", "acceptedAnswer": {"@type": "Answer", "text": "₱100 per scooter, paid by GCash when you book. It is deducted from your total, and you pay the balance at our counter."}}, {"@type": "Question", "name": "How do I pay the balance?", "acceptedAnswer": {"@type": "Answer", "text": "At our counter when you pick up your scooter, by cash or GCash."}}, {"@type": "Question", "name": "What GCash details do I need to enter?", "acceptedAnswer": {"@type": "Answer", "text": "The GCash number you paid from, the name on that account and the reference number printed on your receipt. We use them to match your payment and, if needed, to send a refund back."}}, {"@type": "Question", "name": "Can I get a refund?", "acceptedAnswer": {"@type": "Answer", "text": "If we reject your booking or don't confirm it before your date, your fee is refunded in full to the GCash number you paid from. There is no refund for cancellations, no-shows, or if the GCash receipt wasn't a valid payment. See our Booking Policies."}}, {"@type": "Question", "name": "How long does a refund take?", "acceptedAnswer": {"@type": "Answer", "text": "Usually 24–48 hours. My Bookings shows Refund pending, then Refunded with the GCash reference once it has been sent, and we email you too."}}, {"@type": "Question", "name": "What are your hours?", "acceptedAnswer": {"@type": "Answer", "text": "We're open 11:00 AM to 8:00 PM, and every ride must end by 8:00 PM. Latest start times: Fast Half Ride 7:30 PM, Power Hour Ride 7:00 PM, Triple Play and Endless Ride 5:00 PM."}}, {"@type": "Question", "name": "What if I return the scooter late?", "acceptedAnswer": {"@type": "Answer", "text": "Under 15 minutes late is free. After that, overtime is added — see the table in our Booking Policies."}}, {"@type": "Question", "name": "Can I change or cancel my booking?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Sign in and open My Bookings to move it to another date or time, or to cancel, any time before your ride starts. A cancelled booking's fee is not refunded."}}, {"@type": "Question", "name": "Who can get the discounted rate?", "acceptedAnswer": {"@type": "Answer", "text": "Senior Citizens, PWDs and Students. Pick the discount for that rider when booking and upload a photo of a valid ID. Bring the same ID when you pick up your scooter."}}, {"@type": "Question", "name": "What happens to my ID photo?", "acceptedAnswer": {"@type": "Answer", "text": "Only our staff and the owner can see it, and only to check your discount. It is permanently deleted as soon as your booking is confirmed or rejected."}}, {"@type": "Question", "name": "How is my personal data protected?", "acceptedAnswer": {"@type": "Answer", "text": "We follow the Data Privacy Act of 2012 (RA 10173): we collect only what a booking needs, keep it private, and erase it on a fixed schedule. Read our Privacy Notice."}}]}]}</script>
 </head>
@@ -1243,6 +1391,35 @@ input,textarea,select,[contenteditable]{caret-color:auto}
     </div>
     <div class="hx-sw" id="hx-strip"><div class="hx-strip"><div class="hx-track"><div class="hx-set"><span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M8 2v4M16 2v4"/></svg>4 ride packages, 30 minutes to unlimited</span><span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/></svg>Discounts for Seniors, PWDs & Students</span><span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7" r="3.2"/><path d="M5.5 21v-2a5 5 0 0 1 5-5h3a5 5 0 0 1 5 5v2"/></svg>Walk-ins welcome</span><span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg>Track your booking in My Bookings</span></div><div class="hx-set" aria-hidden="true"><span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M8 2v4M16 2v4"/></svg>4 ride packages, 30 minutes to unlimited</span><span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/></svg>Discounts for Seniors, PWDs & Students</span><span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7" r="3.2"/><path d="M5.5 21v-2a5 5 0 0 1 5-5h3a5 5 0 0 1 5 5v2"/></svg>Walk-ins welcome</span><span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg>Track your booking in My Bookings</span></div></div></div></div>
   </div>
+  <div class="lr-home">
+    <section class="lr-sec" aria-labelledby="hm-pk-t">
+      <div class="lr-head"><span class="fq-eye">Packages</span><h2 class="lr-t" id="hm-pk-t">Pick your ride</h2><p class="lr-s">The same prices online and at the counter. Senior Citizens, PWDs and Students get the discounted rate with a valid ID.</p></div>
+      <div class="lr-pk" id="home-pkgs" aria-busy="true"></div>
+      <p class="lr-more"><a class="lr-link" href="#packages" onclick="return navGo(event,'packages')">Discounts, overtime and booking rules <span aria-hidden="true">→</span></a></p>
+    </section>
+    <section class="lr-sec" aria-labelledby="hm-st-t">
+      <div class="lr-head"><span class="fq-eye">How it works</span><h2 class="lr-t" id="hm-st-t">Book in three steps</h2></div>
+      <ol class="lr-steps">
+        <li><i aria-hidden="true">1</i><div><b>Choose a ride and time</b><span>Pick a package, date and start time. You'll see how many scooters are free before you book.</span></div></li>
+        <li><i aria-hidden="true">2</i><div><b>Pay ₱100 per scooter by GCash</b><span>Upload your receipt. The fee holds your scooter and is deducted from your total.</span></div></li>
+        <li><i aria-hidden="true">3</i><div><b>Show your reference and ride</b><span>We email your confirmation. Show your reference at the counter and pay the balance.</span></div></li>
+      </ol>
+      <p class="lr-more"><a class="lr-link" href="#howto" onclick="return navGo(event,'howto')">See every step <span aria-hidden="true">→</span></a></p>
+    </section>
+    <section class="lr-sec" aria-labelledby="hm-ph-t">
+      <div class="lr-head"><span class="fq-eye">At the counter</span><h2 class="lr-t" id="hm-ph-t">See Let's Ride in action</h2></div>
+      <div class="lr-ph">
+        <a href="#gallery" onclick="return navGo(event,'gallery')"><img src="/media/scooters-counter-sm.jpg" alt="Red and blue Let's Ride e-scooters lined up at the counter, with the lit Let's Ride sign behind them" loading="lazy" decoding="async" width="600" height="800"></a>
+        <a href="#gallery" onclick="return navGo(event,'gallery')"><img src="/media/ride-pov.jpg" alt="A rider's view from the seat of a Let's Ride scooter inside the mall" loading="lazy" decoding="async" width="720" height="1280"></a>
+        <a href="#gallery" onclick="return navGo(event,'gallery')"><img src="/media/team-counter-sm.jpg" alt="The Let's Ride team and riders beside the scooters and price list at the counter" loading="lazy" decoding="async" width="600" height="800"></a>
+      </div>
+      <p class="lr-more"><a class="lr-link" href="#gallery" onclick="return navGo(event,'gallery')">Open the gallery <span aria-hidden="true">→</span></a></p>
+    </section>
+    <section class="lr-cta" aria-labelledby="hm-cta-t">
+      <div><h2 id="hm-cta-t">Ready to ride?</h2><p>Reserve in about two minutes, or walk in at Ayala Malls Fairview Terraces. Open 11:00 AM to 8:00 PM.</p></div>
+      <div class="lr-cta-b"><button type="button" class="btn btn-p" onclick="showPage('book')">Book a Ride</button><a class="btn btn-s" href="https://www.google.com/maps/search/?api=1&amp;query=Ayala+Malls+Fairview+Terraces" target="_blank" rel="noopener">Get directions</a></div>
+    </section>
+  </div>
   </section>
 
   <!-- HOW -->
@@ -1316,17 +1493,25 @@ input,textarea,select,[contenteditable]{caret-color:auto}
   </div></section>
   </main>
 
-  <footer class="pfoot" role="contentinfo"><span>© Let's Ride Scooter Rental · Fairview Terraces</span><span class="pf-links"><a class="plink" style="color:var(--gr)" href="#gallery" onclick="return navGo(event,'gallery')">Gallery</a> · <button type="button" class="plink" style="color:var(--gr)" onclick="openPolicies()">Booking Policies</button> · <button type="button" class="plink" style="color:var(--gr)" onclick="openPrivacy()">Privacy Notice</button></span><span class="pf-soc"><a href="https://www.facebook.com/letsridescooterrental" target="_blank" rel="noopener" aria-label="Let's Ride on Facebook" title="Facebook"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 22v-8h2.7l.4-3.2h-3.1V8.8c0-.9.3-1.6 1.6-1.6h1.7V4.4c-.3 0-1.3-.1-2.5-.1-2.5 0-4.1 1.5-4.1 4.2v2.3H7.4V14h2.8v8h3.3z"/></svg></a><a href="https://wa.me/639152175526" target="_blank" rel="noopener" aria-label="Chat with Let's Ride on WhatsApp" title="WhatsApp +63 915 217 5526"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.3-.4.8-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.2-.2-.4-.3z"/></svg></a></span></footer>
+  <footer class="pfoot pf2" role="contentinfo">
+    <div class="pf-grid">
+      <div class="pf-brand"><img class="flogo" src="/img/letsride-logo.png" alt="Let's Ride Scooter Rental" width="156" height="64" loading="lazy"><p>E-scooter rentals at Ayala Malls Fairview Terraces. Book online or walk in at our counter.</p></div>
+      <div><h4>Visit</h4><p>Ayala Malls Fairview Terraces<br>Quezon City</p><a class="pf-a" href="https://www.google.com/maps/search/?api=1&amp;query=Ayala+Malls+Fairview+Terraces" target="_blank" rel="noopener">Open in Google Maps <span aria-hidden="true">↗</span></a></div>
+      <div><h4>Hours</h4><p>11:00 AM to 8:00 PM</p><p class="pf-m">Every ride ends by 8:00 PM.</p></div>
+      <div><h4>Contact</h4><div class="vcontact pf-c"></div></div>
+    </div>
+    <div class="pf-bot"><span>© Let's Ride Scooter Rental · Fairview Terraces</span><span class="pf-links"><a class="plink" style="color:var(--gr)" href="#gallery" onclick="return navGo(event,'gallery')">Gallery</a> · <button type="button" class="plink" style="color:var(--gr)" onclick="openPolicies()">Booking Policies</button> · <button type="button" class="plink" style="color:var(--gr)" onclick="openPrivacy()">Privacy Notice</button></span></div>
+  </footer>
 
   
-  <div class="more-menu" id="more-menu" role="navigation" aria-label="More pages" hidden><a data-pg="faq" href="#faq" onclick="closeMore();return navGo(event,'faq')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><span>FAQs</span></a><a data-pg="gallery" href="#gallery" onclick="closeMore();return navGo(event,'gallery')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg><span>Gallery</span></a></div>
+  <div class="more-menu" id="more-menu" role="navigation" aria-label="More pages" hidden><a data-pg="howto" id="more-howto" class="hidden" href="#howto" onclick="closeMore();return navGo(event,'howto')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2"/><circle cx="4.5" cy="12" r="1.2"/><circle cx="4.5" cy="18" r="1.2"/></svg><span>How It Works</span></a><a data-pg="faq" href="#faq" onclick="closeMore();return navGo(event,'faq')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><span>FAQs</span></a><a data-pg="gallery" href="#gallery" onclick="closeMore();return navGo(event,'gallery')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg><span>Gallery</span></a><button type="button" id="more-logout" class="hidden" onclick="closeMore();customerLogout()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg><span>Log Out</span></button></div>
   <nav class="mobnav" aria-label="Quick links">
     <a data-pg="home" href="/" class="on" onclick="return navGo(event,'home')"><svg class="hi hi-home" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="roof" d="M5 12l-2 0l9 -9l9 9l-2 0"/><path class="house" d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7"/><path class="door" d="M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6"/></svg>Home</a>
-    <a data-pg="howto" href="#howto" onclick="return navGo(event,'howto')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2"/><circle cx="4.5" cy="12" r="1.2"/><circle cx="4.5" cy="18" r="1.2"/></svg>How It Works</a>
+    <a data-pg="howto" id="mnav-howto" href="#howto" onclick="return navGo(event,'howto')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2"/><circle cx="4.5" cy="12" r="1.2"/><circle cx="4.5" cy="18" r="1.2"/></svg>How It Works</a>
     <a data-pg="packages" href="#packages" onclick="return navGo(event,'packages')"><svg class="hi hi-dash" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect class="r1" width="7" height="9" x="3" y="3" rx="1"/><rect class="r2" width="7" height="5" x="14" y="3" rx="1"/><rect class="r3" width="7" height="9" x="14" y="12" rx="1"/><rect class="r4" width="7" height="5" x="3" y="16" rx="1"/></svg>Packages</a>
     <a data-pg="book" href="#book" onclick="return navGo(event,'book')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="12" y1="13" x2="12" y2="19"/><line x1="9" y1="16" x2="15" y2="16"/></svg>Book</a>
-    <button type="button" id="mnav-more" class="mnav-more" aria-haspopup="true" aria-expanded="false" aria-controls="more-menu" onclick="toggleMore()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>More</button>
     <a data-pg="myres" href="#myres" class="hidden" id="mnav-myres" onclick="return navGo(event,'myres')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="13" y2="16"/></svg>Bookings</a>
+    <button type="button" id="mnav-more" class="mnav-more" aria-haspopup="true" aria-expanded="false" aria-controls="more-menu" onclick="toggleMore()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>More</button>
   </nav>
 </div>
 
@@ -1335,7 +1520,7 @@ input,textarea,select,[contenteditable]{caret-color:auto}
   <div class="sb-ov" id="sbOv" onclick="toggleSb(false)"></div>
   <aside class="sidebar" id="sidebar"></aside>
   <div class="adm-main">
-    <div class="adm-mbar"><button onclick="toggleSb(true)">☰</button><img class="slogo" style="height:32px" data-src="/img/scooter-logo.png" alt=""><b style="font:800 15px var(--font)">SmartRide</b><div class="mb-r" id="mb-r"></div></div>
+    <div class="adm-mbar"><button onclick="toggleSb(true)">☰</button><img class="slogo mb-logo" data-src="/img/letsride-logo.png" alt="Let's Ride" width="78" height="32"><span class="mb-tag">Management</span><div class="mb-r" id="mb-r"></div></div>
     <header class="adm-top" id="adm-top"></header>
     <main class="adm-scroll" id="admScroll">
 
@@ -1366,7 +1551,7 @@ input,textarea,select,[contenteditable]{caret-color:auto}
 
       <!-- RENTALS -->
       <section class="apage" id="ap-rentals">
-        <div class="aph"><h1>Rentals</h1><p>Track live rentals and their countdown timers.</p></div>
+        <div class="aph aph-row"><div><h1>Rentals</h1><p>Track live rentals and their countdown timers.</p></div><div class="aph-b"><button type="button" class="btn btn-s btn-sm" id="rt-b-addrenter" onclick="rentalTab('addrenter')">+ Add Renter</button><button type="button" class="btn btn-p btn-sm" id="rt-b-addrental" onclick="rentalTab('addrental')">+ New Rental</button></div></div>
         <div class="tabs" id="rt-tabs"></div>
         <div id="rt-active" class="card"><div class="ch"><b>Active Rentals</b></div><div class="tw"><table class="dt"><thead><tr><th>#</th><th>Customer</th><th>Scooter</th><th>Package</th><th>Time In</th><th>Time Out</th><th>Timer</th><th>Amount</th><th>Status</th><th>Actions</th></tr></thead><tbody id="act-rows"></tbody></table></div></div>
         <div id="rt-addrenter" class="card pad hidden" style="max-width:640px">
@@ -1393,7 +1578,7 @@ input,textarea,select,[contenteditable]{caret-color:auto}
 
       <!-- SCOOTERS (with Maintenance merged) -->
       <section class="apage" id="ap-scooters">
-        <div class="aph" style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap"><div><h1>Scooters</h1><p>Fleet status, rental timers and maintenance in one place.</p></div><div style="display:flex;gap:8px;align-items:center"><button class="btn btn-p btn-sm" onclick="openScooterModal(null)">+ Add Scooter</button></div></div>
+        <div class="aph" style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap"><div><h1>Scooters</h1><p>Fleet status, rental timers and maintenance in one place.</p></div><div style="display:flex;gap:8px;align-items:center"><span id="sc-vtog"></span><button class="btn btn-p btn-sm" onclick="openScooterModal(null)">+ Add Scooter</button></div></div>
         <div class="tabs" id="sc-tabs"></div>
         <div class="sc-grid" id="sc-grid"></div>
         <div id="maint-sec" class="card hidden" style="margin-top:20px">
@@ -1416,7 +1601,7 @@ input,textarea,select,[contenteditable]{caret-color:auto}
         <div class="aph"><h1>Analytics</h1><p>Sales insights powered by your rental data.</p></div>
         <div class="tabs" id="an-tabs"></div>
         <div id="an-charts" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px">
-          <div class="card pad"><b style="font:700 12px var(--font)">Daily Revenue (Last 7 Days)</b><div class="chart" id="an-rev" style="margin-top:12px"></div><div class="chl" id="an-rev-l"></div><div class="hint" id="an-rev-t"></div></div>
+          <div class="card pad an-wide"><b style="font:700 12px var(--font)">Daily Revenue (Last 7 Days)</b><div class="chart" id="an-rev" style="margin-top:12px"></div><div class="chl" id="an-rev-l"></div><div class="hint" id="an-rev-t"></div></div>
           <div class="card pad"><b style="font:700 12px var(--font)">Fleet Status (Right Now)</b><div id="an-fleet" style="display:flex;gap:16px;justify-content:center;margin-top:16px"></div></div>
           <div class="card pad"><b style="font:700 12px var(--font)">Payment Split (Today)</b><div id="an-split" style="display:flex;gap:16px;justify-content:center;margin-top:16px"></div></div>
           <div class="card pad"><b style="font:700 12px var(--font)">Top Renters Today</b><div id="an-top" style="margin-top:12px;display:flex;flex-direction:column;gap:6px"></div></div>
@@ -1896,7 +2081,7 @@ const THM_SVG='<svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="curre
 function curTheme(){return document.documentElement.getAttribute('data-theme')==='dark'?'dark':'light'}
 function thmBtn(){const d=curTheme()==='dark';return `<button type="button" class="thm" onclick="toggleTheme()" aria-pressed="${d}" aria-label="${d?'Switch to light mode':'Switch to dark mode'}" title="${d?'Light mode':'Dark mode'}">${THM_SVG}</button>`}
 function syncThemeBtns(){const d=curTheme()==='dark';document.querySelectorAll('.thm').forEach(b=>{b.setAttribute('aria-pressed',d);b.setAttribute('aria-label',d?'Switch to light mode':'Switch to dark mode');b.title=d?'Light mode':'Dark mode'})}
-function themeLogos(){const dk=curTheme()==='dark',hero=document.body.classList.contains('on-hero');document.querySelectorAll('img.blogo,img.slogo').forEach(i=>{const d=dk||(hero&&i.classList.contains('blogo'));const a=i.getAttribute('src')?'src':'data-src',v=i.getAttribute(a);if(!v)return;const base=v.replace('-white.png','.png'),want=d?base.replace(/\.png$/,'-white.png'):base;if(v!==want)i.setAttribute(a,want)})}
+function themeLogos(){const dk=curTheme()==='dark',hero=document.body.classList.contains('on-hero');document.querySelectorAll('img.blogo,img.slogo,img.flogo').forEach(i=>{const d=dk||(hero&&i.classList.contains('blogo'));const a=i.getAttribute('src')?'src':'data-src',v=i.getAttribute(a);if(!v)return;const base=v.replace('-white.png','.png'),want=d?base.replace(/\.png$/,'-white.png'):base;if(v!==want)i.setAttribute(a,want)})}
 function syncThemeColor(){const m=document.querySelector('meta[name=theme-color]');if(m)m.content=curTheme()==='dark'?'#121417':'#EFA945'}
 function toggleTheme(){const t=curTheme()==='dark'?'light':'dark';document.documentElement.setAttribute('data-theme',t);syncThemeColor();try{localStorage.setItem('sr-theme',t)}catch(e){}syncThemeBtns();themeLogos();if(typeof revenueChart==='function'&&adminUser&&$('dash-chart'))try{revenueChart()}catch(e){}}
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',e=>{let t=null;try{t=localStorage.getItem('sr-theme')}catch(_){}if(!t){document.documentElement.setAttribute('data-theme',e.matches?'dark':'light');syncThemeBtns();themeLogos()}})}catch(e){}
@@ -1915,7 +2100,8 @@ async function heroOpen(){const b=$('hx-open');if(!b)return;if(!PACKAGES.length&
 setInterval(()=>{if(document.body.dataset.pg==='home'&&!document.hidden)heroOpen()},60000);setTimeout(()=>document.body.classList.add('hx-seen'),1500);syncThemeColor();
 heroTop();themeLogos();
 function updateAuth(){
-  ['nav-myres','mnav-myres'].forEach(i=>{const b=$(i);if(b)b.classList.toggle('hidden',!currentUser)});
+  ['nav-myres','mnav-myres','more-howto','more-logout'].forEach(i=>{const b=$(i);if(b)b.classList.toggle('hidden',!currentUser)});
+  {const b=$('mnav-howto');if(b)b.classList.toggle('hidden',!!currentUser)}
   if(!currentUser&&$('pg-myres').classList.contains('active'))showPage('home');
   const a=$('authArea');
   if(currentUser){const ini=currentUser.name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
@@ -1941,7 +2127,7 @@ async function _doLogin(){
   }catch(e){if(e.status===401)$('lg-fail').classList.remove('hidden');else toast(e.message,'err')}
 }
 /* the management screens' code is a separate file, fetched only for staff and owner accounts */
-const STAFF_JS='/staff.js?v=20261208t';let staffP=null;
+const STAFF_JS='/staff.js?v=20261208p';let staffP=null;
 function loadStaffCode(){return staffP||(staffP=new Promise((ok,no)=>{const sc=document.createElement('script');sc.src=STAFF_JS;
   sc.onload=()=>{window.__staffLoaded=true;document.querySelectorAll('img[data-src]').forEach(i=>{i.src=i.dataset.src});ok()};sc.onerror=()=>{staffP=null;no(new Error('Could not load the management screens. Check your connection and try again.'))};document.head.appendChild(sc)}))}
 async function onSignedIn(u,quiet){
@@ -2037,6 +2223,7 @@ function renderBookPackages(){if(!PACKAGES.length){$('bk-pkgs').innerHTML=PKG_SK
 function renderPublicPackages(){renderPolicies();syncAsk();if(!PACKAGES.length){$('pub-pkgs').innerHTML=PKG_SKEL;$('pub-pkgs').setAttribute('aria-busy','true');return}$('pub-pkgs').removeAttribute('aria-busy');{const lf=$('lp-from'),mn=Math.min(...PACKAGES.map(p=>p.reg));if(lf&&isFinite(mn))lf.textContent=peso(mn)}
   $('pub-pkgs').innerHTML=PACKAGES.map(p=>`<div class="pkg-opt pkg-card ${p.popular?'sel':''}">${p.popular?'<span class="pop">Most Popular</span>':''}<div class="pn">${esc(p.name)}</div><div class="pd">${durLabel(p.mins)}${p.mins?'':' · start by '+fmt12(latestStart(0))}</div><div class="prow"><div class="pbox"><span>Regular</span><b>${peso(p.reg)}</b></div><div class="pbox"><span>Discounted</span><b>${peso(p.disc)}</b></div></div><button class="btn btn-p" style="width:100%;margin-top:12px" aria-label="Book ${esc(p.name)}" onclick="selPkg('${p.key}');showPage('book')">Book Now</button></div>`).join('');
   document.querySelectorAll('.vcontact').forEach(vc=>vc.innerHTML='<span class="clinks"><a class="clink" href="https://wa.me/639152175526" target="_blank" rel="noopener" title="Chat on WhatsApp"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.3-.4.8-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.2-.2-.4-.3z"/></svg><span class="sr-only">WhatsApp </span>+63 915 217 5526</a><a class="clink" href="https://www.facebook.com/letsridescooterrental" target="_blank" rel="noopener"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 22v-8h2.7l.4-3.2h-3.1V8.8c0-.9.3-1.6 1.6-1.6h1.7V4.4c-.3 0-1.3-.1-2.5-.1-2.5 0-4.1 1.5-4.1 4.2v2.3H7.4V14h2.8v8h3.3z"/></svg>Facebook page</a></span>'+(CONTACT?'<a class="plink cmail" href="mailto:'+esc(CONTACT)+'">'+esc(CONTACT).replace('@','@<wbr>')+'</a>':'')+'<span class="cnote">or visit our counter at Fairview Terraces</span>');
+  {const hp=$('home-pkgs');if(hp){hp.removeAttribute('aria-busy');hp.innerHTML=PACKAGES.map(p=>`<button type="button" class="lr-pc${p.popular?' is-pop':''}" onclick="selPkg('${p.key}');showPage('book')" aria-label="Book ${esc(p.name)}, ${peso(p.reg)}">${p.popular?'<span class="lr-pop">Most popular</span>':''}<span class="n">${esc(p.name)}</span><span class="d">${durLabel(p.mins)}${p.mins?'':' · start by '+fmt12(latestStart(0))}</span><span class="pr"><b>${peso(p.reg)}</b><small>${peso(p.disc)} discounted</small></span><span class="go">Book <span aria-hidden="true">→</span></span></button>`).join('')}}
   const fo=$('faq-ot');if(fo){const{r30,r60}=otRates();fo.innerHTML='Under 15 minutes late is free. 15–44 minutes late adds '+peso(r30)+', 45–60 minutes adds '+peso(r60)+', and over an hour adds '+peso(r60)+' for each full hour, plus the rates above for leftover minutes (example: 1 hr 15 min late = '+peso(r60)+' + '+peso(r30)+' = '+peso(r60+r30)+'). See our <button type="button" class="plink" onclick="openPolicies()">Booking Policies</button>.'}
 }
 function selPkg(k){bk.pkgKey=k;renderBookPackages();syncTimeLimits();checkAvail();refreshPax();renderEstimate()}

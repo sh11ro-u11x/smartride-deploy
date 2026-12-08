@@ -12,11 +12,11 @@ const ICONS={
 const NAV=[['dashboard','Dashboard'],['reservations','Reservations'],['rentals','Rentals'],['scooters','Scooters'],['payments','Payments'],['analytics','Analytics','owner'],['packages','Packages','owner']];
 let curAP='dashboard';
 const RENDER={dashboard:()=>renderDashboard(),reservations:()=>renderReservations(),rentals:()=>renderRentalsPage(),scooters:()=>renderScooters(),payments:()=>renderPayments(),analytics:()=>renderAnalytics(),packages:()=>renderPkgAdmin()};
-function enterAdmin(u,quiet){adminUser=u;$('site').classList.add('hidden');$('admin').classList.remove('hidden');buildSidebar();renderTopbar();{let last='dashboard';try{last=sessionStorage.getItem('sr_ap')||'dashboard'}catch(e){}if(!RENDER[last])last='dashboard';showAP(last,'init');if(curAP!==last)showAP('dashboard','init')}if(!quiet)toast('Signed in as '+(u.role==='owner'?'Owner':'Staff')+' ✓')}
+function enterAdmin(u,quiet){adminUser=u;$('site').classList.add('hidden');$('admin').classList.remove('hidden');buildSidebar();renderTopbar();{let last='dashboard';try{last=sessionStorage.getItem('sr_ap')||'dashboard'}catch(e){}if(!RENDER[last])last='dashboard';showAP(last,'init');if(curAP!==last)showAP('dashboard','init')}if(!quiet)toast('Signed in as '+(u.role==='owner'?'Admin':'Staff')+' ✓')}
 async function adminLogout(){try{await api('/api/auth/logout',{method:'POST'})}catch(e){}adminLoaded=false;adminUser=null;try{sessionStorage.removeItem('sr_ap')}catch(e){}closeAbnMore();$('admin').classList.add('hidden');$('site').classList.remove('hidden');toggleSb(false);window.scrollTo(0,0)}
 function buildSidebar(){
   const owner=adminUser.role==='owner';
-  $('sidebar').innerHTML=`<div class="sb-logo"><img class="slogo" src="/img/scooter-logo.png" alt=""><div><div class="bname">SmartRide</div><div class="btag" style="display:block">Management</div></div></div>`
+  $('sidebar').innerHTML=`<div class="sb-logo"><img class="slogo sb-word" src="/img/letsride-logo.png" alt="Let's Ride"><div><div class="btag" style="display:block">Management</div></div></div>`
   +NAV.filter(n=>!n[2]||owner).map(n=>`<div class="nav-i" data-ap="${n[0]}" onclick="showAP('${n[0]}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[n[0]]}</svg>${n[1]}</div>`).join('')
   +`<div class="sb-bot"><div class="nav-i" role="button" tabindex="0" onclick="adminLogout()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>Log Out</div></div>`;
   if(typeof themeLogos==='function')themeLogos();
@@ -43,7 +43,7 @@ function renderTopbar(){
   if(!adminUser)return;const {pend,refs,n}=alertsCount(),owner=adminUser.role==='owner';
   const h=new Date().getHours(),greet=h<12?'Good morning':h<18?'Good afternoon':'Good evening';
   $('adm-top').innerHTML=`<div class="greet">${greet}, <b>${esc(adminUser.name.split(' ')[0])}</b></div><div class="upill"><div class="av">${esc(ini(adminUser.name))}</div><div><b>${esc(adminUser.name)}</b><small>${owner?'Admin':'Staff'}</small></div></div>`;
-  $('adm-top').querySelector('.upill').insertAdjacentHTML('beforebegin',thmBtn());
+  $('adm-top').querySelector('.upill').insertAdjacentHTML('beforebegin',`<button type="button" class="bell" onclick="openAlerts()" aria-label="${n?n+' item'+(n===1?'':'s')+' need action':'No items need action'}" title="${pend} pending${owner?' · '+refs+' refund'+(refs===1?'':'s')+' to send':''}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>${n?`<span class="n">${n>99?'99+':n}</span>`:''}</button>`+thmBtn());
   const mb=$('mb-r');if(mb)mb.innerHTML=thmBtn()+`<div class="av" title="${esc(adminUser.name)}">${esc(ini(adminUser.name))}</div>`;
   updateAbn();
 }
@@ -95,6 +95,7 @@ function revenueChart(){
   hit.addEventListener('keydown',e=>{const k=e.key;let i=rvSel==null?last-1:rvSel;if(k==='ArrowRight')i++;else if(k==='ArrowLeft')i--;else if(k==='Home')i=0;else if(k==='End')i=last-1;else if(k==='Escape'){rvPinned=false;rvSel=null;show(null);return}else return;e.preventDefault();rvSel=Math.max(0,Math.min(last-1,i));rvPinned=true;show(rvSel)});
   if(rvPinned&&rvSel!=null)requestAnimationFrame(()=>show(rvSel));
 }
+function openAlerts(){const {pend,refs}=alertsCount();resCur=pend?'pending':refs?'refunds':'pending';showAP('reservations');renderReservations()}
 function renderFleet(){
   const n=SC.length||1,a=SC.filter(s=>s.status==='available').length,r=SC.filter(s=>s.status==='rented').length,m=SC.filter(s=>s.status==='maintenance').length;
   $('dash-fleet').innerHTML=`<div class="fleet"><div class="top">Let's Ride <small>${SC.length} scooters</small></div>
@@ -209,7 +210,8 @@ function startFromRes(ref){resetAd();ad.source='reservation';onAdRes(ref,true);r
 let rtCur='active';
 function rentalTab(k){rtCur=k;renderRentalsPage()}
 function renderRentalsPage(){
-  $('rt-tabs').innerHTML=tabsHtml([['active','Active'],['addrenter','Add Renter'],['addrental','Add Rental'],['completed','Completed']],rtCur,'rentalTab');
+  $('rt-tabs').innerHTML=tabsHtml([['active','Active'],['completed','Completed']],rtCur,'rentalTab');
+  ['addrenter','addrental'].forEach(k=>{const b=$('rt-b-'+k);if(b){b.classList.toggle('on',rtCur===k);b.setAttribute('aria-pressed',rtCur===k)}});
   ['active','addrenter','addrental','completed'].forEach(k=>$('rt-'+k).classList.toggle('hidden',k!==rtCur));
   if(rtCur==='active')$('act-rows').innerHTML=activeRows(true);
   if(rtCur==='addrental')renderAddRental();
@@ -332,10 +334,27 @@ function setScTab(k){scCur=k;renderScooters()}
 function renderScooters(){
   const c=s=>SC.filter(x=>x.status===s).length;
   $('sc-tabs').innerHTML=tabsHtml([['all',`All (${SC.length})`],['available',`Available (${c('available')})`],['rented',`Rented (${c('rented')})`],['maintenance',`Maintenance (${c('maintenance')})`]],scCur,'setScTab');
-  const list=SC.filter(s=>scCur==='all'||s.status===scCur);
-  $('sc-grid').innerHTML=list.map(scTile).join('')||'<div class="empty" style="grid-column:1/-1">No scooters in this tab.</div>';
+  const list=SC.filter(s=>scCur==='all'||s.status===scCur),v=scViewNow();
+  const ic={grid:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',list:'<line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/>'};
+  $('sc-vtog').innerHTML=`<span class="vtog" role="group" aria-label="Scooter view">${['grid','list'].map(k=>`<button type="button" aria-pressed="${v===k}" aria-label="${k==='grid'?'Card view':'List view'}" title="${k==='grid'?'Card view':'List view'}" onclick="setScView('${k}')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic[k]}</svg></button>`).join('')}</span>`;
+  $('sc-grid').className=v==='list'?'sc-list':'sc-grid';
+  $('sc-grid').innerHTML=list.map(v==='list'?scRow:scTile).join('')||'<div class="empty" style="grid-column:1/-1">No scooters in this tab.</div>';
   $('maint-sec').classList.toggle('hidden',scCur!=='maintenance');
   if(scCur==='maintenance')renderMaintLog();
+}
+let scView=null;try{scView=localStorage.getItem('sr_scview')}catch(e){}
+const scViewNow=()=>scView||(isPhone()?'list':'grid');
+function setScView(v){scView=v;try{localStorage.setItem('sr_scview',v)}catch(e){}renderScooters();updateTimers()}
+function scRow(s){
+  const r=s.rentalId?rentalBy(s.rentalId):null,IC=(d)=>`<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  const badge={available:'<span class="sp sp-a">Available</span>',rented:'<span class="sp sp-o">Rented</span>',maintenance:'<span class="sp sp-m">Maintenance</span>'}[s.status];
+  let mid,main;
+  if(s.status==='rented'&&r){mid=`<span class="tm" data-timer="${r.id}"></span><span class="rn">${esc(r.renter)}</span>`;main=`<button class="btn-xs ic-or" onclick="openTimer('${r.id}')">⏱ Timer</button><button class="btn-xs ic-dl" onclick="askEnd('${r.id}')">End</button>`}
+  else if(s.status==='maintenance'){const m=MAINT.find(x=>x.unit===s.unit&&x.status==='Ongoing');mid=`<span class="iss">${esc(m?m.issue:'Under maintenance')}</span>`;main=`<button class="btn-xs ic-gn" onclick="resolveUnit('${s.unit}')">✓ Resolve</button>`}
+  else{mid=`<span>${s.trips} trips · ${+Number(s.hours).toFixed(1)} h</span>`;main=`<button class="btn-xs ic-or" onclick="startForUnit('${s.unit}')">▶ Start Rental</button>`}
+  const edit=`<button class="btn-xs ic-ed ib" onclick="openScooterModal('${s.unit}')" aria-label="Edit ${s.unit}" title="Edit">${IC('<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>')}</button>`;
+  const issue=s.status!=='rented'?`<button class="btn-xs ic-gr ib" onclick="openMaintModal(null,'${s.unit}')" aria-label="Log issue for ${s.unit}" title="Log issue">${IC('<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>')}</button>`:'';
+  return`<div class="sc-row ${s.status}"><div class="u"><b>${s.unit}</b><small>${esc(s.color)}</small></div>${badge}<div class="mid">${mid}</div><div class="acts">${main}${edit}${issue}</div></div>`;
 }
 function scTile(s){
   const r=s.rentalId?rentalBy(s.rentalId):null;
@@ -354,7 +373,7 @@ function scTile(s){
   }
   return`<div class="tile ${s.status}"><div class="tile-hd"><div class="u"><b>${s.unit}</b><small>${esc(s.color)} · E-Scooter</small></div>${badge}</div>
   <div class="tile-bd">${mid}<div class="mini2"><div class="mini"><div class="l">Trips</div><div class="v">${s.trips}</div></div><div class="mini"><div class="l">Hours</div><div class="v">${+Number(s.hours).toFixed(1)}</div></div></div>
-  <div class="tbtn">${btn}</div><div class="tbtn"><button class="btn-xs ic-ed" onclick="openScooterModal('${s.unit}')">Edit</button>${s.status!=='rented'?`<button class="btn-xs ic-gr" onclick="openMaintModal(null,'${s.unit}')">Log Issue</button>`:''}</div></div></div>`;
+  <div class="tbtn">${btn}</div><div class="tbtn"><button class="btn-xs ic-ed ib" onclick="openScooterModal('${s.unit}')" aria-label="Edit ${s.unit}" title="Edit"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>${s.status!=='rented'?`<button class="btn-xs ic-gr ib" onclick="openMaintModal(null,'${s.unit}')" aria-label="Log issue for ${s.unit}" title="Log issue"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></button>`:''}</div></div></div>`;
 }
 function startForUnit(u){resetAd();ad.units=[u];fixUnits();rtCur='addrental';showAP('rentals')}
 function openScooterModal(unit){
@@ -513,7 +532,7 @@ function renderAnalytics(){
   const ring=(n,l,col)=>`<div style="text-align:center"><div class="ring" style="border-color:${col};color:var(--dk)">${n}</div><div class="hint">${l}</div></div>`;
   $('an-fleet').innerHTML=ring(c('available'),'Available','#16a34a')+ring(c('rented'),'Rented','#EFA945')+ring(c('maintenance'),'Maintenance','#6b7280');
   const TP=todayPays(),g=TP.filter(p=>p.method==='GCash').reduce((s,p)=>s+p.amount,0),ca=TP.filter(p=>p.method==='Cash').reduce((s,p)=>s+p.amount,0),t=(g+ca)||1;
-  $('an-split').innerHTML=ring(peso(g),'GCash '+Math.round(g/t*100)+'%','var(--bl)')+ring(peso(ca),'Cash '+Math.round(ca/t*100)+'%','var(--gr)');
+  $('an-split').innerHTML=ring(Math.round(g/t*100)+'%','GCash · '+peso(g),'var(--bl)')+ring(Math.round(ca/t*100)+'%','Cash · '+peso(ca),'var(--gr)');
   const by={};TP.forEach(p=>by[p.customer]=(by[p.customer]||0)+p.amount);
   $('an-top').innerHTML=Object.entries(by).sort((a,b)=>b[1]-a[1]).slice(0,4).map(([n,v])=>`<div style="display:flex;justify-content:space-between;background:var(--bg);border-radius:7px;padding:8px 10px;font-size:12.5px"><span>${esc(n)}</span><b>${peso(v)}</b></div>`).join('');
   /* daily revenue for the last 7 days, from recorded payments only */
@@ -538,7 +557,7 @@ function viewReport(i){const r=window._reps[i];$('inf-title').textContent=r[0];$
 
 /* ── Packages (owner) ── */
 function renderPkgAdmin(){
-  $('pk-grid').innerHTML=PACKAGES.map(p=>`<div class="card pkc"><div><b style="font:700 14px var(--font)">${esc(p.name)}</b><div class="hint">Duration: ${durLabel(p.mins)}</div></div><div class="g2"><label class="pbx" for="pk-reg-${p.key}"><span>Regular Rate</span><div>₱<input type="number" min="1" inputmode="numeric" id="pk-reg-${p.key}" value="${p.reg}" aria-label="${esc(p.name)} regular rate in pesos"></div></label><label class="pbx" for="pk-disc-${p.key}" style="background:var(--pl)"><span style="color:var(--pt)">Discounted Rate</span><div>₱<input type="number" min="1" inputmode="numeric" id="pk-disc-${p.key}" value="${p.disc}" aria-label="${esc(p.name)} discounted rate in pesos"></div></label></div><div style="display:flex;gap:8px;align-items:center"><button class="btn btn-d btn-sm" onclick="deletePkg('${p.key}')">Delete</button><div style="display:flex;gap:8px;margin-left:auto"><button class="btn btn-s btn-sm" onclick="renderPkgAdmin()">Reset</button><button class="btn btn-p btn-sm" onclick="savePkg('${p.key}')">Save</button></div></div></div>`).join('');
+  $('pk-grid').innerHTML=PACKAGES.map(p=>`<div class="card pkc"><div><b style="font:700 14px var(--font)">${esc(p.name)}</b><div class="hint">Duration: ${durLabel(p.mins)}</div></div><div class="g2"><label class="pbx" for="pk-reg-${p.key}"><span>Regular Rate</span><div>₱<input type="number" min="1" inputmode="numeric" id="pk-reg-${p.key}" value="${p.reg}" aria-label="${esc(p.name)} regular rate in pesos"></div></label><label class="pbx" for="pk-disc-${p.key}" style="background:var(--pl)"><span style="color:var(--pt)">Discounted Rate</span><div>₱<input type="number" min="1" inputmode="numeric" id="pk-disc-${p.key}" value="${p.disc}" aria-label="${esc(p.name)} discounted rate in pesos"></div></label></div><div style="display:flex;gap:8px;align-items:center"><button type="button" class="btn-dq" onclick="deletePkg('${p.key}')" aria-label="Delete ${esc(p.name)}">Delete</button><div style="display:flex;gap:8px;margin-left:auto"><button class="btn btn-s btn-sm" onclick="renderPkgAdmin()">Reset</button><button class="btn btn-p btn-sm" onclick="savePkg('${p.key}')">Save</button></div></div></div>`).join('');
   $('pk-hist').innerHTML=PKG_HIST.map(h=>`<tr><td style="color:var(--gr)">${h.date}</td><td>${esc(h.pkg)}</td><td>${h.by}</td><td>${peso(h.or)}</td><td>${peso(h.nr)}</td><td>${peso(h.od)}</td><td>${peso(h.nd)}</td></tr>`).join('');
 }
 function syncPkgViews(){renderBookPackages();renderPublicPackages()}
