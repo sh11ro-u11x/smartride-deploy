@@ -1696,7 +1696,7 @@ input,textarea,select,[contenteditable]{caret-color:auto}
       <section class="apage" id="ap-packages">
         <div class="aph" style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><div><h1>Packages</h1><p>Edit prices directly — changes apply to the booking page and Add Rental instantly.</p></div><button class="btn btn-p btn-sm" onclick="openModalPkg()">Add Package</button></div>
         <div id="pk-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;margin-bottom:20px"></div>
-        <div class="card"><div class="ch"><b>Price Change History</b></div><div class="tw"><table class="dt"><thead><tr><th>Date</th><th>Package</th><th>By</th><th>Old Regular</th><th>New Regular</th><th>Old Disc.</th><th>New Disc.</th></tr></thead><tbody id="pk-hist"></tbody></table></div></div>
+        <div class="card"><div class="ch"><b>Package Change History</b></div><div class="tw"><table class="dt"><thead><tr><th>Date</th><th>Package</th><th>Change</th><th>By</th><th>Old Regular</th><th>New Regular</th><th>Old Disc.</th><th>New Disc.</th></tr></thead><tbody id="pk-hist"></tbody></table></div></div>
       </section>
     </main>
   </div>
@@ -2205,7 +2205,7 @@ async function _doLogin(){
   }catch(e){if(e.status===401)$('lg-fail').classList.remove('hidden');else toast(e.message,'err')}
 }
 /* the management screens' code is a separate file, fetched only for staff and owner accounts */
-const STAFF_JS='/staff.js?v=20261208d';let staffP=null;
+const STAFF_JS='/staff.js?v=20261208e';let staffP=null;
 function loadStaffCode(){return staffP||(staffP=new Promise((ok,no)=>{const sc=document.createElement('script');sc.src=STAFF_JS;
   sc.onload=()=>{window.__staffLoaded=true;document.querySelectorAll('img[data-src]').forEach(i=>{i.src=i.dataset.src});ok()};sc.onerror=()=>{staffP=null;no(new Error('Could not load the management screens. Check your connection and try again.'))};document.head.appendChild(sc)}))}
 async function onSignedIn(u,quiet){

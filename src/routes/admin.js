@@ -332,7 +332,12 @@ const rate = (v) => { const n = parseInt(v, 10); if (!(n > 0 && n < 1000000)) th
 router.post('/packages', owner, asyncH(async (req, res) => {
   const b = body(req), name = str(b.name, 80), mins = parseInt(b.mins, 10);
   if (!name || !(mins >= 0 && mins <= 1440)) throw new HttpError(400, 'Enter a name and a duration in minutes (0 = unlimited).');
-  await q('INSERT INTO packages (name,minutes,regular_rate,discount_rate) VALUES (?,?,?,?)', [name, mins, rate(b.reg), rate(b.disc)]);
+  const reg = rate(b.reg), disc = rate(b.disc);
+  await tx(async (c) => {
+    const [ins] = await c.query('INSERT INTO packages (name,minutes,regular_rate,discount_rate) VALUES (?,?,?,?)', [name, mins, reg, disc]);
+    // history: a new package is recorded with old prices of 0
+    await c.query('INSERT INTO price_history (package_id,old_regular,new_regular,old_discount,new_discount,changed_by) VALUES (?,?,?,?,?,?)', [ins.insertId, 0, reg, 0, disc, req.user.id]);
+  });
   res.status(201).json({ ok: true });
 }));
 router.put('/packages/:id', owner, asyncH(async (req, res) => {
@@ -358,6 +363,8 @@ router.delete('/packages/:id', owner, asyncH(async (req, res) => {
     const [r] = await c.query("SELECT COUNT(*) AS n FROM reservations WHERE package_id=? AND status IN ('pending','confirmed')", [id]);
     if (a[0].n || r[0].n) throw new HttpError(409, `Can't delete ${p.name}: ${a[0].n} active rental(s) and ${r[0].n} open reservation(s) still use it.`);
     await c.query('UPDATE packages SET active=0 WHERE id=?', [id]);   // soft delete keeps history intact
+    // history: a deleted package is recorded with new prices of 0
+    await c.query('INSERT INTO price_history (package_id,old_regular,new_regular,old_discount,new_discount,changed_by) VALUES (?,?,?,?,?,?)', [id, p.regular_rate, 0, p.discount_rate, 0, req.user.id]);
   });
   res.json({ ok: true });
 }));
