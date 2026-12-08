@@ -87,7 +87,7 @@ Built to follow the **Data Privacy Act of 2012 (RA 10173)**:
 | `server.js`, `src/` | Back end: API routes, sign-in, uploads, emails, AI, data retention |
 | `schema.sql` | Database tables and starting data |
 | `scripts/` | Database setup and account creation tools |
-| `docs/` | Bug log, screenshots and the developer setup guide |
+| `docs/` | Bug log, screenshots |
 
 
 ## Team FOZ
