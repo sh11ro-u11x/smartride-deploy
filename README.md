@@ -89,18 +89,6 @@ Built to follow the **Data Privacy Act of 2012 (RA 10173)**:
 | `scripts/` | Database setup and account creation tools |
 | `docs/` | Bug log, screenshots and the developer setup guide |
 
-## Running it locally
-
-Requires Node.js 18+ and MySQL.
-
-```
-npm install
-cp .env.example .env      # then fill in the database settings
-npm run db:init
-npm start                 # http://localhost:3000
-```
-
-Full setup and deployment steps for the development team are in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
 ## Team FOZ
 
