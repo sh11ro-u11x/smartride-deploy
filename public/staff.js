@@ -523,18 +523,23 @@ function buildSalesXlsx(year,month,sap){
 let anCur='charts',anSel=6,anPicked=false;
 function anPick(i,kb){anSel=i;anPicked=true;renderAnalytics();if(!kb)return;const c=document.querySelector(`#an-rev [data-day="${i}"]`);if(c)c.focus({preventScroll:true})}
 function anKey(e,i){if(e.key==='Enter'||e.key===' '){e.preventDefault();anPick(i,1)}else if(e.key==='ArrowRight'&&i<6){e.preventDefault();anPick(i+1,1)}else if(e.key==='ArrowLeft'&&i>0){e.preventDefault();anPick(i-1,1)}}
-function setAnTab(k){anCur=k;renderAnalytics()}
+function setAnTab(k){anCur=k;renderAnalytics();const t={ai:'an-ai',reports:'an-reports'}[k];if(t&&$(t))$(t).scrollIntoView({behavior:'smooth',block:'start'})}
 function renderAnalytics(){
-  $('an-tabs').innerHTML=tabsHtml([['charts','Charts'],['ai','AI Insights'],['reports','Reports']],anCur,'setAnTab');
-  const ids={charts:'an-charts',ai:'an-ai',reports:'an-reports'};
-  Object.keys(ids).forEach(k=>{const el=$(ids[k]);el.classList.remove('hidden');el.style.display=k===anCur?(k==='ai'?'block':'grid'):'none'});
+  /* headline figures: this month vs the same days last month, last month, last 7 days, today */
+  {const now=new Date(),ym=d=>d.getFullYear()+'-'+pad(d.getMonth()+1),cur=ym(now),pm=new Date(now.getFullYear(),now.getMonth()-1,1),prev=ym(pm),dn=now.getDate();
+   const sum=f=>PAYMENTS.filter(f).reduce((a,p)=>a+p.amount,0),mtd=sum(p=>p.date&&p.date.startsWith(cur)),pmAll=sum(p=>p.date&&p.date.startsWith(prev)),pmSame=sum(p=>p.date&&p.date.startsWith(prev)&&+p.date.slice(8)<=dn);
+   const d7=new Date(now);d7.setDate(d7.getDate()-6);const wk7=sum(p=>p.date>=dstr(d7)),td=sum(p=>p.date===todayStr()),tdn=PAYMENTS.filter(p=>p.date===todayStr()).length;
+   const ch=pmSame?Math.round((mtd-pmSame)/pmSame*100):null,mn=d=>d.toLocaleDateString('en-US',{month:'long'});
+   const k=(l,v,sub)=>`<div class="an-k"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${sub}</div></div>`;
+   $('an-kpis').innerHTML=k(mn(now)+' so far',peso(mtd),ch==null?'Days 1–'+dn:`<span class="${ch>=0?'up':'dn'}">${ch>=0?'▲':'▼'} ${Math.abs(ch)}%</span> vs ${mn(pm)} 1–${dn}`)
+     +k(mn(pm)+' total',peso(pmAll),'Full month')+k('Last 7 days',peso(wk7),'Including today')+k('Today',peso(td),tdn+' payment'+(tdn===1?'':'s'))}
   const c=s=>SC.filter(x=>x.status===s).length;
   const ring=(n,l,col)=>`<div style="text-align:center"><div class="ring" style="border-color:${col};color:var(--dk)">${n}</div><div class="hint">${l}</div></div>`;
   $('an-fleet').innerHTML=ring(c('available'),'Available','#16a34a')+ring(c('rented'),'Rented','#EFA945')+ring(c('maintenance'),'Maintenance','#6b7280');
   const TP=todayPays(),g=TP.filter(p=>p.method==='GCash').reduce((s,p)=>s+p.amount,0),ca=TP.filter(p=>p.method==='Cash').reduce((s,p)=>s+p.amount,0),t=(g+ca)||1;
   $('an-split').innerHTML=ring(Math.round(g/t*100)+'%','GCash · '+peso(g),'var(--bl)')+ring(Math.round(ca/t*100)+'%','Cash · '+peso(ca),'var(--gr)');
   const by={};TP.forEach(p=>by[p.customer]=(by[p.customer]||0)+p.amount);
-  $('an-top').innerHTML=Object.entries(by).sort((a,b)=>b[1]-a[1]).slice(0,4).map(([n,v])=>`<div style="display:flex;justify-content:space-between;background:var(--bg);border-radius:7px;padding:8px 10px;font-size:12.5px"><span>${esc(n)}</span><b>${peso(v)}</b></div>`).join('');
+  $('an-top').innerHTML=Object.entries(by).sort((a,b)=>b[1]-a[1]).slice(0,4).map(([n,v])=>`<div class="tr"><span>${esc(n)}</span><b>${peso(v)}</b></div>`).join('')||'<div class="empty">No payments yet today.</div>';
   /* daily revenue for the last 7 days, from recorded payments only */
   const days=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);days.push(d)}
   const vals=days.map(d=>PAYMENTS.filter(p=>p.date===dstr(d)).reduce((a,p)=>a+p.amount,0)),mx=Math.max(1,...vals);
@@ -550,7 +555,9 @@ function renderAnalytics(){
   const topPkg=Object.entries(byPkg).sort((a,b)=>b[1]-a[1])[0];
   const openM_=MAINT.filter(m=>m.status!=='Resolved').length;
   const reps=[['Weekly Revenue Report',range,WP.length?`Revenue recorded in the last 7 days is ${peso(wk)} across ${WP.length} payment${WP.length>1?'s':''}. ${topPkg?`${topPkg[0]} earned the most (${peso(topPkg[1])}). `:''}GCash accounts for ${Math.round(wg/(wk||1)*100)}% of this revenue.`:'No payments were recorded in the last 7 days.'],['Customer Activity Report',range,`${RENTERS.length} renter profiles on file. ${RESERVATIONS.filter(r=>r.status==='pending').length} reservation(s) are awaiting verification and ${RESERVATIONS.filter(r=>r.status==='confirmed').length} are confirmed and ready to start.`],['Fleet Utilization Report','As of '+fmtLong(new Date()),`${c('rented')} of ${SC.length} scooters are rented right now, ${c('available')} are available and ${c('maintenance')} are in maintenance. ${openM_} maintenance issue${openM_===1?' is':'s are'} still open.`]];
-  $('an-reports').innerHTML=reps.map((r,i)=>`<div class="card pad"><b style="font:700 13px var(--font)">${r[0]}</b><div class="hint" style="margin:3px 0 10px">${r[1]}</div><button class="btn-xs ic-ed" onclick="viewReport(${i})">View</button></div>`).join('');
+  $('an-reports').innerHTML=reps.map((r,i)=>`<button type="button" class="an-rep" onclick="viewReport(${i})"><b>${r[0]}</b><small>${r[1]}</small><span>${esc(r[2])}</span></button>`).join('');
+  const sug=$('ai-sug');if(sug&&!sug.dataset.done){sug.dataset.done=1;const lm=new Date(new Date().getFullYear(),new Date().getMonth()-1,1).toLocaleDateString('en-US',{month:'long'});
+    sug.innerHTML=[`How much did we earn in ${lm}?`,'Which package sells best this month?','What are our busiest hours?'].map(t=>`<button type="button" onclick="$('ai-in').value=this.textContent;sendAi()">${esc(t)}</button>`).join('')}
   window._reps=reps;
 }
 function viewReport(i){const r=window._reps[i];$('inf-title').textContent=r[0];$('inf-sub').textContent=r[1];$('inf-body').textContent=r[2];openM('infoModal')}
@@ -677,12 +684,12 @@ function deletePkg(k){
 }
 let aiBusy=false;
 async function sendAi(){
-  const inp=$('ai-in'),q=inp.value.trim();if(!q||aiBusy)return;const box=$('ai-msgs');aiBusy=true;
+  const inp=$('ai-in'),q=inp.value.trim();if(!q||aiBusy)return;const box=$('ai-msgs');aiBusy=true;setBusy($('ai-send'),true,'…');
   const id='ai'+Date.now();
   box.insertAdjacentHTML('beforeend',`<div class="aim usr">${esc(q)}</div><div class="aim bot" id="${id}">Thinking…</div>`);inp.value='';box.scrollTop=box.scrollHeight;
   try{const d=await api('/api/ai/ask',{method:'POST',body:{question:q}});$(id).innerHTML=esc(d.answer).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>')}
   catch(e){$(id).textContent=e.message}
-  aiBusy=false;box.scrollTop=box.scrollHeight;
+  aiBusy=false;setBusy($('ai-send'),false);box.scrollTop=box.scrollHeight;
 }
 
 
